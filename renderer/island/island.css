@@ -105,3 +105,11 @@ body[data-top-state=capsule] #island-bubble{display:none}
 #island-bubble .bubble-text-line{display:inline-block;max-width:none;white-space:nowrap;vertical-align:top;will-change:transform}
 #island-bubble .bubble-text.manual-scroll{overflow-x:auto;scrollbar-width:none}#island-bubble .bubble-text.manual-scroll::-webkit-scrollbar{display:none}
 #island-bubble .bubble-text:focus-visible{outline:1px solid currentColor;outline-offset:-1px}
+
+/* Anchor the visible 160px Rive body, not its 320px transparent artboard. */
+body:is([data-top-state=sprite],[data-top-state=capsule]) #island{margin-top:var(--top-edge-gap,0px);max-height:calc(100vh - var(--top-edge-gap,0px) - 8px)}
+body[data-top-state=sprite] #top-sprite{top:var(--top-edge-gap,0px);height:calc(var(--top-sprite-size,90px) * .62)}
+body[data-top-state=sprite] .sprite-avatar{position:relative}
+body[data-top-state=sprite] .sprite-avatar iframe{position:absolute;top:calc(var(--top-sprite-size,90px) * -.2055);height:var(--top-sprite-size,90px)}
+body[data-top-state=capsule] #compact-hide{top:calc(54px + var(--top-edge-gap,0px))}
+#quick-pills{top:calc(66px + var(--top-edge-gap,0px))}body:has(#compact-music:not([hidden])) #quick-pills{top:calc(78px + var(--top-edge-gap,0px))}
