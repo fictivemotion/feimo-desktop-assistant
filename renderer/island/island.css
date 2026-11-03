@@ -108,7 +108,7 @@ body[data-top-state=capsule] #island-bubble{display:none}
 
 /* Anchor the visible 160px Rive body, not its 320px transparent artboard. */
 body:is([data-top-state=sprite],[data-top-state=capsule]) #island{margin-top:var(--top-edge-gap,0px);max-height:calc(100vh - var(--top-edge-gap,0px) - 8px)}
-body[data-top-state=sprite] #top-sprite{top:var(--top-edge-gap,0px);height:calc(var(--top-sprite-size,90px) * .62)}
+body[data-top-state=sprite] #top-sprite{top:calc(var(--top-edge-gap,0px) + var(--sprite-align-offset,0px));height:calc(var(--top-sprite-size,90px) * .62)}
 body[data-top-state=sprite] .sprite-avatar{position:relative}
 body[data-top-state=sprite] .sprite-avatar iframe{position:absolute;top:calc(var(--top-sprite-size,90px) * -.2055);height:var(--top-sprite-size,90px)}
 body[data-top-state=capsule] #compact-hide{top:calc(54px + var(--top-edge-gap,0px))}
