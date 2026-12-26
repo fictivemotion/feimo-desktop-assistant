@@ -78,6 +78,28 @@ async function run() {
   assert.ok(await pixels()>2000,'blue coat must render');
   pointer.x+=184;pointer.y+=95;await wait(190);
   assert.equal(await get("document.body.dataset.compact"),'no');
+  await follower.show({...config,image:null,skin:'black',size:72,yarn:false});
+  await wait(120);
+  assert.equal(await get("document.body.dataset.coat"),'black');
+  assert.ok(await pixels()>700);
+  for(const [dx,dy] of [[0,-3],[3,0],[0,3],[-3,0]]){
+    for(let i=0;i<12;i++){
+      pointer.x+=dx;pointer.y+=dy;await wait(16);
+    }
+    const p=follower.position;
+    assert.ok(dx*p.ux+dy*p.uy>2.8,'each turn must follow pointer displacement');
+  }
+  follower.readText=()=>true;await wait(410);
+  assert.equal(follower.lastFold,1);
+  follower.readButtons=()=>1;await wait(680);
+  pointer.x+=28;await wait(100);
+  assert.equal(await get("document.body.dataset.dragging"),'yes');
+  assert.equal(follower.lastFold,0);
+  assert.ok(await pixels()>700);
+  follower.readButtons=()=>0;await wait(270);
+  assert.equal(follower.lastFold,1);
+  follower.readText=()=>false;
+  follower.readButtons=()=>1;await wait(70);follower.readButtons=()=>0;await wait(310);
   await follower.show({...config,image:null,skin:'tangerine',size:72,yarn:false});
   await wait(100);
   assert.equal(await get('document.body.dataset.coat'),'tangerine');

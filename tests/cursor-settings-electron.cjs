@@ -17,7 +17,7 @@ const base=path.join(process.env.FEIMO_PANEL_ASAR || path.join(__dirname,'..'),'
 function mock() {
   const pet = window.petState = {enabled:true,managed:true,version:'1.8.0',running:true,ready:true};
   const state = window.catState = {enabled:false,running:false,paused:false,error:'',available:true,
-    skin:'tabby',zoom:100,sound:false,compact:false,yarn:true,size:64,offset:16,follow:60,opacity:100,images:[]};
+    skin:'black',zoom:100,sound:false,compact:false,yarn:true,size:64,offset:16,follow:60,opacity:100,images:[]};
   window.petActions=[];
   window.api=new Proxy({
     desktopPetsState:async()=>pet,
@@ -36,7 +36,7 @@ function mock() {
         state.images=[{id:'pic',name:'一张很长很长的图片名称.png',thumbnail:canvas.toDataURL()}];
         state.skin='pic';
       }
-      if(command.action==='remove'&&command.id==='pic') {state.skin='tabby';state.images=[];}
+      if(command.action==='remove'&&command.id==='pic') {state.skin='black';state.images=[];}
       state.running=state.enabled;
       return structuredClone(state);
     },
@@ -100,16 +100,20 @@ async function run() {
     assert.equal(await query('input[name=avoidText]','checked'),true);
     assert.equal(await query('#cc-label-avoidText','textContent'),'文字避让');
     assert.match(await query('#cc-hint-avoidText','textContent'),/移开自动恢复.*点入文本.*按住左键 0\.6 秒锁定收起.*再次按住 0\.6 秒放出/);
-    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-choice'),b=>b.dataset.skin)"),['tabby','blue','tangerine']);
-    assert.equal(await query('[data-skin=tabby]','getAttribute("aria-checked")'),'true');
+    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-choice'),b=>b.dataset.skin)"),['black','tabby','blue','tangerine']);
+    assert.equal(await query('[data-skin=black]','getAttribute("aria-checked")'),'true');
     await evaluate("Promise.all([...document.querySelectorAll('.cc-breeds img')].map(img=>img.decode()))");
     assert.ok(await evaluate(`[...document.querySelectorAll('.cc-breeds img')].every(img=>
       img.naturalWidth>0 && img.src.endsWith('/cursor-image/'+img.parentNode.dataset.skin+'.svg') && img.clientWidth>=46)`));
+    await selectByKey('ArrowRight','tabby');
     await selectByKey('ArrowRight','blue');
     assert.match(await query('.cc-avatar img','src'),/blue\.svg$/);
     await selectByKey('ArrowLeft','tabby');
     await selectByKey('End','tangerine');
-    await selectByKey('Home','tabby');
+    await selectByKey('ArrowRight','black');
+    await selectByKey('ArrowLeft','tangerine');
+    await selectByKey('Home','black');
+    assert.match(await query('.cc-avatar img','src'),/black\.svg$/);
     await click('[data-skin=tangerine]');
     for (const key of ['compact','sound']) {
       await click('input[name='+key+']');
@@ -163,7 +167,7 @@ async function run() {
     await click('.cc-remove');
     await click('.cc-yes');
     assert.equal(await evaluate('catState.images.length'),0);
-    assert.equal(await query('.cc-choice[aria-checked=true]','dataset.skin'),'tabby');
+    assert.equal(await query('.cc-choice[aria-checked=true]','dataset.skin'),'black');
     assert.equal(await query('.cc-native','checkVisibility()'),true);
     assert.equal(await query('input[name=avoidText]','checked'),true);
     await click('input[name=yarn]');

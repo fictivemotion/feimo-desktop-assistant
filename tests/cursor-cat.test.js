@@ -24,7 +24,7 @@ test('Cursor: original coats, sizes and interaction preferences round trip',asyn
 
   await patch({enabled:true});
   await patch(opt);
-  assert.deepEqual(events,['tabby','tangerine']);
+  assert.deepEqual(events,['black','tangerine']);
   const state=await cat.command({action:'state'});
   for(const key in opt)assert.equal(state[key],opt[key]);
   assert.equal(image.props.size,90);
@@ -40,7 +40,7 @@ test('Cursor: game, screen capture, and lock are independent pause reasons',asyn
   cat.suspend('lock',false);cat.suspend('game',false);await cat.pending;
   assert.ok(cat.state().paused);
   cat.suspend('capture',false);await cat.pending;
-  assert.deepEqual(events,['tabby','stop','tabby']);
+  assert.deepEqual(events,['black','stop','black']);
   cat.suspend('desktop',true);await patch({enabled:false});cat.suspend('desktop',false);await cat.pending;
   assert.equal(cat.state().running,false);
 });
@@ -58,8 +58,8 @@ test('Cursor: image import, hot resize, reload and removal leave originals intac
   assert.equal(new CursorCat(opts).state().images.length,1);
   await assert.rejects(cat.command({action:'remove',id:'../bad'}));
   const result=await cat.command({action:'remove',id:s.skin});
-  assert.equal(result.skin,'tabby');assert.equal(result.images.length,0);assert.ok(fs.existsSync(file));
-  assert.equal(image.win,true);assert.equal(image.props.skin,'tabby');assert.equal(image.props.image,undefined);
+  assert.equal(result.skin,'black');assert.equal(result.images.length,0);assert.ok(fs.existsSync(file));
+  assert.equal(image.win,true);assert.equal(image.props.skin,'black');assert.equal(image.props.image,undefined);
 });
 
 test('Cursor: failures report accurate status and do not fall back to an unrelated profile',async t=>{

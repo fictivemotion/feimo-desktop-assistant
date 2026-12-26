@@ -8,14 +8,11 @@
   const span=(t,a,b)=>smooth((t-a)/(b-a));
   const arc=x=>atan2(sin(x),cos(x));
   const step=(a,b,ms,tau)=>a+(b-a)*(1-exp(-ms/tau));
-  const rhythms={
-    tabby:{cadence:1.07,wait:1770,nap:6640,blink:3090,lean:-.095},
-    blue:{cadence:.91,wait:1540,nap:5890,blink:3860,lean:.072},
-    tangerine:{cadence:1,wait:2050,nap:7240,blink:3450,lean:.12}
-  };
+  // Keep the same gait, hold time and turn response across all fur colours.
+  const rhythm={cadence:1,wait:1800,nap:6500,blink:3210,lean:-.055};
   class Motion {
     constructor(coat,now=0) {
-      this.mood=rhythms[coat]||rhythms.tabby;
+      this.mood=rhythm;
       this.start=this.last=this.active=now;
       this.pace=this.run=this.speed=this.phase=this.compact=this.gaze=this.gazeY=this.vx=this.vy=0;
       this.ball=0;this.angle=-.05;this.neck=-.06;this.turn=0;
@@ -25,13 +22,15 @@
     move(data,now) {
       const {vx=0,vy=0,buttons=0,hop,click,wheel,compact}=data;
       this.shrink=!!compact;
+      this.push=!!data.dragging&&!!(buttons&1);
       const v=hypot(vx,vy);
-      if(v>12||click||hop||wheel||buttons!==this.buttons){
+      if(v>0||click||hop||wheel||buttons!==this.buttons){
         if(now-this.active>this.mood.nap+700)this.wake=now;
         this.active=now;
       }
       this.buttons=buttons;
-      if(v>12){
+      if(v>0){
+        this.looking=atan2(vx,vy);
         this.moved=now;
         this.vx=vx;this.vy=vy;
         if(abs(vx)>160&&abs(vx)>abs(vy)*1.28){
@@ -60,10 +59,8 @@
       const time=(now-this.start)*.001,age=this.buttons?0:this.rest(now);
       const speed=hypot(this.vx,this.vy)*(1-span(now-this.moved,33,115));
       this.speed=step(this.speed,speed,dt,speed>this.speed?31:55);
-      const gaze=atan2(this.vx,this.vy);
-      if(this.speed>35)this.looking=gaze;
       const watch=sin(time*1.42)*.14;
-      const still=span(age,120,380);
+      const still=this.push?0:span(now-this.moved,125,380);
       const sit=span(age,m.wait,m.wait+590),sleep=span(age,m.nap,m.nap+1510);
       const approachSeat=sit>this.seat?112:135;
       this.seat=step(this.seat||0,sit,dt,approachSeat);
@@ -75,15 +72,15 @@
       const {run,phase,pace}=this;
       this.ball=arc(this.ball+dt*.014*pace*sin(this.angle));
       const idleTarget=watch*.27+this.seat*m.lean*1.2;
-      const restAngle=arc(this.looking+arc(idleTarget-this.looking)*still);
+      const restAngle=still===1?idleTarget:arc(this.looking+arc(idleTarget-this.looking)*still);
       const tapAge=now-this.tap,shakeAge=now-this.shake;
       const dazzle=span(shakeAge,0,155)*(1-span(shakeAge,1670,2110));
       const hug=this.dizzy?0:dazzle,stun=this.dizzy?dazzle:0;
       const glance=watch+this.seat*(.45*sin(time*1.55)+m.lean*1.9);
-      const neckGoal=arc(restAngle+arc(glance-restAngle)*(.058+still*.79+.14*hug));
+      const neckGoal=arc(restAngle+arc(glance-restAngle)*(.012+still*.79+.14*hug));
       const old=this.angle;
-      this.neck=arc(this.neck+arc(neckGoal-this.neck)*(1-exp(-dt/54)));
-      this.angle=arc(this.angle+arc(restAngle-this.angle)*(1-exp(-dt/100)));
+      this.neck=arc(this.neck+arc(neckGoal-this.neck)*(1-exp(-dt/32)));
+      this.angle=arc(this.angle+arc(restAngle-this.angle)*(1-exp(-dt/60)));
       this.turn=step(this.turn,arc(this.angle-old)*45/max(8,dt),dt,154);
       this.gaze=step(this.gaze,sin(this.looking)*pace+(1-pace)*sin(1.62*time)*.7,dt,58);
       this.gazeY=step(this.gazeY,cos(this.neck)*.7,dt,95);
@@ -97,13 +94,13 @@
       const stretch=span(wakeAge,0,180)*(1-span(wakeAge,285,810))*(1-pace);
       const paw=span(tapAge,0,98)*(1-span(tapAge,99,186))+.16*span(tapAge,238,345)*(1-span(tapAge,345,425));
       const batting=span(tapAge,112,185)*(1-span(tapAge,234,410));
-      const drag=(this.buttons&1)?span(tapAge,191,295):0;
+      const drag=this.drag=step(this.drag||0,+this.push,dt,this.push?27:56);
       const press=max(span(tapAge,93,175)*(1-span(tapAge,226,395)),span(hopAge,199,238)*(1-span(hopAge,241,312)),this.buttons ? .34 : 0);
       const spinPct=span(now-this.wheel,0,660);
       const roll=sin(PI*spinPct),spin=spinPct===1?0:2*PI*spinPct*(this.rollSign||1);
       const tilt=m.lean*(1-pace)+sin(time*2.16)*.043+this.turn*.18+sin(time*10)*hug*.135+paw*.085*(this.pawSide||1);
       return {time,ball:this.ball,angle:this.angle,neck:this.neck,phase,pace,run,ear,blink,tilt,lookX:this.gaze,lookY:this.gazeY,
-        paw,batting,drag,side:this.pawSide,hop,hug,heart:sat(shakeAge/1720),roll,spin,lag:this.turn,stretch,press,stun,
+        paw:paw*(1-drag),batting:batting*(1-drag),drag,side:this.pawSide,hop,hug,heart:sat(shakeAge/1720),roll,spin,lag:this.turn,stretch,press,stun,
         nap:this.sleep,seat:this.seat,compact:this.compact,breath:sin(time*2.5*m.cadence)*(1+this.sleep*.56)};
     }
   }

@@ -24,7 +24,8 @@
 #cursor-options { margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
 .cc-palette { display:flex; align-items:stretch; flex-wrap:wrap; gap:8px; }
 .cc-choices { display:contents; }
-.cc-breeds { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; flex:1 0 100%; min-width:0; }
+.cc-breeds { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; flex:1 0 100%; min-width:0; }
+.cc-breeds [data-skin=black] { --coat:#7865a0; }
 .cc-breeds [data-skin=tabby] { --coat:#c09061; }
 .cc-breeds [data-skin=blue] { --coat:#7294c4; }
 .cc-breeds [data-skin=tangerine] { --coat:#ffa13a; }
@@ -79,22 +80,25 @@
 .cc-label { font-weight:600; }
 .cc-hint { grid-column:1/-1; color:var(--text-2); font-size:12px; line-height:1.6; text-wrap:balance; overflow-wrap:anywhere; }
 
-/* Keep import adjacent to the three breeds until there are user pictures to place below. */
-@container (min-width:290px) {
+/* On small panels the import action moves under the four portraits. */
+@container (min-width:390px) {
   .cc-palette:not(:has(.cc-photo)) .cc-breeds { flex:1 1 0; }
-  .cc-palette:not(:has(.cc-photo)) .cc-import { flex-direction:column; width:min(20cqi,85px); padding:4px; gap:7px; font-size:12px; }
+  .cc-palette:not(:has(.cc-photo)) .cc-import { flex-direction:column; width:min(17cqi,85px); padding:4px; gap:7px; font-size:12px; }
   .cc-palette:not(:has(.cc-photo)) .cc-import svg { width:23px; height:23px; }
 }
-@container (min-width:581px) and (max-width:670px) {
-  .cc-breeds .cc-choice { gap:4px; padding-inline:4px 12px; }
-}
-@container (max-width:580px) {
+@container (max-width:810px) {
   .cc-breeds { gap:8px; }
   .cc-breeds .cc-choice { flex-direction:column; gap:4px; padding:12px 4px 8px; font-size:13px; }
-  .cc-breeds .cc-choice img { width:clamp(46px,20cqi,72px); height:clamp(46px,20cqi,72px); }
-  .cc-palette:not(:has(.cc-photo)) .cc-breeds .cc-choice img { width:clamp(46px,17cqi,72px); height:clamp(46px,17cqi,72px); }
+  .cc-breeds .cc-choice img { width:clamp(46px,15cqi,78px); height:clamp(46px,15cqi,78px); }
   .cc-breeds .reicon { width:16px; height:16px; right:5px; top:5px; }
+}
+@container (max-width:580px) {
   .cc-interactions { grid-template-columns:minmax(0,1fr); }
+  .cc-breeds .cc-choice { padding-top:16px; }
+}
+@container (width < 390px) {
+  .cc-breeds .cc-choice img { width:clamp(46px,17cqi,62px); height:clamp(46px,17cqi,62px); }
+  .cc-palette:not(:has(.cc-photo)) .cc-import { width:100%; min-height:35px; }
 }
 @container (min-width:840px) {
   .cc-ranges { grid-template-columns:repeat(4,minmax(0,1fr)); }
@@ -111,10 +115,8 @@
   .cc-size { gap:8px; width:100%; }
   .cc-checks { column-gap:12px; }
 }
-@container (max-width:320px) {
-  .cc-breeds .cc-choice { padding-top:16px; }
-}
 @container (max-width:285px) {
+  .cc-breeds { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .cc-header { grid-template-columns:36px minmax(0,1fr) 38px; }
   .cc-expand { grid-row:2; grid-column:1/-1; justify-self:start; }
 }

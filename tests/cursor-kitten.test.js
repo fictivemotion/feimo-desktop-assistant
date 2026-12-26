@@ -7,10 +7,10 @@ const {followKitten}=require('../lib/cursor-image');
 const {normalize,CursorCat}=require('../lib/cursor-cat');
 
 
-test('The kitten picker and renderer agree on three coats and preserve saved choices',async t=>{
-  assert.equal(normalize().skin,'tabby');
+test('The kitten picker and renderer agree on four coats and preserve saved choices',async t=>{
+  assert.equal(normalize().skin,'black');
   const skins=Object.keys(coats);
-  assert.deepEqual(skins,['tabby','blue','tangerine']);
+  assert.deepEqual(skins,['black','tabby','blue','tangerine']);
   const image={hide(){this.win=false},show(s){this.win=true;this.props=s}};
   const native={available:()=>false,stop(){},ready:false,current(){return null}};
   const prefs={enabled:true,skin:'ginger',zoom:125,dot:false};
@@ -19,7 +19,7 @@ test('The kitten picker and renderer agree on three coats and preserve saved cho
   t.after(()=>cat.stop());
   assert.equal(cat.state().enabled,true);
   assert.equal(cat.state().skin,'tangerine');
-  assert.equal(normalize({skin:'black'}).skin,'tabby');
+  assert.equal(normalize({skin:'black'}).skin,'black');
   cat.start(true);
   await cat.pending;
   await cat.command({action:'set',patch:{skin:'tabby'}});
@@ -86,5 +86,25 @@ test('The kitten fits all four corners, handles cross-monitor jumps and stabiliz
         assert.ok(y>=last.y+size||y<=last.y);
       }
     }
+  }
+});
+
+test('Upwards heading can turn in either direction, including slow drags with no click animation',()=>{
+  for(const skin of Object.keys(coats)){
+    let now=0,frame;
+    const motion=new Motion(skin);
+    for(const [vx,vy] of [[0,-500],[-430,0],[0,-190],[510,0],[0,14],[0,-23],[16,0]]){
+      for(let j=0;j<28;j++){
+        motion.move({vx,vy,buttons:1,dragging:true},now+=12);
+        frame=motion.sample(now);
+      }
+      assert.ok((vx*Math.sin(frame.angle)+vy*Math.cos(frame.angle))/Math.hypot(vx,vy)>.98);
+      assert.ok(frame.drag>.99);
+    }
+    for(let j=0;j<45;j++)frame=motion.sample(now+=16);
+    assert.ok(frame.pace<.03 && frame.drag>.99 && Math.sin(frame.angle)>.99);
+    motion.move({buttons:0},now);
+    for(let j=0;j<32;j++)frame=motion.sample(now+=16);
+    assert.ok(frame.drag<.001);
   }
 });

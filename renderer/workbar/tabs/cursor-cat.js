@@ -1,13 +1,13 @@
 'use strict';
 (() => {
-  const breeds = {tabby:'狸花猫', blue:'蓝猫', tangerine:'橘猫'};
+  const breeds = {black:'黑猫', tabby:'狸花猫', blue:'蓝猫', tangerine:'橘猫'};
   const sliders = [
     ['size','图片大小',24,128,' px'], ['offset','指针间距',8,96,' px'],
     ['follow','跟随速度',1,100,'%'], ['opacity','不透明度',30,100,'%'],
   ];
   const checks = [['yarn','毛线球'],['compact','系统菜单内缩小'],['sound','互动音效']];
   const interactions = [
-    ['avoidText','文字避让','移到文字上时暂时收起，移开自动恢复。点入文本后可单击召回。按住左键 0.6 秒锁定收起，再次按住 0.6 秒放出。'],
+    ['avoidText','文字避让','移到文字上时暂时收起，移开自动恢复。点入文本后可单击召回。拖选时小猫会伸爪跟随。原地按住左键 0.6 秒锁定收起，再次按住 0.6 秒放出。'],
     ['dot','黑点指针','自动适配文字、链接和忙碌等状态。按 Ctrl+Alt+Shift+K 恢复系统指针。'],
     ['jump','删除轻跳','按 Delete 或 Backspace 时轻跳，不影响正常编辑。'],
   ];
@@ -21,7 +21,7 @@
   // The picker uses the same breed illustrations as the live cursor.
   function portrait(skin, image) {
     const img = el('img');
-    img.src = image?.thumbnail || '../cursor-image/'+(Object.hasOwn(breeds,skin)?skin:'tabby')+'.svg';
+    img.src = image?.thumbnail || '../cursor-image/'+(Object.hasOwn(breeds,skin)?skin:'black')+'.svg';
     img.alt = '';
     img.draggable = false;
     return img;

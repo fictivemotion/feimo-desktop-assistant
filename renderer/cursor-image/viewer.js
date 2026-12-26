@@ -43,7 +43,7 @@
       hidden=data.hidden;
       if(hidden)cancel();
     }else if(rig&&!hidden){
-      if(!data.wheel)props={buttons:data.buttons,compact:data.compact};
+      if(!data.wheel)props={buttons:data.buttons,dragging:data.dragging,compact:data.compact};
       rig.move({...props,...data},performance.now());
     }
     request();

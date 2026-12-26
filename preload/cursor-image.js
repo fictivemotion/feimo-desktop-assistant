@@ -58,6 +58,7 @@ ipcRenderer.on('cursor-image:pose', (_event, data) => {
   const {pose,compact,facing,click,hop}=data;
   const body=document.body;
   body.dataset.pose=pose;
+  body.dataset.dragging=data.dragging?'yes':'no';
   body.dataset.facing=facing;
   body.dataset.compact=compact ? 'yes' : 'no';
   if (click) tap(!!(click&2));
