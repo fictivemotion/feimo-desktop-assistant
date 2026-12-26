@@ -8,7 +8,11 @@
 
 打开「工作台 → 桌宠 → 十二岁兽鼠标系统」，画一个圆，让玉羊跟着指针转身。它有 **24 个视角、18 式互动**，走、跑、拖动各有 64 帧整身步态。可在**朱砂蹴鞠球**与**云纹白玉珠**之间自由切换，指针会随文字输入、链接、忙碌和窗口缩放等 16 种场景改变形态。白玉珠的云纹浅刻在球面上，文字光标、箭头和圆环也使用同一套白玉材质。
 
-**待发布**　银鼠、铜牛、绣虎、月兔、云龙、琉蛇、木驹、灵猴、朱鸡、陶犬、粉豚。
+**岁兽展映**　[在线观看三支短片](https://www.shangancard.me/feimo/#films)　·　[下载 1080p 视频，查看原型与馆藏出处](docs/FILMS.md)
+
+青玉羊在 2.2.19 中名为「玉羊」。[《玉里藏春》](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/qingyuyang.mp4)从汉代玉卧羊的收足讲到鼠标单击时的腾跳。[《一蹄未落》](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/jubuma.mp4)展示举步马怎样跟随蹴鞠球。十二只岁兽的动作原稿收录在主题片[《一岁一相》](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/suishou.mp4)中。
+
+**待发布**　银灵鼠、春耕牛、黎侯虎、白瓷月兔、珐琅云龙、琉璃灵蛇、举步马、献桃猴、剔红鸡、紫砂犬、寿山福豚。
 
 <p align="center">
   <a href="#岁兽鼠标与键盘猫">岁兽鼠标与键盘猫</a>　·　
