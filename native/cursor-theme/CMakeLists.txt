@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(FeimoPointer LANGUAGES CXX)
+add_executable(FeimoPointer pointer.cpp)
+target_compile_features(FeimoPointer PRIVATE cxx_std_17)
+set_property(TARGET FeimoPointer PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+target_compile_options(FeimoPointer PRIVATE /utf-8 /W4 /EHsc)
+target_link_libraries(FeimoPointer PRIVATE user32 gdi32 advapi32)

@@ -5,43 +5,47 @@
 (() => {
   const api = window.api;
   const view = document.getElementById('view-usage');
+  const active = () => !document.hidden && document.getElementById('view-agents').classList.contains('active');
   view.innerHTML = `
+    <section class="card" id="u-limits-card">
+      <div class="usage-section-head"><h2>Codex 账户额度</h2>
+        <button class="btn small" id="u-refresh-limits">刷新额度</button>
+        <button class="btn small" id="u-sessions">查看会话</button>
+      </div>
+      <div id="u-limits">正在读取额度…</div>
+      <div class="muted" id="u-limits-fresh" role="status"></div>
+    </section>
+
     <div class="usage-hero">
-      <div class="stat"><div class="v" id="u-today-in">—</div><div class="l">今日输入</div></div>
-      <div class="stat"><div class="v" id="u-today-out">—</div><div class="l">今日输出</div></div>
-      <div class="stat sub"><div class="v" id="u-today-cost">—</div><div class="l">今日费用(估)</div></div>
+      <div class="stat"><div class="l">今日 Token</div><strong class="v" id="u-today-total">—</strong><small id="u-today-exact"></small></div>
+      <div class="stat"><div class="l">昨日 Token</div><strong class="v" id="u-yesterday-total">—</strong><small id="u-yesterday-exact"></small></div>
+      <div class="stat"><div class="l">今日费用估算</div><strong class="v" id="u-today-cost">—</strong><small id="u-cost-note"></small></div>
     </div>
 
     <div class="card">
-      <h3>近 7 日趋势 <span class="chart-hint">点击柱形查看每日明细</span></h3>
-      <div class="usage-detail" id="u-chart-detail" aria-live="polite">将鼠标移到柱形上查看用量</div>
+      <div class="usage-section-head"><h3>近 7 日趋势</h3>
+        <div class="legend"><span class="it"><span class="sw in"></span>输入（含缓存）</span><span class="it"><span class="sw out"></span>输出</span></div>
+      </div>
       <div class="usage-bars" id="u-chart"></div>
-      <div class="legend" id="u-legend"></div>
+      <div class="usage-detail" id="u-chart-detail" aria-live="polite"></div>
     </div>
 
     <div class="card usage-heatmap-card">
-      <div class="usage-section-head"><h3>活跃热力图</h3><div class="usage-range" role="group" aria-label="热力图时间范围"><button class="active" data-days="90">3 月</button><button data-days="180">6 月</button><button data-days="365">1 年</button></div></div>
-      <div class="usage-detail" id="u-heatmap-detail" aria-live="polite">选择日期查看当天记录</div>
+      <div class="usage-section-head"><h3>活跃热力图</h3><div class="usage-range" role="group" aria-label="热力图时间范围"><button class="active" data-days="90">3 个月</button><button data-days="180">6 个月</button><button data-days="365">1 年</button></div></div>
+      <div class="usage-detail" id="u-heatmap-detail" aria-live="polite"></div>
       <div class="usage-heatmap-scroll"><div class="usage-months" id="u-months"></div><div class="usage-heatmap" id="u-heatmap" role="grid" aria-label="每日 Token 使用热力图"></div></div>
       <div class="usage-heatmap-legend"><span>少</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>多</span></div>
     </div>
 
     <div class="card">
-      <h3>按工具（30 日）</h3>
+      <h3>按工具</h3>
       <div id="u-tools"></div>
     </div>
 
     <div class="card">
-      <h3>按模型 · 前 8（30 日）</h3>
+      <h3>按模型（30 日）</h3>
       <div id="u-models"></div>
-      <div class="muted" style="margin-top:6px">模型名称来自真实会话记录；未配置价格的模型照常统计 Token，费用不估算。</div>
-    </div>
-
-    <div class="card" id="u-limits-card">
-      <div class="usage-section-head"><h3>Codex 账户额度</h3><button class="btn small" id="u-refresh-limits">刷新额度</button></div>
-      <div id="u-limits"></div>
-      <div class="muted" id="u-limits-fresh" role="status"></div>
-      <div class="muted" style="margin-top:4px">限额与本地用量分开统计，不互相换算</div>
+      <p class="muted">单价为每百万 Token 的美元价格。按 API 标准价估算，未定价的请求仅统计用量。费用与账户额度分别计算，以实际账单为准。</p>
     </div>
 
     <div class="actionbar">
@@ -56,56 +60,102 @@
   let limitSnapshot=null,limitStatus={};
   const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-  function describeDay(d) {
-    return `${d.key} · 输入 ${UI.fmtTokens(d.input)} · 输出 ${UI.fmtTokens(d.output)} · ${d.requests} 次请求 · ${UI.fmtCost(d.cost)}（估）`;
+  const exact = (n) => (n || 0).toLocaleString('zh-CN');
+  const tokens = (n) => n >= 1e8 ? (n / 1e8).toFixed(2) + ' 亿' : n >= 1e4 ? (n / 1e4).toFixed(2) + ' 万' : exact(n);
+  const total = d => d.input + d.output;
+  const emptyDay = key => ({ key, input: 0, output: 0, cacheRead: 0, requests: 0, cost: 0 });
+  const unpriced = d => d.requests > 0 && d.unknownCostRequests === d.requests;
+  const fee = d => unpriced(d) ? '未定价' : (d.unknownCostRequests ? '部分 ' : '') + UI.fmtCost(d.cost);
+  const describeDay = d => [
+    d.key, '合计 ' + exact(total(d)), '输入 ' + exact(d.input), '其中缓存 ' + exact(d.cacheRead),
+    '输出 ' + exact(d.output), exact(d.requests) + ' 次请求', '估算 ' + fee(d)
+  ].join(' · ');
+
+  // Preserve the chosen date and keyboard focus while new usage arrives.
+  const selection = { chart: null, heatmap: null };
+  function bindDay(el, day, group, grid) {
+    el.title = describeDay(day);
+    el.dataset.date = day.key;
+    el.setAttribute('aria-label', el.title);
+    const details = view.querySelector('#u-' + group + '-detail');
+    const show = () => { details.textContent = el.title; };
+    const choose = () => {
+      grid.querySelector('.selected')?.classList.remove('selected');
+      selection[group] = day.key;
+      el.classList.add('selected');
+      show();
+    };
+    el.addEventListener('mouseenter', show);
+    el.addEventListener('focus', show);
+    el.addEventListener('click', choose);
+    if (selection[group] === day.key) choose();
+  }
+  function defaultDay(grid, group) {
+    const current = grid.querySelector('.selected') || grid.lastElementChild;
+    if (current) view.querySelector('#u-' + group + '-detail').textContent = current.title;
+    grid.onmouseleave = grid.onfocusout = () => {
+      const selected = grid.querySelector('.selected') || grid.lastElementChild;
+      if (selected) view.querySelector('#u-' + group + '-detail').textContent = selected.title;
+    };
   }
 
   function renderHeatmap() {
     const byDate = new Map(heatmapDays.map((d) => [d.key, d]));
     const grid = view.querySelector('#u-heatmap');
     const months = view.querySelector('#u-months');
-    grid.innerHTML = '';
-    months.innerHTML = '';
     const end = new Date(); end.setHours(0, 0, 0, 0);
     const start = new Date(end); start.setDate(start.getDate() - rangeDays + 1);
     const first = new Date(start); first.setDate(first.getDate() - first.getDay());
     const counts = heatmapDays.map((d) => d.input + d.output).filter(Boolean).sort((a, b) => a - b);
     const high = counts[Math.floor(counts.length * .8)] || 1;
+    const levelOf = n => !n ? 0 : Math.min(4, Math.max(1, Math.ceil(n / high * 3)));
+    // Keep the existing controls when a live update only changes the counts.
+    const period = dayKey(end) + '/' + rangeDays;
+    if (grid.dataset.period === period) {
+      for (const cell of grid.children) {
+        if (cell.disabled) continue;
+        const day = byDate.get(cell.dataset.date) || emptyDay(cell.dataset.date);
+        const level = String(levelOf(total(day)));
+        if (cell.dataset.level !== level) cell.dataset.level = level;
+        const label = describeDay(day);
+        if (cell.title !== label) {
+          cell.title = label;
+          cell.setAttribute('aria-label', label);
+        }
+      }
+      defaultDay(grid, 'heatmap');
+      return;
+    }
+    grid.dataset.period = period;
+    grid.replaceChildren();
+    months.replaceChildren();
     let col = 0;
     let lastMonth = null;
     for (let day = new Date(first); day <= end; day.setDate(day.getDate() + 1)) {
       const key = dayKey(day);
-      const d = byDate.get(key) || { key, input: 0, output: 0, requests: 0, cost: 0 };
-      const n = d.input + d.output;
-      const level = !n ? 0 : Math.min(4, Math.max(1, Math.ceil(n / high * 3)));
+      const d = byDate.get(key) || emptyDay(key);
+      const level = levelOf(total(d));
       const cell = document.createElement('button');
       cell.type = 'button'; cell.className = 'usage-day'; cell.dataset.level = String(level);
-      cell.dataset.date = key; cell.setAttribute('role', 'gridcell');
-      cell.setAttribute('aria-label', describeDay(d)); cell.title = describeDay(d);
-      if (day < start) { cell.classList.add('outside'); cell.tabIndex = -1; }
-      else {
-        const detail = () => { view.querySelector('#u-heatmap-detail').textContent = describeDay(d); };
-        cell.addEventListener('mouseenter', detail);
-        cell.addEventListener('focus', detail);
-        cell.addEventListener('click', () => {
-          grid.querySelectorAll('.selected').forEach((el) => el.classList.remove('selected'));
-          cell.classList.add('selected'); detail();
-        });
-      }
+      cell.setAttribute('role', 'gridcell');
+      if (day < start) { cell.classList.add('outside'); cell.disabled = true; }
+      else bindDay(cell, d, 'heatmap', grid);
       grid.appendChild(cell);
       if (day.getDay() === 0) {
         const labelDate = day < start ? start : day;
         const month = labelDate.getMonth();
-        if ((day.getDate() <= 7 || col === 0) && month !== lastMonth) {
+        if ((day.getDate() <= 7 || col === 0) && month !== lastMonth && (col !== 1 || month === start.getMonth())) {
           const m = document.createElement('span'); m.textContent = `${month + 1}月`;
-          m.style.left = `${col * 11}px`; months.appendChild(m);
+          m.style.left = `calc(var(--step) * ${col})`; months.appendChild(m);
           lastMonth = month;
         }
         col++;
       }
     }
+    defaultDay(grid, 'heatmap');
     grid.style.setProperty('--weeks', String(col));
     months.style.setProperty('--weeks', String(col));
+    grid.parentElement.scrollLeft = grid.parentElement.scrollWidth;
   }
 
   view.querySelectorAll('.usage-range button').forEach((btn) => btn.addEventListener('click', () => {
@@ -115,52 +165,48 @@
   }));
 
   function render(u) {
-    heatmapDays = u?.heatmapDays || [];
+    if (!u) return;
+    heatmapDays = u.heatmapDays || u.perDay || [];
     renderHeatmap();
-    if (!u || !u.totalFacts) {
-      for (const id of ['u-today-in', 'u-today-out', 'u-today-cost']) view.querySelector('#' + id).textContent = '—';
-      view.querySelector('#u-chart').closest('.card').style.display = 'none';
-      view.querySelector('#u-tools').closest('.card').style.display = 'none';
-      view.querySelector('#u-models').closest('.card').style.display = 'none';
-      view.querySelector('#u-fresh').textContent = '启动 Agent 会话后自动采集（只读解析本机日志）';
-      return;
-    }
-
-    view.querySelector('#u-today-in').textContent = UI.fmtTokens(u.today.input);
-    view.querySelector('#u-today-out').textContent = UI.fmtTokens(u.today.output);
-    view.querySelector('#u-today-cost').textContent = u.today.requests>0 && u.today.unknownCostRequests===u.today.requests ? '—' : UI.fmtCost(u.today.cost)+(u.today.unknownCostRequests?'*':'');
-
-    // 7 日趋势：每一天均可鼠标、键盘查看并固定明细。
-    const byDate = new Map(u.perDay.map((d) => [d.key, d]));
+    const byDate = new Map((u.perDay || []).map((d) => [d.key, d]));
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const days = Array.from({ length: 7 }, (_, i) => {
       const dt = new Date(today); dt.setDate(dt.getDate() - 6 + i);
       const key = dayKey(dt);
-      return byDate.get(key) || { key, input: 0, output: 0, requests: 0, cost: 0 };
+      return byDate.get(key) || emptyDay(key);
     });
-    const chart = view.querySelector('#u-chart');
-    chart.closest('.card').style.display = '';
-    view.querySelector('#u-tools').closest('.card').style.display = '';
-    view.querySelector('#u-models').closest('.card').style.display = '';
-    if (days.length) {
-      const max = Math.max(...days.map((d) => d.input + d.output), 1);
-      chart.innerHTML = '';
-      for (const d of days) {
-        const bar = document.createElement('button');
-        bar.type = 'button'; bar.className = 'usage-bar'; bar.title = describeDay(d);
-        bar.setAttribute('aria-label', describeDay(d));
-        const inPct = Math.max(0, d.input / max * 100);
-        const outPct = Math.max(0, d.output / max * 100);
-        bar.innerHTML = `<span class="usage-bar-stack"><i class="out" style="height:${outPct}%"></i><i class="in" style="height:${inPct}%"></i></span><span class="usage-bar-date">${d.key.slice(5).replace('-', '/')}</span>`;
-        const detail = () => { view.querySelector('#u-chart-detail').textContent = describeDay(d); };
-        bar.addEventListener('mouseenter', detail); bar.addEventListener('focus', detail);
-        bar.addEventListener('click', () => { chart.querySelectorAll('.selected').forEach((el) => el.classList.remove('selected')); bar.classList.add('selected'); detail(); });
-        chart.appendChild(bar);
-      }
+    for (const [name,day] of [['today', u.today || days[6]], ['yesterday', u.yesterday || days[5]]]) {
+      const value = view.querySelector('#u-' + name + '-total');
+      value.textContent = u.totalFacts ? tokens(total(day)) : '—';
+      value.title = describeDay({...day, key: name === 'today' ? days[6].key : days[5].key});
+      view.querySelector('#u-' + name + '-exact').textContent = u.totalFacts ? exact(total(day)) : '暂无记录';
     }
-    view.querySelector('#u-legend').innerHTML = `
-      <span class="it"><span class="sw" style="background:#9bb7ae"></span>输入（含缓存）</span>
-      <span class="it"><span class="sw" style="background:#71849b"></span>输出</span>`;
+    const d = u.today || days[6];
+    view.querySelector('#u-today-cost').textContent = !u.totalFacts ? '—' : unpriced(d) ? '未定价' : UI.fmtCost(d.cost);
+    view.querySelector('#u-cost-note').textContent = d.unknownCostRequests
+      ? (unpriced(d) ? '' : '部分估算 · ') + exact(d.unknownCostRequests) + ' 次未定价'
+      : 'API 标准价 · 美元';
+    for (const id of ['u-chart', 'u-models', 'u-tools', 'u-heatmap']) view.querySelector('#'+id).closest('.card').hidden = !u.totalFacts;
+    if (!u.totalFacts) {
+      view.querySelector('#u-fresh').textContent = '暂无用量记录，启动 Agent 会话后自动采集。';
+      return;
+    }
+
+    const chart = view.querySelector('#u-chart');
+    const max = Math.max(...days.map(total), 1);
+    const focused = chart.contains(document.activeElement) && document.activeElement.dataset.date;
+    chart.replaceChildren();
+    for (const day of days) {
+      const bar = document.createElement('button');
+      bar.type = 'button'; bar.className = 'usage-bar';
+      bar.innerHTML = `<span class="usage-bar-value">${tokens(total(day))}</span>
+        <span class="usage-bar-stack"><i class="out" style="height:${day.output/max*100}%"></i><i class="in" style="height:${day.input/max*100}%"></i></span>
+        <span class="usage-bar-date">${day.key.slice(5).replace('-', '/')}</span>`;
+      bindDay(bar, day, 'chart', chart);
+      chart.appendChild(bar);
+    }
+    defaultDay(chart, 'chart');
+    if (focused) chart.querySelector('[data-date="' + focused + '"]')?.focus({preventScroll:true});
 
     // 按工具
     const toolsEl = view.querySelector('#u-tools');
@@ -168,15 +214,20 @@
     const maxTool = Math.max(...u.perTool.map((t) => t.input + t.output), 1);
     for (const t of u.perTool) {
       const row = document.createElement('div');
-      row.className = 'usage-row';
+      row.className = 'usage-row tool-row';
       const pct = ((t.input + t.output) / maxTool) * 100;
+      const metric = (label, data) => data
+        ? `<span class="val" title="${exact(total(data))}">${label} <b>${tokens(total(data))}</b></span>` : '';
       row.innerHTML = `
-        <span class="nm">${TOOL_NAMES[t.key] || t.key}</span>
-        <div style="flex:1.4;height:7px;border-radius:4px;background:var(--surface-2);overflow:hidden">
+        <strong class="nm">${UI.esc(TOOL_NAMES[t.key] || t.key)}</strong>
+        <div class="tool-track">
           <div style="width:${pct}%;height:100%;background:${TOOL_COLORS[t.key] || '#AAB3C4'}"></div>
         </div>
-        <span class="val">入 ${UI.fmtTokens(t.input)} / 出 ${UI.fmtTokens(t.output)}</span>
-        <span class="val" title="估算费用">${UI.fmtCost(t.cost)}</span>`;
+        <strong class="model-cost" title="30 日估算费用">${fee(t)}</strong>
+        <div class="tool-days">
+          ${metric('今日', t.today)}${metric('昨日', t.yesterday)}${metric('30 日', t)}
+          <span class="val">30 日输入 ${tokens(t.input)} · 输出 ${tokens(t.output)}</span>
+        </div>`;
       toolsEl.appendChild(row);
     }
     if (!u.perTool.length) toolsEl.innerHTML = '<div class="muted">暂无数据</div>';
@@ -184,28 +235,30 @@
     // 按模型
     const modelsEl = view.querySelector('#u-models');
     modelsEl.innerHTML = '';
-    for (const m of u.perModel.slice(0, 8)) {
+    for (const m of u.perModel) {
       const row = document.createElement('div');
-      row.className = 'usage-row';
+      row.className = 'usage-row model-row';
+      const p = m.rates;
+      const rates = p ? `输入 $${p.in} · 缓存 $${p.cached ?? p.in} · 输出 $${p.out}` : '暂无参考价';
       row.innerHTML = `
-        <span class="nm mono" title="${UI.esc(m.key)}">${UI.esc(m.key.replace(/\/ unknown$/, '/ 模型未记录'))}</span>
-        <span class="val">入 ${UI.fmtTokens(m.input)} · 出 ${UI.fmtTokens(m.output)} · 缓存读 ${UI.fmtTokens(m.cacheRead)}</span>
-        <span class="val">${m.key.includes('unknown') || m.unknownCostRequests===m.requests ? '价格未配置' : UI.fmtCost(m.cost)+(m.unknownCostRequests?'*':'')}</span>`;
+        <strong class="nm" title="${UI.esc(m.key)}">${UI.esc(m.key.replace(/\/ unknown$/, '/ 模型未记录'))}</strong>
+        <strong class="model-cost">${fee(m)}</strong>
+        <span class="val">输入 ${tokens(m.input)} · 其中缓存 ${tokens(m.cacheRead)} · 输出 ${tokens(m.output)}</span>
+        <span class="val">单价　${UI.esc(rates)}</span>`;
       modelsEl.appendChild(row);
     }
 
     view.querySelector('#u-fresh').textContent =
-      `数据新鲜度：${u.freshness != null ? UI.ago(new Date(Date.now() - u.freshness * 1000).toISOString()) : '无数据'} · ${u.totalFacts} 条记录 · 报告值口径`;
+      `本机日志 · ${exact(u.totalFacts)} 条记录 · ${u.lastTimestamp ? UI.ago(u.lastTimestamp) + '更新' : '暂无记录'}`;
   }
 
   function renderLimits(snap) {
     limitSnapshot=snap;
-    const card = view.querySelector('#u-limits-card');
+
     const el = view.querySelector('#u-limits');
     const limits = snap?.limits || {};
     const entries = Object.entries(limits);
-    if (!entries.length) { card.style.display = '';el.textContent='尚无有效额度记录，点击刷新查询当前 Codex 账号。';renderLimitStatus();return; }
-    card.style.display = '';
+
     el.innerHTML = '';
     for (const [provider, l] of entries) {
       for (const [k, scope] of [['primary', '短期窗口'], ['secondary', '长期窗口']]) {
@@ -215,16 +268,18 @@
         const label=x.windowMinutes>=1440?`${Math.round(x.windowMinutes/1440)} 天窗口`:x.windowMinutes?`${x.windowMinutes/60} 小时窗口`:scope;
         const resets = x.resetsAt ? new Date(x.resetsAt * 1000).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
         const row = document.createElement('div');
-        row.style.marginBottom = '8px';
+        row.className = 'usage-window';
+        const used = Math.max(0, Math.min(100, x.usedPercent));
+        const remaining = +(100 - used).toFixed(2);
+        const title = (provider === 'codex' ? '' : (TOOL_NAMES[provider] || provider) + ' · ') + label;
         row.innerHTML = `
-          <div style="display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;font-size:12px">
-            <span>${UI.esc(TOOL_NAMES[provider] || provider)} · ${UI.esc(label)}</span>
-            <span class="mono">${expired?'已到重置时间，待刷新':`已用 ${x.usedPercent}% · 剩余 ${100-x.usedPercent}%`} · ${resets}</span>
-          </div>
-          <div class="limit-bar"><div style="width:${expired?0:Math.min(100,x.usedPercent)}%"></div></div>`;
+          <div><strong>${UI.esc(title)}</strong><strong>${expired?'等待刷新':`剩余 ${remaining}%`}</strong></div>
+          <div class="limit-bar"><div style="width:${expired ? 0 : remaining}%"></div></div>
+          <div class="muted"><span>${expired ? '已到重置时间' : `已用 ${used}%`}</span><span>${resets === '—' ? '重置时间未知' : resets + ' 重置'}</span></div>`;
         el.appendChild(row);
       }
     }
+    if (!el.childElementCount) el.textContent = '暂无额度记录，点击刷新查询当前 Codex 账户。';
     renderLimitStatus();
   }
 
@@ -232,25 +287,52 @@
     limitStatus=status||{};
     const button=view.querySelector('#u-refresh-limits');button.disabled=!!limitStatus.refreshing;button.textContent=limitStatus.refreshing?'查询中…':'刷新额度';
     const observed=limitSnapshot?.limits?.codex;
-    const line=observed?`${observed.source==='api'?'账户查询':'会话日志'} · 更新于 ${new Date(observed.observedAt).toLocaleString('zh-CN')} · 自动每分钟刷新`:'仅查询额度，不发起模型请求';
+    const line=observed?`${observed.source==='api'?'账户查询':'会话日志'} · ${new Date(observed.observedAt).toLocaleTimeString('zh-CN')} 更新 · 每分钟刷新`:'仅查询额度，不发起模型请求';
     view.querySelector('#u-limits-fresh').textContent=line+(limitStatus.error?` · ${limitStatus.error}`:'');
   }
   view.querySelector('#u-refresh-limits').addEventListener('click',async()=>{
     renderLimitStatus({...limitStatus,refreshing:true});
     try{const r=await api.limitsRefresh();renderLimits(r.snapshot);renderLimitStatus(r.status);}catch(e){renderLimitStatus({...limitStatus,refreshing:false,error:e.message});}
   });
-  api.onLimitsStatus?.(renderLimitStatus);
-  api.limitsStatus?.().then(renderLimitStatus);
+  api.onLimitsStatus?.(status => { if (active()) renderLimitStatus(status); });
 
   view.querySelector('#u-export').addEventListener('click', async () => {
     const r = await api.usageExport();
-    if (r.ok) UI.toast('已导出：' + r.path);
+    if (r.ok) UI.toast('已导出 ' + r.path);
   });
 
-  api.usageAggregate().then(render);
-  api.onUsageUpdated(render);
-  api.onAgentsSnapshot((snap) => { renderLimits(snap); if (snap.detected) { /* noop */ } });
-  api.agentsSnapshot().then((snap) => renderLimits(snap));
-
-  window.TABS.usage = { onShown: () => {api.usageAggregate().then(render);api.agentsSnapshot().then(renderLimits);api.limitsStatus?.().then(renderLimitStatus);} };
+  let revision = 0;
+  function update(u) {
+    if (!active()) return;
+    revision++;
+    render(u);
+  }
+  async function refresh() {
+    const id = ++revision;
+    try {
+      const u = await api.usageAggregate();
+      if (id === revision && active()) render(u);
+    } catch {
+      if (id === revision) view.querySelector('#u-fresh').textContent = '读取用量失败，请刷新重试。';
+    }
+  }
+  api.onUsageUpdated(update);
+  api.onAgentsSnapshot(snap => { if (active()) renderLimits(snap); });
+  let nextDay;
+  function onHidden() {
+    clearTimeout(nextDay);
+    revision++;
+  }
+  function onShown() {
+    onHidden();
+    if (!active()) return;
+    const midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    nextDay = setTimeout(onShown, Math.max(100, midnight.getTime() - Date.now() + 100));
+    refresh();
+    api.agentsSnapshot().then(snap => { if (active()) renderLimits(snap); });
+    api.limitsStatus?.().then(status => { if (active()) renderLimitStatus(status); });
+  }
+  document.addEventListener('visibilitychange', onShown);
+  window.TABS.usage = { onShown, onHidden };
 })();

@@ -1,0 +1,75 @@
+/* The workbench and embedded panel have different available widths. */
+#view-usage {
+  container-type:inline-size;
+  color:var(--text);
+  font-family:"HarmonyOS Sans SC","HarmonyOS Sans",var(--font);
+  font-variant-numeric:tabular-nums;
+  --step:13px;
+  --usage-input:color-mix(in srgb,var(--accent) 54%,var(--panel));
+  --usage-output:var(--accent-ink);
+}
+#panel #view-usage :is(.card,.stat) { padding:16px 20px; margin:0 0 12px; box-shadow:none; min-width:0; }
+#view-usage .usage-section-head { margin-bottom:12px; gap:8px; }
+#view-usage :is(h2,h3) { font-size:16px; line-height:1.4; margin:0 auto 0 0; font-weight:700; }
+#view-usage .muted, #view-usage small, #view-usage .usage-row .val { font:inherit; font-size:12px; color:var(--text-2); }
+#view-usage p { margin:8px 0 0; line-height:1.65; }
+#u-limits { display:grid; gap:16px 32px; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); font-size:13px; }
+.usage-window > div:not(.limit-bar) { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+.usage-window .limit-bar { height:7px; margin:8px 0; background:var(--surface); }
+.usage-window .limit-bar > div { background:var(--accent); }
+#u-limits-fresh { margin-top:12px; overflow-wrap:anywhere; }
+#view-usage .usage-hero { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0; }
+#view-usage .stat { text-align:left; }
+#view-usage .stat .l { font-size:13px; color:var(--text-2); margin:0; }
+#view-usage .stat .v { display:block; font:inherit; font-size:clamp(20px,3.4cqi,26px); line-height:1.4; font-weight:700; margin:4px 0; overflow-wrap:anywhere; }
+#view-usage small { user-select:text; }
+#view-usage .usage-detail { font-size:12px; margin:12px 0 0; line-height:1.7; min-height:0; user-select:text; }
+#view-usage #u-heatmap-detail { margin:0 0 12px; }
+#view-usage .legend { color:var(--text-2); font-size:12px; margin:0; }
+#view-usage .usage-bars { gap:8px; height:132px; }
+#view-usage .usage-bar { gap:4px; padding:4px; }
+#view-usage .usage-bar:is(:hover,:focus-visible,.selected) { background:var(--accent-soft); }
+#view-usage .usage-bar-stack { height:78px; width:min(46px,100%); background:var(--surface); }
+#view-usage .usage-bar-date { color:var(--text-2); font-size:11px; }
+#view-usage .usage-bar-value { font-size:12px; font-weight:600; color:var(--text); white-space:nowrap; }
+#view-usage .in { background:var(--usage-input); }
+#view-usage .out { background:var(--usage-output); }
+#view-usage .usage-range { background:var(--surface); }
+#view-usage .usage-range button { background:none; font-size:12px; color:var(--text-2); }
+#view-usage .usage-range button.active { background:var(--panel); color:var(--accent-ink); }
+#view-usage .usage-months { width:calc(var(--weeks)*var(--step)); }
+#view-usage .usage-heatmap { grid-auto-columns:10px; grid-template-rows:repeat(7,10px); gap:3px; }
+#view-usage .usage-day { width:10px; height:10px; }
+#view-usage [data-level="0"] { background:var(--surface); }
+#view-usage :is(.usage-months span,.usage-heatmap-legend) { color:var(--text-2); font-size:11px; }
+#view-usage .usage-row { border-color:var(--border); }
+#view-usage .usage-row .nm { font-size:13px; min-width:72px; }
+#view-usage .tool-row .nm { flex:initial; }
+#view-usage .tool-track { flex:1; height:7px; border-radius:4px; background:var(--surface-2); overflow:hidden; }
+#view-usage .tool-days { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; width:100%; }
+#view-usage .tool-days b { color:var(--text); }
+#view-usage .model-row { display:grid; gap:4px 10px; grid-template-columns:minmax(0,1fr) auto; }
+#view-usage .model-row .val { grid-column:1 / -1; line-height:1.5; }
+#view-usage .model-cost { font-size:13px; }
+#view-usage .actionbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+#view-agents > .agent-section-title { margin:24px 0 12px; scroll-margin-top:24px; }
+@container (max-width:560px) {
+  #panel #view-usage :is(.card,.stat) { padding:14px; }
+  #view-usage .usage-hero, #view-usage .usage-bars { gap:6px; }
+  #view-usage .usage-bar-value { display:none; }
+  #view-usage .usage-bar { padding-inline:0; }
+  #view-usage .usage-bars { height:110px; }
+  #view-usage .usage-bar-stack { width:min(28px,100%); }
+}
+@container (max-width:435px) {
+  #view-usage .usage-hero { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #panel #view-usage .stat:last-child { grid-column:1 / -1; display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:-6px; }
+  #view-usage .stat:last-child .v { margin:0; font-size:17px; }
+  #view-usage .usage-bars { gap:2px; }
+  #view-usage .usage-section-head h2 { width:100%; }
+  #view-usage .usage-section-head { justify-content:flex-start; }
+  #view-usage .usage-range { margin-left:auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #view-usage .usage-day { transition:none; transform:none; }
+}

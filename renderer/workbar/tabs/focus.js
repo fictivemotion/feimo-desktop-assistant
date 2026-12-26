@@ -26,6 +26,7 @@
   const $ = (s) => view.querySelector(s);
   function show(section = 'editor') {
     if (!['editor', 'stats', 'soundscape'].includes(section)) section = 'editor';
+    view.dataset.focusView = section;
     for (const key of ['editor', 'stats', 'soundscape']) $('#focus-' + key).hidden = key !== section;
     view.querySelectorAll('[data-focus-view]').forEach(b => { const selected = b.dataset.focusView === section; b.classList.toggle('active', selected); b.setAttribute('aria-pressed', String(selected)); });
     view.scrollTop = 0;

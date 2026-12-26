@@ -49,8 +49,8 @@ test('today 与 upcoming 过滤', () => {
 test('replaceSource 只替换同源数据', () => {
   const c = new CalendarStore(tmpFile());
   c.upsert([mkItem({ externalId: 'l1' })]);
-  c.upsert([mkItem({ source: 'notion', externalId: 'n1', title: 'N1' })]);
-  c.replaceSource('notion', [mkItem({ source: 'notion', externalId: 'n2', title: 'N2' })]);
+  c.upsert([mkItem({ source: 'external', externalId: 'n1', title: 'N1' })]);
+  c.replaceSource('external', [mkItem({ source: 'external', externalId: 'n2', title: 'N2' })]);
   const all = c.all();
   assert.ok(all.some(i => i.externalId === 'l1'));
   assert.ok(!all.some(i => i.externalId === 'n1'));

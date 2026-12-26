@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(FeimoRegion LANGUAGES CXX)
+add_executable(FeimoRegion WIN32 region.cpp)
+target_compile_features(FeimoRegion PRIVATE cxx_std_17)
+target_compile_definitions(FeimoRegion PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00)
+set_property(TARGET FeimoRegion PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+target_compile_options(FeimoRegion PRIVATE /utf-8 /W4 /EHsc)
+target_link_libraries(FeimoRegion PRIVATE gdiplus dwmapi user32 gdi32 ole32)

@@ -33,3 +33,15 @@ Thumbs.db
 .vscode/
 
 .qa-gallery/
+
+native/keyboard-cat/out/
+*.obj
+*.pdb
+*.exe
+*.dll
+*.bin
+*.sqlite*
+*.jsonl
+*.pfx
+*.fmc
+.native-build/

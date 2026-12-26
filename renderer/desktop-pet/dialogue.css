@@ -1,0 +1,42 @@
+* { box-sizing:border-box }
+html,body { margin:0; overflow:hidden; background:transparent }
+body { font:14px/1.56 'Segoe UI Variable Text','Microsoft YaHei UI',system-ui,sans-serif; color:#f8f8fc }
+#bubble { background:linear-gradient(140deg,#333444fa,#191a23fa); border:1px solid #ffffff38; border-radius:19px; padding:11px 14px; margin:2px; min-height:47px }
+header { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:24px }
+#status { font-size:12px; color:#dcdaef; display:flex; align-items:center; gap:7px }
+#status::before { content:''; width:7px; height:7px; border-radius:50%; background:#aa9cff }
+button { display:grid; place-items:center; border:0;background:transparent;color:inherit;font:inherit;border-radius:10px;cursor:pointer }
+#close { width:25px;height:25px;color:#c4c3d2 }
+button:hover { background:#ffffff15 }
+button:focus-visible { outline:2px solid #bdb7ff }
+p { margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere }
+#prompt { color:#bcbbcf;font-size:12px;max-height:58px;overflow:auto }
+#line { max-height:132px;overflow:auto;overscroll-behavior:contain }
+#quick { display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px }
+#quick button { display:flex;gap:6px;align-items:center;justify-content:center;height:38px;padding:4px;background:#ffffff0e;font-size:12px }
+#quick button:hover { background:#ffffff24 }
+#quick [data-action=talk] { background:#7264ed }
+#quick [data-action=talk]:hover { background:#8478f0 }
+p:empty,[hidden] { display:none!important }
+#bubble[data-game] {
+  min-height:0;
+  height:36px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border-radius:18px;
+  color:var(--feimo-ink);
+  border-color:rgba(143,153,177,.4);
+  background:linear-gradient(140deg,rgba(255,255,255,.98),rgba(240,242,250,.97));
+  font:600 13px/1.4 var(--feimo-font);
+  pointer-events:none;
+  user-select:none;
+}
+#bubble[data-game] #status { color:inherit; font:inherit; gap:6px; white-space:nowrap }
+#bubble[data-game] #close, #bubble[data-game] #status::before { display:none }
+#bubble[data-game] #status svg { color:#67738b }
+#bubble[data-game=on] #status svg { color:#276d58 }
+@media (prefers-reduced-motion:no-preference) {
+  #bubble[data-game] { animation:notice-in .14s ease-out }
+  @keyframes notice-in { from { transform:translateY(2px) scale(.96); opacity:0 } }
+}

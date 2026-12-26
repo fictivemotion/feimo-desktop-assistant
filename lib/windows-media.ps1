@@ -53,6 +53,20 @@ while($null -ne ($line=[Console]::ReadLine())){
       $legacyPosition=$position;$legacyPlaying=$playing;$legacyAt=$now
       $result=@{available=$true;title=$properties.Title;artist=$properties.Artist;album=$properties.AlbumTitle;player=$session.SourceAppUserModelId;playing=($playback.PlaybackStatus.ToString() -eq 'Playing');position=$position;source='smtc';timelineExact=$exact;duration=$duration;canSeek=($playback.Controls.IsPlaybackPositionEnabled -and $duration -gt 0);canToggle=$playback.Controls.IsPlayPauseToggleEnabled;canNext=$playback.Controls.IsNextEnabled;canPrevious=$playback.Controls.IsPreviousEnabled}
     }
+    # Keep player controls bound to the selected player. For the tiny Dock
+    # avatar we only need whether any system music session is playing.
+    $result.anyPlaying=[bool]$result.playing
+    if(!$result.anyPlaying){
+      foreach($source in $sessions){
+        try{
+          $info=$source.GetPlaybackInfo()
+          if($info.PlaybackStatus.ToString() -eq 'Playing' -and $info.PlaybackType -ne 'Video'){
+            $result.anyPlaying=$true
+            break
+          }
+        }catch{}
+      }
+    }
     @{id=$request.id;data=$result}|ConvertTo-Json -Depth 5 -Compress | ForEach-Object {[Console]::WriteLine($_)}
   }catch{@{id=$request.id;data=@{available=$false;error=$_.Exception.Message}}|ConvertTo-Json -Compress | ForEach-Object {[Console]::WriteLine($_)}}
 }

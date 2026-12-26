@@ -1,0 +1,78 @@
+#panel[data-card=home] {
+  padding:11px;
+  border-radius:24px;
+}
+#panel[data-card=home] #heading{margin:0 1px 9px}
+#panel[data-card=home] #name{font-size:15px}
+#panel[data-card=home] #count{color:var(--muted);background:transparent;padding:0}
+#panel[data-card=home] #content{overflow:hidden;display:flex;flex-direction:column}
+.chat-avatar,.chat-avatar img{width:32px;height:32px;display:block;flex:none}
+#panel[data-card=home][data-tight=true] {padding:7px}
+#panel[data-card=home][data-tight=true] #heading{margin-bottom:4px}
+#panel[data-card=home][data-tight=true] .chat-avatar,#panel[data-card=home][data-tight=true] .chat-avatar img{width:28px;height:28px}
+#panel[data-card=home][data-tight=true] .chat-log{margin-bottom:4px}
+.chat-log{
+  flex:1 1 auto;min-height:0;margin:0 1px 10px;max-height:354px;
+  overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+  padding:1px 2px;
+}
+.chat-log:empty{display:none}
+.chat-message{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.chat-message+.chat-message{margin-top:9px}
+.chat-message.user{align-items:flex-end}
+.chat-body,.chat-error{
+  max-width:100%;border-radius:15px 15px 15px 5px;line-height:1.58;
+  white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;
+  background:var(--field);padding:9px 12px;
+}
+.chat-body:empty{display:none}
+.chat-message.user .chat-body{
+  background:#4158c5;color:white;
+  max-width:91%;border-radius:15px 15px 5px 15px;
+}
+.chat-error{color:#903443;background:#ffedefd9}
+.chat-body .md{white-space:normal}
+.chat-body .md :is(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,pre,table){margin:0}
+.chat-body .md :is(h1,h2,h3,h4,h5,h6){font-size:14px;white-space:normal}
+.chat-body .md>*+*{margin-top:.52em}
+.chat-body .md :is(ul,ol){padding-inline-start:1.45em}
+.chat-body .md blockquote{padding-left:9px;border-left:2px solid var(--accent)}
+.chat-body .md :is(code,pre){font:12px/1.6 Consolas,monospace}
+.chat-body .md :is(p,li)>code{background:var(--ink-soft);padding:1px 4px;border-radius:5px}
+.chat-body .md pre{padding:8px 10px;background:var(--ink-soft);border-radius:10px;white-space:pre-wrap}
+.chat-body .md table{display:block;border-collapse:collapse;overflow:auto}
+.chat-body .md :is(td,th){padding:4px 6px;border:1px solid var(--line)}
+.chat-body.waiting{color:var(--muted)}
+.chat-body.waiting::after{content:"…";display:inline-block;width:1em}
+.chat-tools{display:flex;gap:2px}
+.chat-tools button{
+  display:flex;align-items:center;gap:4px;color:var(--muted);font-size:11.5px;
+  padding:3px 7px;border-radius:8px;
+}
+.chat-tools button:hover{color:var(--ink)}
+.chat-input {
+  display:flex;gap:6px;align-items:flex-end;padding:6px 7px 6px 13px;
+  min-height:44px;flex:none;border-radius:21px;background:var(--field);
+  box-shadow:inset 0 0 0 1px var(--line),inset 0 1px #ffffff2e;
+}
+.chat-input:focus-within{box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--accent) 45%,transparent)}
+.chat-input textarea{
+  color:var(--ink);background:transparent;border:none;resize:none;outline:none;
+  padding:6px 0;margin:0;flex:1;min-width:0;min-height:32px;field-sizing:content;
+  font:inherit;line-height:20px;max-height:clamp(32px,calc(var(--size) - 165px),112px);
+  user-select:text;scrollbar-width:thin;overflow-wrap:anywhere;
+}
+.chat-input textarea::placeholder{color:var(--muted)}
+.chat-actions{display:flex;align-items:center;gap:5px}
+.chat-limit{font-size:10px;color:var(--muted)}
+.chat-limit:empty{display:none}
+.chat-actions button{flex:none;width:32px;height:32px;border-radius:50%;background:#455ad0;color:white}
+.chat-actions button:disabled{background:var(--ink-soft);color:var(--muted);opacity:.85}
+.chat-actions button:enabled:hover{background:#354bbb}
+.chat-actions .chat-stop:enabled{background:var(--ink);color:var(--plate)}
+.chat-actions .chat-stop:enabled:hover{background:#a0394d;color:white}
+@media(prefers-reduced-motion:no-preference){
+  .chat-body.waiting::after{animation:chat-wait 1s ease-in-out infinite alternate}
+  @keyframes chat-wait{from{opacity:.25}to{opacity:1}}
+}

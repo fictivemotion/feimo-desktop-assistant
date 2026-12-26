@@ -1,0 +1,33 @@
+#view-desktop-pets.active { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; }
+#view-desktop-pets [hidden] { display: none !important; }
+#panel[data-active-tab="desktop-pets"] #page-header { padding-block: 16px 10px; }
+#panel[data-active-tab="desktop-pets"] #page-subtitle { display:none; }
+
+.kuro-settings { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); }
+.kuro-settings .kuro-updates { margin: 0; display:grid; gap: 6px 16px; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+.kuro-updates .kuro-actions { grid-column:2; grid-row:1 / span 2; }
+.kuro-updates .kuro-check { font-size:14px; font-weight:600; }
+.kuro-updates .kuro-status { margin:0; min-width:0; }
+.kuro-updates .kuro-status[role=status] { grid-column:1 / -1; color:var(--feimo-ink, #345785); }
+@media(max-width:680px) {
+  .kuro-settings .kuro-updates { grid-template-columns:minmax(0,1fr); }
+  .kuro-updates .kuro-actions { grid-column:1; grid-row:auto; }
+}
+.kuro-settings .kuro-summary, .kuro-settings .kuro-card { margin: 0; min-width: 0; }
+.kuro-summary-title, .kuro-tabs, .kuro-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kuro-summary-title h3, .kuro-card h4 { margin: 0; }
+.kuro-summary-title h3 { font-size: 18px; }
+.kuro-version, .kuro-status, .kuro-path { color: var(--feimo-secondary, #63707b); font-size: 13px; line-height: 1.55; }
+.kuro-status, .kuro-path { margin: 4px 0 8px; overflow-wrap: anywhere; }
+.kuro-sections { min-width: 0; border: 0; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); align-items: start; }
+.kuro-card { display: grid; gap: 10px; }
+.kuro-field { display: grid; grid-template-columns: minmax(90px, .7fr) minmax(0, 1.3fr); align-items: center; gap: 8px; }
+.kuro-field :is(select, input) { width: 100%; min-width: 0; }
+.kuro-field select { padding: 6px 8px; border: 1px solid var(--feimo-control, #eaf0f4); border-radius: 8px; background: var(--feimo-surface, #fff); color: inherit; }
+.kuro-check { display: inline-flex; align-items: center; gap: 8px; min-height: 26px; }
+.kuro-check input { accent-color: #385674; }
+.kuro-settings [aria-pressed="true"] { outline: 2px solid #88b6e3; outline-offset: 2px; }
+
+@media (max-width: 440px) {
+  .kuro-field { grid-template-columns: 1fr; gap: 4px; }
+}

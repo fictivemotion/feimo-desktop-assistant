@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src data: 'self'">
+  <title>斐墨 · 桌面快捷操作</title>
+  <link rel="stylesheet" href="../shared/rain-glass.css">
+  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="mixer.css">
+  <link rel="stylesheet" href="chat.css">
+  <link rel="stylesheet" href="library.css">
+</head>
+<body>
+  <main id="panel" data-rain-glass hidden>
+    <header id="heading">
+      <button type="button" id="back" class="icon" aria-label="返回控制中心" hidden></button>
+      <h1 id="name"></h1>
+      <form id="rename" hidden>
+        <input id="folder-label" type="text" maxlength="28" autocomplete="off" aria-label="文件夹名称" required>
+        <button id="save-name" type="submit" class="icon" aria-label="保存名称" title="保存名称"></button>
+        <button id="cancel-name" type="button" class="icon" aria-label="取消改名" title="取消改名"></button>
+      </form>
+      <span id="count"></span>
+      <nav id="actions" aria-label="卡片操作"></nav>
+    </header>
+    <section id="content"></section>
+    <p id="status" role="status"></p>
+  </main>
+  <div id="menu" role="menu" data-rain-glass hidden></div>
+  <script src="../shared/reicon-filled.js"></script>
+  <script src="../shared/rain-glass.js"></script>
+  <script src="chat.js"></script>
+  <script src="library.js"></script>
+  <script src="mixer.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

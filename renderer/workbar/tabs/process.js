@@ -91,5 +91,6 @@
  $('ocr-order').onclick=()=>{lineOrder=lineOrder==='raw'?'reading':'raw';invalidateMerged('阅读顺序已更新，点击重新 AI 清洗');$('ocr-order').textContent=lineOrder==='reading'?'阅读顺序（点击还原）':'按阅读顺序重排';if(ocrResult)renderLines();};
  $('ocr-copy').onclick=()=>{if(mergedReady&&!mergedJob)UI.copyText(merged.textContent,'图片文字清洗结果已复制');};
  $('ocr-proofread').onclick=cleanMerged;$('ocr-cancel').onclick=()=>invalidateMerged('已停止 AI 清洗，识别原文保留');
- window.TABS.process={loadText,loadOcrImage,pickImageFile:()=>{showSub('ocr');file.click();},onShown:()=>{}};
+ window.TABS.process={loadText,loadOcrImage,pickImageFile:()=>{showSub('ocr');file.click();},onShown:()=>{},
+   keepsWorkbench:()=>!!(src.value||originalSet||lastResult||textJob||imageUrl||ocrBusy||mergedJob)};
 })();

@@ -1,6 +1,7 @@
 'use strict';
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('voiceApi',{
+  onGlass:cb=>{ipcRenderer.on('feimo:glass',(_event,value)=>cb(value));},
   ready:()=>ipcRenderer.send('voice:ready'),
   onCommand:cb=>ipcRenderer.on('voice:capture',(_e,value)=>cb(value)),
   onState:cb=>ipcRenderer.on('voice:changed',(_e,value)=>cb(value)),

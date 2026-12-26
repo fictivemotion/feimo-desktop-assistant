@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 # Models and runtime belong to this Windows account, outside the application.
-$runtimeDir = Join-Path $env:LOCALAPPDATA 'Feimo/model-runtime/rapid'
+$runtimeDir = Join-Path $env:LOCALAPPDATA 'FeimoCommunity/model-runtime/rapid'
 if (-not (Test-Path -LiteralPath (Join-Path $runtimeDir 'Scripts/python.exe'))) {
     python -m venv $runtimeDir
     if ($LASTEXITCODE -ne 0) { throw '请先安装 Python 3.11 或 3.12，再运行此脚本。' }

@@ -84,7 +84,8 @@ test('历史 unknown 回填 6.1 Sol，记录数和 Token 不变，重启后保�
   assert.strictEqual(pending.totals.requests,1);
   assert.strictEqual(pending.totals.input,100);
   assert.strictEqual(pending.perModel[0].key,'codex / gpt-6.1-sol');
-  assert.strictEqual(pending.perModel[0].unknownCostRequests,1);
+  assert.strictEqual(pending.perModel[0].unknownCostRequests,0);
+  assert.ok(Math.abs(pending.totals.cost - 0.000198) < 1e-10);
   s.flushModelRepairs();
   const reopened=new UsageStore(file),agg=reopened.aggregate({days:1});
   assert.strictEqual(agg.perModel[0].key,'codex / gpt-6.1-sol');
@@ -93,5 +94,5 @@ test('历史 unknown 回填 6.1 Sol，记录数和 Token 不变，重启后保�
   assert.strictEqual(agg.totals.cacheRead,80);
   assert.strictEqual(reopened.add({...fact,model:'gpt-6.1-sol'}),false);
   assert.strictEqual(reopened.add(fact),false);
-  assert.strictEqual(estimateCost('gpt-6.1-sol',100,15),null);
+  assert.strictEqual(estimateCost('gpt-6.1-sol',100,15),0.00035);
 });

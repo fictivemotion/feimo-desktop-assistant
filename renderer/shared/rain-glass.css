@@ -1,0 +1,83 @@
+/* Tint is independent of the rim and its content. The film never takes focus
+   or extends the shape of a transparent native window. */
+:root[data-glass=on] :where([data-rain-glass]){
+  position:relative;
+  isolation:isolate;
+  --glass-base:rgb(245 248 252 / .56);
+  --glass-ink:#16202e;
+  --glass-muted:#424b59;
+  --glass-button:rgb(28 42 68 / .085);
+  --glass-hover:rgb(255 255 255 / .44);
+  --glass-sheen:.26;
+  --glass-rim:.88;
+  --glass-blur:12px;
+  background:var(--glass-base);
+  color:var(--glass-ink);
+  backdrop-filter:blur(var(--glass-blur)) saturate(1.28);
+}
+:root[data-glass=on] [data-rain-glass=dark]{
+  --glass-base:rgb(22 25 35 / .64);
+  --glass-ink:#fff;
+  --glass-muted:#e3e6ef;
+  --glass-button:rgb(255 255 255 / .09);
+  --glass-hover:rgb(255 255 255 / .17);
+  --glass-sheen:.135;
+  --glass-rim:.57;
+}
+.rg-film{
+  pointer-events:none;
+  user-select:none;
+  position:absolute;
+  overflow:hidden;
+  border-radius:inherit;
+  inset:0;
+  z-index:-1;
+  opacity:var(--glass-opacity,1);
+  background:
+    radial-gradient(ellipse 47% 100% at 0 0,rgb(255 255 255 / var(--glass-sheen)),transparent 84%),
+    radial-gradient(ellipse 70% 85% at 106% 106%,rgb(251 253 255 / var(--glass-sheen)),transparent 88%),
+    linear-gradient(112deg,transparent 5%,#fff0 34%,#b8c9d010 54%,#fffcf727 79%,#fff2);
+  box-shadow:
+    inset 0 0 0 .65px #1d38402b,
+    inset 1px 2px 3px rgb(255 255 255 / var(--glass-sheen)),
+    inset 0 0 9px rgb(246 252 255 / var(--glass-sheen)),
+    inset 0 -1px 3px #6b829421;
+}
+.rg-film::before,.rg-film::after{
+  content:"";
+  position:absolute;
+  border-radius:inherit;
+  inset:0;
+}
+.rg-film::before{
+  padding:1.2px;
+  background:linear-gradient(136deg,#fff 2%,#fff9 12%,#ebf3ff24 31%,#d1eaff12 56%,#fff9 88%,#ffffff49);
+  opacity:var(--glass-rim);
+  mask:linear-gradient(white,white) content-box,linear-gradient(white,white);
+  mask-composite:exclude;
+}
+.rg-film::after{
+  background:
+    radial-gradient(ellipse 25% 104% at 7% -44%,#fff,transparent 65%),
+    radial-gradient(ellipse 32% 118% at 94% 149%,#fffe,transparent 63%);
+  opacity:var(--glass-rim);
+  mask:linear-gradient(#000,transparent min(14px,50%),transparent max(50%,100% - 12px),#000);
+}
+.rg-film canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rg-film i{
+  position:absolute;inset:0;
+  opacity:0;transform:translateX(-60%);
+  background:linear-gradient(115deg,transparent 34%,rgb(255 255 255 / var(--glass-sheen)) 49%,transparent 63%);
+  mask-image:linear-gradient(#000,transparent min(14px,50%),transparent max(50%,100% - 9px),#fff9);
+}
+@media(prefers-reduced-motion:no-preference){
+  [data-rain-glass]:hover>.rg-film i,[data-rain-glass]:focus-within>.rg-film i{
+    animation:glass-reflect .92s cubic-bezier(.17,.78,.25,1) both;
+  }
+}
+@keyframes glass-reflect {
+  0%{transform:translateX(-50%);opacity:0}
+  20%{opacity:.9}
+  100%{transform:translateX(60%);opacity:0}
+}
+:root:not([data-glass=on]) .rg-film{display:none}

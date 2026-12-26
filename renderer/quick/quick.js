@@ -14,7 +14,7 @@
     [{icon:'CalendarAdd',title:'新建日程',run:()=>showPanel('schedule')},{icon:'Timer',title:'倒计时 / 番茄钟',run:()=>showPanel('timer')},{icon:'Widget',title:'打开工作台',run:()=>api.openWorkbar('chat')}],
     [{icon:'ClipboardText',title:'剪贴板管理',run:()=>api.openWorkbar('tools:clipboard')},{icon:'NoteText',title:'随手速记',run:()=>showPanel('note')},{icon:'Palette',title:'配色与色卡',run:()=>api.openWorkbar('tools:palette')}],
     [{icon:'Image',title:'区域截图 · 标注与提取',run:()=>api.screenshot()},{icon:'Broom',title:'清洗剪贴板文字',run:()=>api.clipboardRunQuick('text')},{icon:'ChartBar',title:'Codex 额度卡片',run:()=>api.quota()}],
-    [{icon:'Music',title:'白噪音声景',run:()=>showPanel('noise')},{icon:'ChartBar',title:'专注统计',run:()=>api.openWorkbar('focus:stats')},{icon:'Music',title:'完整白噪音音库',run:()=>api.openWorkbar('focus:soundscape')}],
+    [{icon:'Music',title:'白噪音声景',run:()=>api.openWorkbar('focus:soundscape')},{icon:'Timer',title:'专注统计',run:()=>api.openWorkbar('focus:stats')},{icon:'Widget',title:'桌面设置',run:()=>api.openWorkbar('desktop')}],
   ];
   let group = 0, paging = false, pointer = null, suppressClickUntil = 0, wheelAt = 0;
   const toolButtons = [...tools.querySelectorAll('button')];
@@ -207,9 +207,7 @@
     $('timer-form').classList.toggle('hidden', panel !== 'timer');
     $('schedule-form').classList.toggle('hidden', panel !== 'schedule');
     $('note-form').classList.toggle('hidden', panel !== 'note');
-    $('noise-form').classList.toggle('hidden',panel!=='noise');editor.classList.toggle('noise-editor',panel==='noise');
-    if(panel==='noise')window.FeimoNoise.refresh();
-    $('editor-title').textContent = panel === 'schedule' ? '记下新日程' : panel === 'note' ? '留住一个想法' : panel==='noise'?'白噪音':'陪你专注一会儿';
+    $('editor-title').textContent = panel === 'schedule' ? '记下新日程' : panel === 'note' ? '留住一个想法' : '陪你专注一会儿';
     api.panel(panel);
     layout();
   }

@@ -1,37 +1,13 @@
-# Windows Release
+# Windows x64 构建
 
-The GitHub Actions workflow at `.github/workflows/release.yml` builds Windows x64 assets when a version tag (`v*`) is pushed. It publishes an NSIS installer and a portable executable to a GitHub Release.
-
-伊埃斯 is the only character-based companion; Forest Flow and Iridescent Opal are shader-based orbs. The repository and Windows packages include the project's fan-made recreation in `assets/pets/eous/` under its separate CC BY-NC-SA 4.0 license. The root MIT license covers source code only. The fan-art license allows non-commercial fan sharing of the creator's original contributions; the original character and related IP belong to miHoYo / HoYoverse and are not licensed by this project. Keep both `spritesheet.webp` and `LICENSE.txt` in every release.
-
-## Publish a version
-
-1. Update `version` in `package.json` and the matching root entry in `package-lock.json`.
-2. Update `RELEASE_NOTES.md` with the user-visible changes.
-3. Create and push an annotated tag whose version matches `package.json`:
-
-   ```powershell
-   git tag -a v1.0.1 -m "斐墨 v1.0.1"
-   git push origin v1.0.1
-   ```
-
-4. Follow the Windows Release workflow in the repository's Actions tab. On success, the matching GitHub Release contains `Feimo-<version>-Setup-x64.exe`, `Feimo-<version>-Portable-x64.exe`, and `SHA256SUMS.txt`.
-
-## Build locally
-
-On Windows x64 with Node.js 22+:
+使用 Node.js 24、PowerShell 7、Visual Studio 2022 C++ x64 工具、CMake 和 Windows SDK。在独立工作目录运行以下命令。
 
 ```powershell
 npm ci
-npm run dist:win
+npm test
+npm run dist:win -- --publish never
 ```
 
-Artifacts are written to `release/`. Other local-only artwork, screenshots and application configuration are excluded from the package.
+构建任务会校验键盘组件的固定源码摘要，并从源码构建全部本机组件。可提前把官方源码 ZIP 的绝对路径赋给环境变量 KEYBOARD_SOURCE_ARCHIVE。具体版本和许可见 [第三方声明](THIRD_PARTY_NOTICES.md)。只调试时运行 `npm run build:native` 后执行 `npm start`。
 
-## Release safety
-
-- Never commit `.env`, `secrets.bin`, user settings, real calendar data, chat history, or local screenshots.
-- 伊埃斯 fan-art files are public under `assets/pets/eous/LICENSE.txt`; do not relicense them under MIT or imply that the underlying character/IP is project-owned.
-- `lib/pets.local.js`, other local-only art, screenshots, installed skill files, and machine-specific helper scripts are excluded from source control and releases.
-- The Windows package includes the 伊埃斯 fan-art pack with its non-commercial license notice. Do not use or distribute the art commercially.
-- Initial releases are unsigned; use the published SHA-256 sums to verify downloads.
+安装包、便携包位于 release/community。构建会检查资源清单、凭据模式和应用身份。发布时只允许在开源工作树创建对应版本的 v 标签，由 Windows 流程重新构建并附上 SHA-256 清单。不得上传整个构建目录或用户数据。

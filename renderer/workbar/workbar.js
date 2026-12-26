@@ -8,58 +8,127 @@
   // ---------- 页签 ----------
   const usageView=document.getElementById('view-usage');
   const agentView=document.getElementById('view-agents');
-  const sessionsHeading=document.createElement('h2');sessionsHeading.className='agent-section-title';sessionsHeading.textContent='Coding 会话';agentView.prepend(sessionsHeading);
-  const usageHeading=document.createElement('h2');usageHeading.className='agent-section-title token-heading';usageHeading.textContent='Token 统计';agentView.append(usageHeading,usageView);
+  const sessionsHeading=document.createElement('h2');
+  sessionsHeading.className='agent-section-title';
+  sessionsHeading.textContent='Coding 会话';
+  sessionsHeading.tabIndex=-1;
+  const jumpToSessions=()=>{
+    sessionsHeading.focus({preventScroll:true});
+    sessionsHeading.scrollIntoView({block:'start'});
+  };
+  agentView.prepend(usageView,sessionsHeading);
+  usageView.querySelector('#u-sessions').addEventListener('click',jumpToSessions);
   usageView.classList.remove('view');usageView.classList.add('agent-usage');
   const views = {};
   for (const v of document.querySelectorAll('.view')) {
     views[v.id.replace('view-', '')] = v;
-    v.classList.add('feimo-scroll-fade');
-    v.addEventListener('scroll', () => v.classList.toggle('is-scrolled', v.scrollTop > 2), { passive:true });
   }
-  let active = 'voice',edition={coding:true};
-  const pageInfo = {
-    chat: ['问答', '把眼前的问题，交给斐墨。', '回到最新'],
-    process: ['快捷处理', '清理文字，或从图片中提取内容。', '读取剪贴板'],
-    agents: ['Agent', '会话进度与 Token 用量，一处掌握。', '刷新'],
-    usage: ['Token 用量', '查看用量趋势与每日活跃记录。', '导出 CSV'],
-    schedule: ['日程', '记下安排，把提醒交给斐墨。', '新建日程'],
-    focus: ['专注与计时', '一次只做一件事。', ''],
-    settings: ['设置', '让斐墨更符合你的习惯。', '返回问答'],
-    tools: ['快捷工具箱', '收好复制的内容，留住灵感，找到配色。', '返回问答'],
-    files:['文件库','拖入资料，按项目自动收好。','添加文件'],
-    connections:['顶部与服务连接','把会话、服务与音乐放在同一个地方。','返回设置'],
-    voice:['斐墨语音','说出想法，让文字准确落下。',''],
+  let active = 'voice',edition={coding:true},navigated=false;
+  let currentRoute = 'voice';
+  const navigation = window.WorkbenchNavigation;
+  const actions = {
+    chat:'回到最新', process:'读取剪贴板', agents:'刷新', schedule:'新建日程',
+    files:'添加文件',
   };
+  // These views build charts, start playback timers or subscribe to private data.
+  // Load the script list in order, once per window, only on first use.
+  const modules = new Map([
+    ['focus', ['tabs/focus.js', 'tabs/soundscape.js']],
+    ['music', ['../island/music-timeline.js', 'tabs/music.js']],
+    ['tools', ['tabs/tools.js']],
+    ['voice', ['tabs/voice.js', 'lib/voice-stats.js']],
+  ]);
+  const scripts = new Map();
+  function loadScript(src) {
+    if (!scripts.has(src)) {
+      scripts.set(src, new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = false;
+        script.onload = resolve;
+        script.onerror = () => {
+          scripts.delete(src);
+          script.remove();
+          reject(new Error('模块加载失败，请重新打开该页面。'));
+        };
+        document.head.appendChild(script);
+      }));
+    }
+    return scripts.get(src);
+  }
+  let navigationId = 0;
+  async function showModule(name, sub, id) {
+    const files = modules.get(name);
+    if (files) {
+      await Promise.all(files.map(loadScript));
+      modules.delete(name);
+    }
+    if (id !== navigationId) return;
+    const tab = window.TABS[name];
+    // The focus module already refreshes when its script runs.
+    const refresh = files && name === 'focus' ? undefined : tab?.onShown?.(sub);
+    if (sub && ['tools', 'focus', 'voice'].includes(name)) tab?.show(sub);
+    await refresh;
+  }
+
+  function showRouteHeader(route) {
+    const title = navigation.label(route);
+    if (title) $('#page-title').textContent = title;
+    navigation.highlight(route);
+  }
 
   function switchTab(name) {
-    let [route, sub] = String(name || 'voice').split(':');if(edition.coding===false&&['agents','usage'].includes(route))route='chat';
-    if(route==='connections')route='settings';if(['clipboard','notes','palette'].includes(route)){sub=route;route='tools';}
-    const dockRoute=route==='tools'?(sub||'clipboard'):route;document.body.dataset.toolSection=route==='tools'?dockRoute:'';
-    if (route === 'soundscape') { route = 'focus'; sub = 'soundscape'; } name = route==='usage'?'agents':route;
-    if (!views[name]) name = 'chat';
-    if (name === 'settings' && !views.settings._built) { window.TABS.settings?.build(); views.settings._built = true; }
+    navigated = true;
+    const id = ++navigationId;
+    let [route, sub] = String(name || 'voice').split(':');
+    if (edition.coding === false && ['agents','usage'].includes(route)) route = 'chat';
+    if (route === 'connections') { route = 'settings'; sub = 'connections'; }
+    if (route === 'widgets') { route = 'settings'; sub = 'desktop'; }
+    if (['clipboard','notes','palette'].includes(route)) { sub = route; route = 'tools'; }
+    if (route === 'soundscape') { route = 'focus'; sub = 'soundscape'; }
+    if (route === 'tools' && !['clipboard','notes','palette'].includes(sub)) sub = 'clipboard';
+    document.body.dataset.toolSection = route === 'tools' ? sub : '';
+    name = route === 'usage' ? 'agents' : route;
+    if (!Object.hasOwn(views,name)) name = 'chat';
+    currentRoute = [name, sub].filter(Boolean).join(':');
+    if (active === 'agents' && name !== 'agents') window.TABS.usage?.onHidden?.();
     active = name;
     api.workbarScene?.(name);
-    const info = route==='tools'?({clipboard:['剪贴板','收好每次复制的内容。',''],notes:['速记','留住刚刚出现的灵感。',''],palette:['配色','为下一份创作找到颜色。','']}[dockRoute]||pageInfo.tools):pageInfo[name];
-    $('#page-title').textContent = info[0]; $('#page-subtitle').textContent = info[1];
-    $('#page-action').textContent = name === 'schedule' && views.schedule.classList.contains('editing') ? '返回日程' : info[2];
-    $('#page-action').hidden = !info[2];
-    $('#page-new-chat').hidden=name!=='chat';
+    const item = name === 'tools' ? sub : name === 'settings' && sub === 'desktop' ? 'widgets' : name;
+    showRouteHeader(item);
+    const action = name === 'schedule' && views.schedule.classList.contains('editing') ? '返回日程' : actions[name];
+    $('#page-action').textContent = action || '';
+    $('#page-action').hidden = !action;
+    $('#page-new-chat').hidden = name !== 'chat';
     document.getElementById('panel').dataset.activeTab = name;
     for (const [k, v] of Object.entries(views)) v.classList.toggle('active', k === name);
-    for (const t of document.querySelectorAll('.tab')) { t.classList.toggle('active', t.dataset.tab === dockRoute); t.setAttribute('aria-current', t.dataset.tab === dockRoute ? 'page' : 'false'); }
-    window.TABS[name]?.onShown?.();
-    if(name==='agents'){window.TABS.usage?.onShown?.();if(route==='usage')usageHeading.scrollIntoView({block:'start',behavior:'smooth'});}
-    if (name === 'tools') window.TABS.tools?.show(sub||'clipboard');
-    if (name === 'focus' && sub) window.TABS.focus?.show(sub);
-    if (name === 'voice' && sub) window.TABS.voice?.show(sub);
+    if (name === 'settings') {
+      const ready = views.settings.querySelector('.settings-nav') ? Promise.resolve() : window.TABS.settings.build();
+      ready.then(() => {
+        if (id !== navigationId) return;
+        const group = sub || 'general';
+        const button = Array.from(views.settings.querySelectorAll('[data-settings-group]'))
+          .find(button => button.dataset.settingsGroup === group);
+        button?.click();
+      });
+    } else {
+      showModule(name, sub, id).catch(error => {
+        if (id === navigationId) UI.toast(error.message, true);
+      });
+    }
+    if(name==='agents'){
+      window.TABS.usage?.onShown?.();
+      if(sub==='sessions')jumpToSessions();
+      else agentView.scrollTop=0;
+    }
   }
-  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.tab)));
-  $('#btn-settings').addEventListener('click', () => switchTab('settings'));
-  $('#btn-tools').addEventListener('click', () => switchTab('tools:clipboard'));
-  $('#btn-soundscape').addEventListener('click',()=>switchTab('focus:soundscape'));
-  $('#btn-voice').addEventListener('click',()=>switchTab('voice'));
+  views.settings.addEventListener('click', event => {
+    const group = event.target.closest('[data-settings-group]')?.dataset.settingsGroup;
+    if (!group || active !== 'settings') return;
+    currentRoute = 'settings:' + group;
+    showRouteHeader(group === 'desktop' ? 'widgets' : 'settings');
+  });
+  $('#open-schedule').addEventListener('click', () => switchTab('schedule'));
   window.switchTab = switchTab;
   window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='feimo:workbench-navigate'&&document.body.classList.contains('embedded')){document.body.classList.toggle('primary-module',!!e.data.primary);switchTab(e.data.tab);}});
   $('#page-new-chat').addEventListener('click',()=>window.TABS.chat.newConversation());
@@ -70,12 +139,11 @@
     else if (active === 'usage') $('#u-export').click();
     else if (active === 'schedule') window.TABS.schedule.toggleEditor();
     else if(active==='files') api.fileSelect().catch(e=>UI.toast(e.message,true));
-    else if(active==='connections') switchTab('settings');
-    else if (active === 'settings' || active === 'tools') switchTab('chat');
   });
 
   // ---------- 键盘 ----------
   document.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.isComposing || !['Escape','Tab'].includes(e.key) || document.querySelector('dialog[open]')) return;
     if (e.key === 'Escape') {
       const linkBar = document.getElementById('link-confirm');
       if (linkBar?.classList.contains('show')) { linkBar.classList.remove('show'); return; }
@@ -86,14 +154,32 @@
     }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Tab') {
       e.preventDefault();
-      const order = ['voice', 'chat', 'process', 'agents', 'schedule', 'focus'].filter(tab=>edition.coding!==false||tab!=='agents');
-      switchTab(order[(Math.max(0, order.indexOf(active)) + (e.shiftKey ? -1 : 1) + order.length) % order.length]);
+      navigation.cycle(e.shiftKey ? -1 : 1);
     }
   });
 
   // ---------- 底部输入 ----------
   const input = $('#input');
   const send = $('#btn-send');
+  if (!document.body.classList.contains('embedded')) {
+    let retainSession = false;
+    const navigationControls = '#workspace-nav, #command-palette, .command-launch, #open-schedule, #btn-attention, #v-hide, [data-voice-tab], [data-settings-group]';
+    const retain = event => {
+      if (!event.target.closest?.('#command-palette')) retainSession = true;
+    };
+    // An editing or action session can contain in-memory results outside form controls.
+    for (const event of ['input', 'change', 'drop', 'paste', 'submit']) document.addEventListener(event, retain, true);
+    document.addEventListener('click', event => {
+      const target = event.target.closest?.('button, a, [role="button"]');
+      if (target && !target.closest(navigationControls)) retain(event);
+    }, true);
+    window.feimoWorkbenchIdleState = () => ({
+      route: currentRoute,
+      idle: !retainSession && !input.value && !window.TABS.chat?.isBusy() &&
+        !window.TABS.process?.keepsWorkbench() &&
+        !document.querySelector('dialog[open], #focus-soundscape iframe'),
+    });
+  }
   input.addEventListener('keydown', (e) => {
     if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -153,39 +239,28 @@
       window.TABS.process.pickImageFile();
     }
   });
-  $('#btn-min').addEventListener('click', () => api.hideWorkbar());
-  $('#btn-attention').addEventListener('click', () => switchTab('agents'));
+  $('#btn-attention').addEventListener('click', () => switchTab('agents:sessions'));
 
   // ---------- 状态头 ----------
   const stateChip = $('#pet-state-chip');
   const nextEvent = $('#next-event');
+  const today = $('#local-date');
+  const dateFormat = new Intl.DateTimeFormat('zh-CN', {month:'long',day:'numeric',weekday:'short'});
   const stateText = {
     idle: '待机中', listening: '聆听中', processing: '处理中…', agentWorking: 'Agent 工作中',
     attention: '需要注意', completed: '已完成', failed: '出错了', sleeping: '休眠中',
   };
   api.onPetState((s) => {
-    brandAvatar.querySelector('iframe')?.contentWindow?.postMessage({type:'feimo:orb-state',state:s.scene||s.state},'*');
     stateChip.textContent = s.detail || stateText[s.state] || s.state;
     stateChip.className = 'chip ' + s.state;
   });
-  const brandAvatar = $('#brand-avatar');
-  api.onPetActivity?.(value=>brandAvatar.querySelector('iframe')?.contentWindow?.postMessage({type:'feimo:orb-event',scene:value.scene},'*'));
-  function setBrandAvatar(style) {
-    brandAvatar.replaceChildren();
-    if (style==='feimo-rive') {
-      const frame = document.createElement('iframe');
-      frame.src = '../../assets/pets/feimo-rive/feimo.html';
-      frame.title = style; frame.tabIndex = -1;
-      frame.onload=()=>api.getPetState().then(s=>frame.contentWindow?.postMessage({type:'feimo:orb-state',state:s.scene||s.state},'*'));
-      brandAvatar.appendChild(frame);
-    } else {
-      const frame=document.createElement('iframe');frame.src='../../assets/pets/feimo-rive/feimo.html';frame.title='斐墨 · Rive';brandAvatar.appendChild(frame);
-    }
-  }
-  api.getSettings().then((settings) => setBrandAvatar(settings.pet?.style));
-  api.onPetConfig((config) => setBrandAvatar(config.style));
+  let calendarRequest = 0;
   function refreshNextEvent() {
+    if (document.hidden || document.body.classList.contains('embedded')) return;
+    today.textContent = dateFormat.format(Date.now());
+    const request = ++calendarRequest;
     api.calendarView().then((v) => {
+      if (request !== calendarRequest) return;
       const now = Date.now();
       const upcoming = (v.upcoming || []).filter((i) => new Date(i.startsAtUtc).getTime() > now && !i.allDay);
       const allday = (v.today || []).filter((i) => i.allDay);
@@ -197,11 +272,11 @@
       } else if (allday.length) {
         nextEvent.innerHTML = `今天全天：<b>${UI.esc(allday[0].title)}</b>`;
       } else {
-        nextEvent.textContent = '今天暂无日程';
+        nextEvent.textContent = '暂无日程';
       }
-    });
+    }).catch(() => { if (request === calendarRequest) nextEvent.textContent = '查看日程'; });
   }
-  api.onCalendarChanged(() => refreshNextEvent());
+  api.onCalendarChanged(refreshNextEvent);
   api.onCalendarFired(() => { refreshNextEvent(); switchTab('schedule'); });
 
   // Agents 注意力徽标
@@ -232,10 +307,22 @@
   // window.TABS 已在 lib/ui.js 初始化，各页签模块自行注册（此处不再重置）
   (async () => {
     edition=await api.appEdition?.()||{coding:true};document.body.classList.toggle('without-coding',edition.coding===false);
-    switchTab('voice');
-    if(document.body.classList.contains('embedded'))parent.postMessage({type:'feimo:workbench-ready'},'*');
-    refreshNextEvent();
-    setInterval(refreshNextEvent, 60000);
+    navigation.setCoding(edition.coding !== false);
+    if (document.body.classList.contains('embedded')) {
+      parent.postMessage({type:'feimo:workbench-ready'},'*');
+      return;
+    }
+    // A host navigation received during window creation takes priority.
+    if (!navigated) requestAnimationFrame(() => { if (!navigated) switchTab('voice'); });
+    let calendarTimer;
+    function updateStatus() {
+      clearInterval(calendarTimer);
+      if (document.hidden) return;
+      refreshNextEvent();
+      calendarTimer = setInterval(refreshNextEvent, 60000);
+    }
+    document.addEventListener('visibilitychange', updateStatus);
+    updateStatus();
   })();
 })();
 

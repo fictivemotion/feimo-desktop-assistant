@@ -1,0 +1,96 @@
+/* Keep the mascot, hit targets and progress geometry identical in both modes. */
+#compact[data-activity] #compact-pet,#compact #compact-pet{
+  position:relative;box-shadow:none;background:transparent;
+}
+#compact-pet picture,#compact-pet img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#compact-pet picture{transition:scale .17s ease}
+#compact-pet:hover picture{scale:1.09}
+#compact[data-activity=voice] #compact-pet::after,
+#compact[data-activity=focus] #compact-pet::after,
+#compact[data-activity=attention] #compact-pet::after{
+  content:"";position:absolute;width:7px;height:7px;right:0;bottom:2px;border-radius:50%;
+  box-shadow:0 0 0 1.5px #fff9;background:#fb5578;
+}
+#compact[data-activity=focus] #compact-pet::after{background:#39bc92}
+#compact[data-activity=attention] #compact-pet::after{background:#ef9226}
+
+:root[data-glass=on] .bubble-night [data-rain-glass]{
+  --glass-base:rgb(23 29 42 / .64);
+  --glass-ink:#f9faff;
+  --glass-muted:#e0e2ed;
+  --glass-button:rgb(255 255 255 / .08);
+  --glass-hover:rgb(255 255 255 / .17);
+  --glass-sheen:.12;
+  --glass-rim:.58;
+}
+:root[data-glass=on] :is(#compact,#expanded,.quick-pill-row,#bubble-appearance){
+  background:linear-gradient(104deg,transparent 35%,var(--glass-button) 150%),var(--glass-base);
+  color:var(--glass-ink);
+  box-shadow:none;
+}
+:root[data-glass=on] :is(#compact,#bubble-appearance,.quick-pill-row){
+  --glass-blur:11px;
+  text-shadow:0 .5px .5px rgb(255 255 255 / .07);
+}
+:root[data-glass=on] #compact :is(.compact-copy small,#compact-hide,#compact-switch,#compact-open){
+  color:var(--glass-muted);
+}
+:root[data-glass=on] #compact :is(#compact-switch,#compact-open),
+:root[data-glass=on] #compact button:not(#compact-pet):not([data-music]):not(#compact-hide),
+:root[data-glass=on] #expanded .icon-btn{
+  background:var(--glass-button);
+  color:var(--glass-ink);
+}
+:root[data-glass=on] #compact[data-activity=music] :is(#compact-switch,#compact-open,#compact-hide){
+  background:transparent;
+  color:var(--glass-muted);
+}
+:root[data-glass=on] #compact-lyric,
+:root[data-glass=on] #compact .music-transport button:not([data-music=toggle]){
+  color:var(--glass-ink);
+}
+:root[data-glass=on] #compact-lyric{font-weight:550}
+:root[data-glass=on] #compact .music-transport::after{background:color-mix(in srgb,var(--glass-ink) 20%,transparent)}
+:root[data-glass=on] #compact .music-transport button[data-music=toggle]{
+  color:#fafcff;background:#1a2231;
+  box-shadow:inset 0 1px 1px #ffffff29,0 1px 2px #20314b29;
+}
+:root[data-glass=on] .bubble-night #compact .music-transport button[data-music=toggle]{
+  background:#f6f9ff;color:#17202e;
+}
+:root[data-glass=on] #compact .music-transport button[data-music=toggle]:enabled:hover{filter:brightness(1.25)}
+:root[data-glass=on] #compact[data-activity] button:not([data-music=toggle]):not(#compact-pet):enabled:hover,
+:root[data-glass=on] #expanded .icon-btn:hover{
+  background:var(--glass-hover);
+}
+:root[data-glass=on] #compact-count{color:#fff;background:#5359de}
+:root[data-glass=on] #music-progress::-webkit-slider-runnable-track{
+  background:linear-gradient(to right,var(--glass-ink) var(--music-fill,0%),color-mix(in srgb,var(--glass-ink) 19%,transparent) var(--music-fill,0%));
+}
+:root[data-glass=on] #music-progress::-webkit-slider-thumb{background:var(--glass-ink)}
+:root[data-glass=on] :is(.quick-pill,.island-heading,#pills button,.quick-pill .reicon-slot){
+  color:var(--glass-ink);
+}
+:root[data-glass=on] .quick-pill{font-weight:550}
+:root[data-glass=on] :is(.quick-pill,#pills button):is(:hover,[aria-pressed=true],[aria-expanded=true]){
+  background:var(--glass-hover);
+}
+:root[data-glass=on] .quick-card{
+  background:rgb(248 249 253 / .87);color:#192230;box-shadow:none;
+}
+:root[data-glass=on] #bubble-appearance button{
+  color:var(--glass-ink);background:var(--glass-button);
+}
+:root[data-glass=on] #bubble-appearance button:hover{background:var(--glass-hover)}
+:root[data-glass=on] #bubble-appearance button[aria-pressed=true]{color:#fff;background:#5359de}
+:root[data-glass=on] #bubble-appearance input[type=range]{accent-color:#5359de}
+:root[data-glass=on] :is(#island-bubble,#island-cards .island-pop-card){
+  --glass-opacity:calc(1 - var(--bubble-dismiss-opacity,0));
+  --glass-blur:calc(11px * var(--glass-opacity));
+  background:color-mix(in srgb,var(--bubble-surface) 66%,transparent);
+  color:var(--bubble-ink);
+  box-shadow:none;
+}
+:root[data-glass=on] #island-cards .island-pop-card{
+  background:color-mix(in srgb,var(--bubble-surface) 87%,transparent);
+}

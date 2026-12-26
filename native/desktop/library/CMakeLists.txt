@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(FeimoLibrary LANGUAGES CXX)
+add_executable(FeimoLibrary library.cpp)
+target_compile_features(FeimoLibrary PRIVATE cxx_std_17)
+target_compile_definitions(FeimoLibrary PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00)
+set_property(TARGET FeimoLibrary PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+target_compile_options(FeimoLibrary PRIVATE /utf-8 /W4 /EHsc)
+target_link_libraries(FeimoLibrary PRIVATE ole32 uuid shlwapi shell32 propsys advapi32)

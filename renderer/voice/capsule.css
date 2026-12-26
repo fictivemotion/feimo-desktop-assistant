@@ -9,3 +9,13 @@
 @keyframes voice-aura{to{--voice-aura-angle:360deg}}
 @keyframes voice-shimmer{from{background-position:180% 0}to{background-position:-80% 0}}
 @media(prefers-reduced-motion:reduce){#capsule::before,#message{animation:none!important}#capsule[data-phase=polishing] #message{color:#354451;background:none}}
+:root[data-glass=on] #capsule {
+  --glass-blur:13px;
+  color:#172532;
+  background:linear-gradient(112deg,#f7fcff91,#eef5ff77 48%,#fbfcffbc),#f2f7ff5c;
+  border-color:#e4efff48;
+}
+:root[data-glass=on] #capsule .caption span{color:#475568}
+:root[data-glass=on] #capsule #pause{background:#1e304218;color:#263849}
+:root[data-glass=on] #capsule #pause:hover{background:#ffffffa1}
+:root[data-glass=on] #capsule .finish{background:#1e2b3c;box-shadow:inset 0 1px #ffffff38,0 1px 3px #10192a26}

@@ -5,9 +5,9 @@ const { launchConfig } = require('../lib/windows-integration');
 const { startupState } = require('../lib/windows-integration');
 
 test('Windows 使用指定 Feimo 启动项的 enabled 状态，避免默认名称误报关闭', () => {
-  const app = { isPackaged: true, getLoginItemSettings: () => ({ openAtLogin:false, launchItems:[{name:'Feimo',path:process.execPath,args:[],enabled:true}] }) };
+  const app = { isPackaged: true, getLoginItemSettings: () => ({ openAtLogin:false, launchItems:[{name:'FeimoCommunity',path:process.execPath,args:[],enabled:true}] }) };
   assert.equal(startupState(app), true);
-  app.getLoginItemSettings = () => ({ openAtLogin:true, launchItems:[{name:'Feimo',path:process.execPath,args:[],enabled:false}] });
+  app.getLoginItemSettings = () => ({ openAtLogin:true, launchItems:[{name:'FeimoCommunity',path:process.execPath,args:[],enabled:false}] });
   assert.equal(startupState(app), false);
 });
 

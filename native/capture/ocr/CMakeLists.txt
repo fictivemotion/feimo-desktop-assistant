@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(FeimoText LANGUAGES CXX)
+add_executable(FeimoText WIN32 ocr.cpp)
+target_compile_features(FeimoText PRIVATE cxx_std_20)
+target_compile_definitions(FeimoText PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00)
+set_property(TARGET FeimoText PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+target_compile_options(FeimoText PRIVATE /utf-8 /W4 /EHsc)
+target_link_libraries(FeimoText PRIVATE windowsapp)

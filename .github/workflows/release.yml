@@ -6,20 +6,22 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     name: Build Windows x64 packages
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
+        with:
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -40,23 +42,25 @@ jobs:
       - name: Generate SHA-256 checksums
         shell: pwsh
         run: |
-          $files = Get-ChildItem release -Filter *.exe
+          $files = Get-ChildItem release/community -Filter *.exe
           $rows = foreach ($file in $files) {
             $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($file.Name)"
           }
-          $rows | Set-Content -Path release/SHA256SUMS.txt -Encoding ascii
+          $rows | Set-Content -Path release/community/SHA256SUMS.txt -Encoding ascii
 
       - name: Upload release packages
         uses: actions/upload-artifact@v4
         with:
           name: feimo-windows-x64
           path: |
-            release/*.exe
-            release/SHA256SUMS.txt
+            release/community/*.exe
+            release/community/SHA256SUMS.txt
           if-no-files-found: error
 
   publish:
+    permissions:
+      contents: write
     name: Publish GitHub Release
     needs: build
     runs-on: ubuntu-latest

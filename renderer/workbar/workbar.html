@@ -2,66 +2,77 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self' feimo-soundscape://local" />
   <title>斐墨</title>
   <link rel="stylesheet" href="workbar.css" />
   <link rel="stylesheet" href="workspace.css" />
+  <link rel="stylesheet" href="desktop-pets.css" />
   <link rel="stylesheet" href="voice.css" /><link rel="stylesheet" href="../shared/island-widgets.css" />
   <link rel="stylesheet" href="../shared/desktop-widgets.css" /><link rel="stylesheet" href="../shared/feimo-design.css" /><link rel="stylesheet" href="../shared/utility-ui.css" />
   <link rel="stylesheet" href="../../node_modules/katex/dist/katex.min.css" />
-<link rel="stylesheet" href="../shared/file-management.css"></head>
+  <link rel="stylesheet" href="../shared/file-management.css" />
+  <link rel="stylesheet" href="shell.css" />
+  <link rel="stylesheet" href="../shared/rain-glass.css" />
+  <link rel="stylesheet" href="tabs/desktop.css" />
+  <link rel="stylesheet" href="tabs/usage.css" />
+  <link rel="stylesheet" href="tabs/cursor-cat.css" />
+</head>
 <body>
   <div id="panel">
-    <div id="workspace-header" class="feimo-progressive-header">
-    <div class="feimo-header-art" aria-hidden="true"><span class="feimo-blur-layer blur-soft"></span><span class="feimo-blur-layer blur-medium"></span><span class="feimo-blur-layer blur-deep"></span></div>
-    <!-- 标题栏（可拖动） -->
-    <div id="titlebar">
-      <div class="drag-region"></div>
-      <span id="brand"><span class="brand-mark" id="brand-avatar"></span><span>斐墨 <small>你的桌面工作台</small></span></span>
-      <div class="window-actions"><button id="btn-soundscape" class="icon-btn" title="白噪音声景" aria-label="白噪音声景"><span data-icon="Music" data-size="20"></span></button><button id="btn-tools" class="icon-btn" title="快捷工具箱" aria-label="快捷工具箱"><span data-icon="Widget" data-size="20"></span></button><button id="btn-settings" class="icon-btn" title="设置" aria-label="设置"><span data-icon="Setting" data-size="20"></span></button>
-      <button id="btn-voice" class="icon-btn" title="斐墨语音 · 听写与校对" aria-label="斐墨语音"><span data-icon="Microphone" data-size="20"></span></button>
-      <button id="btn-min" class="icon-btn" title="收起（Esc）" aria-label="收起工作栏"><span data-icon="Minus" data-size="16"></span></button>
+    <aside id="workspace-nav" aria-label="斐墨工作台">
+      <div id="brand"><span class="brand-mark" aria-hidden="true"><picture><source media="(prefers-reduced-motion:reduce)" srcset="../../assets/icons/feimo-orb.png"><img alt="" width="34" height="34" src="../../assets/icons/feimo-orb.webp"></picture></span><span>斐墨</span></div>
+      <button class="command-launch" aria-keyshortcuts="Control+k" aria-label="查找功能" title="查找功能 (Ctrl+K)">
+        <span class="search-glyph" aria-hidden="true"></span><span>查找功能</span><kbd>Ctrl K</kbd>
+      </button>
+      <nav id="tabs" aria-label="工作台模块"></nav>
+      <div class="nav-footer">
+        <button id="btn-settings" class="tab" data-tab="settings" title="设置" aria-label="设置">
+          <span data-icon="Setting" data-size="17"></span><span class="nav-label">设置</span>
+        </button>
+        <button id="theme-switch" class="icon-btn" aria-label="切换主题"></button>
       </div>
-    </div>
-
-    <!-- 状态头 -->
-    <header id="statusbar">
-      <div id="status-left">
-        <span id="pet-state-chip" class="chip">待机中</span>
-        <span id="next-event" class="next-event">今天暂无日程</span>
+    </aside>
+    <header id="workspace-header">
+      <div id="statusbar">
+        <div id="status-left">
+          <button id="open-schedule" title="查看日程">
+            <span data-icon="CalendarDays" data-size="15"></span>
+            <time id="local-date"></time>
+            <span id="next-event" class="next-event">查看日程</span>
+          </button>
+        </div>
+        <div id="status-right">
+          <button id="btn-attention" class="chip attention hidden" title="查看需要处理的会话">0 个需要处理</button>
+          <span id="pet-state-chip" class="chip">待机中</span>
+        </div>
       </div>
-      <div id="status-right">
-        <button id="btn-attention" class="chip attention hidden" title="查看需要处理的会话">0 个需要处理</button>
+      <div id="page-header">
+        <button class="command-launch compact-launch" aria-keyshortcuts="Control+k" aria-label="查找功能" title="查找功能 (Ctrl+K)">
+          <span class="search-glyph" aria-hidden="true"></span>
+        </button>
+        <h1 id="page-title">语音听写</h1>
+        <p id="page-subtitle" hidden></p>
+        <div class="page-actions">
+          <button class="btn small" id="page-action" hidden>回到最新</button>
+          <button class="btn small primary" id="page-new-chat" hidden><span data-icon="Add" data-size="16"></span>新建对话</button>
+        </div>
       </div>
     </header>
-
-    <!-- 页签 -->
-    <nav id="tabs" aria-label="工作台模块">
-      <button class="tab active" data-tab="voice"><span class="tab-ico" data-icon="Microphone" data-size="16"></span>语音</button>
-      <button class="tab" data-tab="chat"><span class="tab-ico" data-icon="ChatDots" data-size="16"></span>问答</button>
-      <button class="tab" data-tab="process"><span class="tab-ico" data-icon="DocumentText" data-size="16"></span>处理</button>
-      <button class="tab" data-tab="agents"><span class="tab-ico" data-icon="CodeSquare" data-size="16"></span>Agent<span id="agents-dot" class="dot hidden"></span></button>
-      <button class="tab" data-tab="schedule"><span class="tab-ico" data-icon="CalendarDays" data-size="16"></span>日程</button>
-      <button class="tab" data-tab="files"><span class="tab-ico" data-icon="Folder" data-size="16"></span>文件库</button>
-      <button class="tab" data-tab="focus"><span class="tab-ico" data-icon="Timer" data-size="16"></span>倒计时</button>
-      <button class="tab" data-tab="clipboard"><span data-icon="ClipboardText" data-size="16"></span>剪贴板</button><button class="tab" data-tab="notes"><span data-icon="NoteText" data-size="16"></span>速记</button><button class="tab" data-tab="palette"><span data-icon="Palette" data-size="16"></span>配色</button>
-    </nav>
-    <div id="page-header"><div><h1 id="page-title">斐墨语音</h1><p id="page-subtitle">说出想法，让文字准确落下。</p></div><div class="page-actions"><button class="btn small" id="page-action" hidden>回到最新</button><button class="btn small" id="page-new-chat" hidden><span data-icon="Add" data-size="16"></span>新建对话</button></div></div>
-
-    </div>
-
     <!-- 内容区 -->
     <main id="content">
-      <section id="view-chat" class="view active"></section>
+      <section id="view-chat" class="view"></section>
       <section id="view-process" class="view"></section>
       <section id="view-agents" class="view"></section>
       <section id="view-usage" class="view"></section>
       <section id="view-schedule" class="view"></section>
       <section id="view-focus" class="view"></section>
+      <section id="view-music" class="view"></section>
       <section id="view-settings" class="view"></section>
       <section id="view-files" class="view"></section>
       <section id="view-tools" class="view"></section>
-      <section id="view-voice" class="view"></section>
+      <section id="view-voice" class="view active"></section>
+      <section id="view-desktop" class="view"></section>
+      <section id="view-desktop-pets" class="view"></section>
     </main>
 
     <!-- 底部输入 -->
@@ -75,10 +86,22 @@
     </footer>
   </div>
 
+  <dialog id="command-palette" aria-label="查找功能">
+    <div class="command-field">
+      <span class="search-glyph" aria-hidden="true"></span>
+      <input id="command-query" type="search" autocomplete="off" spellcheck="false" autofocus
+        placeholder="查找功能或设置" aria-label="查找功能或设置" role="combobox"
+        aria-expanded="true" aria-controls="command-results" aria-autocomplete="list" />
+      <button type="button" id="command-close" aria-label="关闭搜索">Esc</button>
+    </div>
+    <div id="command-results" role="listbox" aria-label="匹配的功能"></div>
+    <p id="command-empty" role="status" hidden>没有找到匹配的功能</p>
+  </dialog>
   <script src="../shared/file-management-ui.js"></script><script src="../../node_modules/marked/lib/marked.umd.js"></script>
   <script src="../../node_modules/dompurify/dist/purify.min.js"></script>
   <script src="../shared/markdown.js"></script>
   <script src="lib/embedded-api.js"></script><script src="lib/ui.js"></script>
+  <script src="../shared/rain-glass.js"></script>
   <script src="../shared/reicon-filled.js"></script><script src="../shared/reicon-duotone.js"></script><script src="../shared/file-drop.js"></script>
   <script src="../shared/colors.js"></script>
   <script src="../shared/island-widgets.js"></script><script src="../shared/connections.js"></script>
@@ -88,17 +111,17 @@
   <script src="tabs/agents.js"></script>
   <script src="tabs/usage.js"></script>
   <script src="../../lib/calendar/model.js"></script><script src="../shared/calendar-ui.js"></script><script src="tabs/schedule.js"></script>
-  <script src="tabs/focus.js"></script>
   <script src="../../lib/widget-materials.js"></script>
   <script src="../shared/desktop-widget-settings.js"></script>
   <script src="tabs/settings.js"></script>
-  <script src="tabs/tools.js"></script>
-  <script src="tabs/voice.js"></script>
-  <script src="lib/voice-stats.js"></script>
   <script src="../../node_modules/katex/dist/katex.min.js"></script>
   <script src="../../node_modules/katex/dist/contrib/auto-render.min.js"></script>
-  <script src="../shared/soundscape-ui.js"></script>
-  <script src="tabs/soundscape.js"></script>
+  <script src="tabs/desktop-glyphs.js"></script>
+  <script src="tabs/desktop.js"></script>
+  <script src="tabs/cursor-cat.js"></script>
+  <script src="tabs/keyboard-cat.js"></script>
+  <script src="tabs/desktop-pets.js"></script>
+  <script src="navigation.js"></script>
   <script src="workbar.js"></script>
 <script src="../shared/voice-input-target.js"></script></body>
 </html>

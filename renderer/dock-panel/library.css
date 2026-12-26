@@ -1,0 +1,87 @@
+#panel[data-card=library]{
+  padding:16px;height:calc(var(--size) - 20px);border-radius:26px;
+  font-family:"HarmonyOS Sans SC","HarmonyOS Sans","Microsoft YaHei UI","Segoe UI Variable Text",system-ui,sans-serif;
+}
+#panel[data-card=library] #heading{margin:0 0 12px 5px;gap:8px}
+#panel[data-card=library] #name{font-size:17px;font-weight:700}
+#panel[data-card=library] #count{font-size:12px;padding-inline:8px}
+#panel[data-card=library] #content{flex:1;overflow-anchor:none;scrollbar-gutter:stable}
+#panel[data-card=library] #actions{gap:5px}
+#panel[data-card=library] #status:not(:empty){order:4}
+#panel[data-card=library]:has(#status:not(:empty)) .lib-foot{display:none}
+.lib-search{
+  flex:1;display:flex;align-items:center;gap:9px;min-width:0;height:36px;
+  padding:0 5px 0 13px;margin-inline:13px 5px;border-radius:14px;
+  color:var(--muted);background:var(--hover);
+  box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .16s;
+}
+.lib-search:focus-within{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 65%,transparent)}
+.lib-search:focus-within>svg{color:var(--accent)}
+.lib-search input{
+  background:transparent;outline:0;border:0;padding:0;flex:1;min-width:0;height:100%;
+  cursor:text;color:var(--ink);user-select:text;
+}
+.lib-search input::placeholder{color:var(--muted);opacity:.9}
+.lib-empty{height:100%;display:grid;align-content:center;justify-items:center;gap:12px;color:var(--muted)}
+.lib-grid{
+  display:grid;grid-auto-rows:94px;align-content:start;overflow-anchor:none;
+}
+.lib-item{position:relative;min-width:0;margin:2px 3px;border-radius:17px}
+.lib-open{
+  flex-direction:column;gap:8px;width:100%;height:100%;padding:7px 4px 4px;
+  border-radius:inherit;font-weight:540;transition:background-color .14s;
+}
+.lib-open.lib-first,.lib-item:hover .lib-open,.lib-item:focus-within .lib-open{background:var(--hover)}
+.lib-open.lib-first{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 36%,transparent)}
+.lib-open>*{pointer-events:none}
+.lib-open .app-icon{
+  width:46px;height:46px;border-radius:13px;font-size:21px;
+  color:var(--accent);transition:transform .17s cubic-bezier(.2,.78,.24,1);
+}
+.lib-open img.app-icon{border-radius:0;object-fit:contain;background:transparent}
+.lib-name{
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;
+  font-size:12px;color:var(--ink);text-align:center;
+}
+.lib-pin{
+  position:absolute;top:1px;right:1px;border-radius:50%;width:24px;height:24px;
+  color:var(--accent);background:var(--plate);opacity:0;pointer-events:none;
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+.lib-item:is(:hover,:focus-within) .lib-pin,.lib-pin:focus-visible{opacity:1;pointer-events:auto}
+.lib-item .lib-pin:enabled:hover{color:white;background:#5164df}
+.lib-item[data-pinned=true] .lib-pin:disabled{
+  opacity:1;pointer-events:auto;top:4px;right:3px;width:18px;height:18px;
+}
+.lib-dragging .lib-open{opacity:.52}
+.lib-foot{
+  display:flex;align-items:center;gap:6px;flex:none;height:31px;
+  margin:6px 4px -4px;padding:9px 3px 0;
+  color:var(--muted);font-size:12px;border-top:1px solid var(--line);
+}
+.lib-keys{margin-left:auto}
+@media(prefers-reduced-motion:no-preference){
+  .lib-open:enabled:hover .app-icon{transform:translateY(-2px) scale(1.08)}
+  .lib-open:enabled:active .app-icon{transform:scale(.95)}
+  .lib-pin{transition:opacity .14s,background-color .14s}
+}
+@media(max-width:445px){
+  #panel[data-card=library]{padding:12px}
+  #panel[data-card=library] #heading{flex-wrap:wrap;margin:0 0 8px}
+  .lib-search{order:4;flex:100%;margin:0}
+  .lib-keys{display:none}
+  .lib-item{margin-inline:1px}
+}
+@media(hover:none){
+  .lib-pin:enabled{opacity:1;pointer-events:auto}
+}
+#panel[data-card=library][data-tight=true] .lib-foot{display:none}
+#panel[data-card=library][data-tight=true] #heading{flex-wrap:nowrap}
+#panel[data-card=library][data-tight=true] .lib-search{order:0;flex:1}
+#panel[data-card=library][data-tight=true] #count{display:none}
+@media(max-width:370px){
+  #panel[data-card=library][data-tight=true] #name{display:none}
+}
+@media(forced-colors:active){
+  .lib-open.lib-first,.lib-search:focus-within{outline:2px solid Highlight;outline-offset:-2px}
+}

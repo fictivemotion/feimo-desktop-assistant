@@ -1,5 +1,6 @@
 'use strict';
-const fs=require('node:fs');const version=require('../package.json').version,notes=fs.readFileSync('RELEASE_NOTES.md','utf8'),section=require('../lib/release-section').sectionFor(notes,version);
-if(!section)throw new Error('Missing release notes for '+version);
-const base='https://github.com/fictivemotion/feimo-desktop-assistant/blob/v'+version,raw='https://raw.githubusercontent.com/fictivemotion/feimo-desktop-assistant/v'+version+'/';
-process.stdout.write('![斐墨 Rive 情境动作]('+raw+'docs/images/rive-companion.png)\n\n'+section.replace(/^[^\n]+\n/,'').trim()+'\n\n[完整功能与隐私说明]('+base+'/README.md) · [支持开发者]('+base+'/README.md#支持开发者)\n\n![Bloub 原版动作与斐墨场景]('+raw+'docs/images/bloub-states.png)\n\n![语音工作台（演示数据）]('+raw+'docs/images/voice-workbench.png)\n');
+const fs=require('node:fs');
+const {version}=require('../package.json');
+const section=require('../lib/release-section').sectionFor(fs.readFileSync('RELEASE_NOTES.md','utf8'),version);
+if(!section)throw Error('Missing release notes for '+version);
+process.stdout.write(section.trim()+'\n');

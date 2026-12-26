@@ -1,8 +1,8 @@
 {
-  "name": "feimo-desktop-assistant",
-  "productName": "斐墨",
-  "version": "1.22.4",
-  "description": "常驻 Windows 桌面的轻量即时助手：悬浮宠物 + 工作栏（问答 / 文本处理 / OCR / Agent 状态 / Token 用量 / 日程提醒）",
+  "name": "feimo-community",
+  "productName": "斐墨助手开源版",
+  "version": "2.2.15",
+  "description": "Windows 桌面助手 · Dock、顶部胶囊、FeiMo 小猫光标、键盘猫、截图识别与语音输入",
   "main": "main.js",
   "author": "Opal Desk",
   "license": "MIT",
@@ -12,9 +12,12 @@
     "dist:win": "electron-builder --win nsis portable --x64",
     "build:bloub": "node scripts/build-bloub.cjs",
     "build:rive": "node scripts/build-feimo-rive.cjs",
-    "build:companion-runtime": "node scripts/build-companion-runtime.cjs"
+    "build:companion-runtime": "node scripts/build-companion-runtime.cjs",
+    "build:native": "pwsh -NoProfile -File scripts/build-native.ps1",
+    "predist:win": "npm run build:native && node scripts/check-public.cjs"
   },
   "devDependencies": {
+    "@rive-app/canvas": "2.44.2",
     "electron": "^44.4.5",
     "electron-builder": "^26.15.3",
     "esbuild": "^0.28.2",
@@ -22,7 +25,6 @@
   },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
-    "@rive-app/canvas": "2.44.2",
     "dompurify": "^3.3.0",
     "https-proxy-agent": "^7.0.6",
     "image-size": "^2.0.4",
@@ -39,8 +41,8 @@
     "ws": "^8.22.0"
   },
   "build": {
-    "appId": "com.feimo.desktop",
-    "productName": "斐墨",
+    "appId": "com.feimo.community",
+    "productName": "斐墨助手开源版",
     "asar": true,
     "npmRebuild": false,
     "asarUnpack": [
@@ -49,8 +51,66 @@
       "node_modules/sherpa-onnx-node/**"
     ],
     "directories": {
-      "output": "release"
+      "output": "release/community"
     },
+    "extraResources": [
+      {
+        "from": "native/keyboard-cat/out/FeiMoKeyboard.exe",
+        "to": "keyboard/FeiMoKeyboard.exe"
+      },
+      {
+        "from": ".native-build/desktop-memory-build/Release/FeimoMemory.exe",
+        "to": "desktop/FeimoMemory.exe"
+      },
+      {
+        "from": "native/desktop/memory",
+        "to": "desktop/licenses/memory"
+      },
+      {
+        "from": ".native-build/desktop-library-build/Release/FeimoLibrary.exe",
+        "to": "desktop/FeimoLibrary.exe"
+      },
+      {
+        "from": ".native-build/desktop-devices-build/Release/FeimoDevices.exe",
+        "to": "desktop/FeimoDevices.exe"
+      },
+      {
+        "from": ".native-build/capture-ocr-build/Release/FeimoText.exe",
+        "to": "desktop/FeimoText.exe"
+      },
+      {
+        "from": ".native-build/capture-region-build/Release/FeimoRegion.exe",
+        "to": "desktop/FeimoRegion.exe"
+      },
+      {
+        "from": ".native-build/desktop-stage-build/Release/FeimoStage.exe",
+        "to": "desktop/FeimoStage.exe"
+      },
+      {
+        "from": "vendor/atrium-desktop/LICENSE",
+        "to": "desktop/licenses/window-switcher.txt"
+      },
+      {
+        "from": ".native-build/desktop-tray-build/Release/FeimoTray.exe",
+        "to": "desktop/FeimoTray.exe"
+      },
+      {
+        "from": ".native-build/desktop-notifications-build/Release/FeimoNotifications.exe",
+        "to": "desktop/FeimoNotifications.exe"
+      },
+      {
+        "from": ".native-build/desktop-native-build/Release/FeimoDesktop.dll",
+        "to": "desktop/FeimoDesktop.dll"
+      },
+      {
+        "from": "native/keyboard-cat/LICENSE",
+        "to": "keyboard/LICENSE"
+      },
+      {
+        "from": ".native-build/desktop-cursor-build/Release/FeimoPointer.exe",
+        "to": "desktop/FeimoPointer.exe"
+      }
+    ],
     "files": [
       "main.js",
       "preload/**/*",
@@ -59,11 +119,14 @@
       "assets/**/*",
       "package.json",
       "LICENSE",
+      "THIRD_PARTY_NOTICES.md",
       "!assets/pets/kenney/**",
       "!lib/pets.local.js",
       "!assets/pets/feimo-rive/source/**",
       "!assets/pets/eous/**",
       "!assets/pets/bloub/**",
+      "!assets/icons/feimo-orb-strip.png",
+      "!assets/icons/feimo-orb-music-strip.png",
       "!assets/orb/**"
     ],
     "win": {

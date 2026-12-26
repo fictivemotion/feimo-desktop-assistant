@@ -27,7 +27,39 @@ test('capture IPC rejects untrusted senders and closes all display overlays on c
 });
 test('middle popup clamps to cursor display and dismisses outside clicks without hooks',async()=>{
  let bounds,hidden=0;const popup={isDestroyed:()=>false,setFocusable:()=>{},setBounds:b=>bounds=b,webContents:{reload:()=>{}},showInactive:()=>{},isVisible:()=>true,hide:()=>hidden++,getBounds:()=>bounds};const screen={getCursorScreenPoint:()=>({x:1900,y:1050}),getDisplayNearestPoint:()=>({workArea:{x:0,y:0,width:1920,height:1080}})};const host=new CaptureHost({electron:{screen},settings:{get:()=>({middleHold:true})}});host.popup=popup;await host.showClipboard();assert.deepEqual(bounds,{x:1550,y:590,width:370,height:490});screen.getCursorScreenPoint=()=>({x:0,y:0});host.outsideClick();assert.equal(hidden,1);
- const script=fs.readFileSync(path.join(__dirname,'../lib/middle-pointer.ps1'),'utf8');assert.match(script,/-ge 500/);assert.match(script,/GetAsyncKeyState/);assert.doesNotMatch(script,/SetWindowsHookEx|SendInput|BlockInput/);
+});
+test('middle click opens once at 500 ms, with 8 physical pixels of tolerance and an off switch',()=>{
+ let enabled=true,opened=0,closed=0;
+ const host=new CaptureHost({electron:{},settings:{get:()=>({middleHold:enabled})}});
+ host.showClipboard=async()=>{opened++;};
+ host.outsideClick=()=>{closed++;};
+ const sample=(now,middle,x=10,left=false)=>host.samplePointer({middle,left,cursor:()=>({x,y:20})},now);
+ sample(0,true);
+ sample(499,true,18);
+ assert.equal(opened,0);
+ sample(500,true,18);sample(1000,true,18);
+ assert.equal(opened,1);
+ sample(1010,false,18,true);sample(1040,false,18,true);
+ assert.equal(closed,1);
+ sample(1050,true);sample(1100,true,19);sample(1700,true);
+ assert.equal(opened,1);
+ sample(1800,false);
+ enabled=false;sample(1900,true);sample(2600,true);
+ enabled=true;sample(2700,true);
+ assert.equal(opened,1);
+ sample(2800,false);
+ sample(2900,true);sample(3400,true);
+ assert.equal(opened,2);
+});
+test('capture suspension always ends after a failed start or repeated cancellation',async()=>{
+ const transitions=[];
+ const host=new CaptureHost({electron:{},overlays:()=>[],onActive:on=>transitions.push(on)});
+ host.prewarm=async()=>{throw Error('fixture');};
+ await assert.rejects(host.start(),/fixture/);
+ host.finish();
+ assert.deepEqual(transitions,[true,false]);
+ assert.equal(host.active,false);
+ host.stop();
 });
 test('large screenshots can be saved in encrypted history and remain bounded',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'feimo-capture-test-'));try{const b=new Toolbox(path.join(dir,'clips'),{encrypt:s=>Buffer.from(s),decrypt:b=>b.toString()});const image='data:image/png;base64,'+'A'.repeat(4000001);assert.equal(b.capture({kind:'image',dataUrl:image}).status,'saved');assert.equal(b.view().clips[0].kind,'image');assert.equal(b.capture({kind:'image',dataUrl:'data:image/png;base64,'+'A'.repeat(24000001)}).status,'large');}finally{fs.rmSync(dir,{recursive:true,force:true});}

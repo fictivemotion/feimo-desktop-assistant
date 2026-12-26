@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' blob:">
+  <title>斐墨 · 桌宠对话</title>
+  <link rel="stylesheet" href="../shared/feimo-design.css">
+  <link rel="stylesheet" href="dialogue.css">
+</head>
+<body>
+  <section id="bubble" aria-label="桌宠对话">
+    <header><span id="status" role="status"></span><button id="close" aria-label="关闭对话" title="关闭对话"><span data-icon="CloseCircle" data-size="16"></span></button></header>
+    <p id="prompt" hidden></p>
+    <p id="line"></p>
+    <nav id="quick" hidden aria-label="斐墨快捷操作"></nav>
+  </section>
+  <script src="../shared/reicon-filled.js"></script>
+  <script src="dialogue.js"></script>
+</body>
+</html>
