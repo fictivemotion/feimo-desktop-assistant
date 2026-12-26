@@ -11,9 +11,9 @@
   let stream=await media.getUserMedia(constraints(deviceId));const track=stream.getAudioTracks()[0];
   if(loopback(track?.label)){
    stream.getTracks().forEach(t=>t.stop());
-   if(deviceId)throw new Error('所选设备是电脑播放录音源，请在斐墨语音中选择麦克风');
+   if(deviceId)throw new Error('所选设备是电脑播放录音源，请在 FeiMo助手的「语音听写」中选择麦克风');
    const devices=(await media.enumerateDevices()).filter(d=>d.kind==='audioinput'&&!['default','communications'].includes(d.deviceId)&&!loopback(d.label)&&/microphone|麦克风|话筒|mic\b/i.test(d.label));
-   if(!devices.length)throw new Error('默认录音源是电脑播放声音，请在斐墨语音中选择麦克风');
+   if(!devices.length)throw new Error('默认录音源是电脑播放声音，请在 FeiMo助手的「语音听写」中选择麦克风');
    stream=await media.getUserMedia(constraints(devices[0].deviceId));
    if(loopback(stream.getAudioTracks()[0]?.label)){stream.getTracks().forEach(t=>t.stop());throw new Error('录音源仍是电脑播放声音，请重新选择麦克风');}
   }

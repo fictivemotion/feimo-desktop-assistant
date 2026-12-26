@@ -3,7 +3,7 @@
   const api=window.api;
   const $=id=>document.getElementById(id);
   const panel=$('panel'),content=$('content'),actions=$('actions'),menu=$('menu');
-  const labels={home:'斐墨',library:'应用库',quickSettings:'控制中心',schedule:'日历',notifications:'通知中心',running:'系统托盘',folder:'文件夹',toast:'新通知'};
+  const labels={home:'FeiMo助手',library:'应用库',quickSettings:'控制中心',schedule:'日历',notifications:'通知中心',running:'系统托盘',folder:'文件夹',toast:'新通知'};
   const title=$('name'),rename=$('rename'),folderLabel=$('folder-label'),back=$('back');
   let state,month,menuOpener,lastHeight=0,limit=560,adjusting=false,queued,drag=null;
   let devicePage='',saving=false,dragFrame=0,chat,library,mixer;
@@ -267,9 +267,9 @@
       grid.append(slot);
     }
     field.append(row,grid);
-    const open=button('打开斐墨日程',{type:'open',id:'calendar'},'action',false);
+    const open=button('打开 FeiMo助手日程',{type:'open',id:'calendar'},'action',false);
     const detail=el('span','detail');
-    detail.append(el('strong','',now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})),el('span','small','打开斐墨日程'));
+    detail.append(el('strong','',now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})),el('span','small','打开 FeiMo助手日程'));
     open.append(el('span','daystamp',now.getDate()),detail,icon('ArrowUpRight'));
     content.append(field,open);
   }
@@ -477,7 +477,7 @@
     const row=el('div','row small');
     const date=new Date(item.at);
     const time=Number.isFinite(date.getTime())?date.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'';
-    row.append(el('span','ellipsis',item.app||'斐墨'),el('span','',time));
+    row.append(el('span','ellipsis',item.app||'FeiMo助手'),el('span','',time));
     node.append(row,el('strong','',item.title||item.label||'新通知'));
     if(item.body)node.append(el('p','',item.body));
     return node;
@@ -536,7 +536,7 @@
     library?.destroy();library=null;
     if(chat)chat.avatar.hidden=card!=='home';
     back.hidden=!devicePage;
-    title.textContent=deviceNames[devicePage]||(card==='folder'?next.label:null)||labels[card]||'斐墨';
+    title.textContent=deviceNames[devicePage]||(card==='folder'?next.label:null)||labels[card]||'FeiMo助手';
     if(card==='folder'){
       title.tabIndex=0;title.title='双击或右键重命名';
       title.setAttribute('aria-label',title.textContent+'，按 F2 重命名');

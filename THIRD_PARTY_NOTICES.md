@@ -1,14 +1,14 @@
 # 第三方来源与许可
 
-产品名为斐墨助手。下表用于保留原作者信息、定位源代码、区分参考与改编范围。各项目归原作者所有，不代表其为本软件提供支持或背书。
+产品名为 FeiMo助手。下表用于保留原作者信息、定位源代码、区分参考与改编范围。各项目归原作者所有，不代表其为本软件提供支持或背书。
 
 | 组件 | 来源与许可 | 本仓库的处理 |
 | --- | --- | --- |
 | FeiMo 小猫键盘 | [KuroCat v1.8.0](https://github.com/chanke17/KuroCat/tree/v1.8.0) · chanke17 · [MIT](native/keyboard-cat/LICENSE) | 构建时校验固定版本的源码压缩包，应用 [集成补丁](native/keyboard-cat/integrate.cjs)，重编 Windows 组件。增加独立档案、工作台设置桥、游戏模式和挂灯，保留原始许可。 |
-| 台前调度与桌面交互 | [Atrium Desktop](https://github.com/wynter-yaxley/atrium-desktop) · [MIT](vendor/atrium-desktop/LICENSE) | 调度、滚动动效与 Dock 交互参考，适配 Windows 窗口缩略图与斐墨的原生渲染。 |
+| 台前调度与桌面交互 | [Atrium Desktop](https://github.com/wynter-yaxley/atrium-desktop) · [MIT](vendor/atrium-desktop/LICENSE) | 调度、滚动动效与 Dock 交互参考，适配 Windows 窗口缩略图与 FeiMo助手的原生渲染。 |
 | 内存清理 | [Mem Reduct v3.5.2](https://github.com/henrypp/memreduct/tree/v.3.5.2) · Henry++ · [GPL-3.0](native/desktop/memory/LICENSE) | 单独进程，保留[完整对应源码、修改说明与构建方式](native/desktop/memory/README.md)。随包附带该目录，适用其自身许可。 |
 | 顶部服务交互 | [coucou](https://github.com/Louis-CFM/coucou) · [MIT](assets/licenses/COUCOU-MIT.txt) | 服务轮询与交互参考，已整合到统一工作台。 |
-| FeiMo 小猫光标 | [Cat Cursor 桌面项目的来源声明](https://github.com/cxyax/cat-cursor-desktop/blob/main/NOTICE.md) | 仅为交互参考。公开版使用独立矢量绘制、姿态控制、文字避让与自选图片，不附带其程序、源码、图片、声音或动画包。 |
+| FeiMo 小猫光标 | [Cat Cursor 桌面项目的来源声明](https://github.com/cxyax/cat-cursor-desktop/blob/main/NOTICE.md) | 造型风格与交互参考。三种花色使用独立的轮廓绘制、连续步态和姿态控制、文字避让与自选图片，不附带其程序、源码、图片、声音或动画包。 |
 | 材质与胶囊 | [RainGlass](https://metalforge.xyz/rainglass) 与 Fly Island | 仅参考玻璃、雨滴与顶部交互设计。 |
 | 图标与语音 | [Reicon](https://github.com/dqev/reicon) · [MIT](assets/icons/reicon/LICENSE)，[CapsWriter-Offline](https://github.com/HaujetZhao/CapsWriter-Offline) · [MIT](assets/licenses/CapsWriter-Offline-LICENSE.txt) | 生成图标并适配语音协议、热词纠正。 |
 | 离线识别 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) · [许可证](assets/licenses/sherpa-onnx-LICENSE.txt)，[pinyin-pro](https://github.com/zh-lx/pinyin-pro) · [许可证](assets/licenses/pinyin-pro-LICENSE.txt) | 使用独立依赖，识别模型由使用者自行安装。 |

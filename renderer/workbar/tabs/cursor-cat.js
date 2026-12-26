@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const coats = {black:'黑猫', ginger:'橘猫'};
+  const breeds = {tabby:'狸花猫', blue:'蓝猫', tangerine:'橘猫'};
   const sliders = [
     ['size','图片大小',24,128,' px'], ['offset','指针间距',8,96,' px'],
     ['follow','跟随速度',1,100,'%'], ['opacity','不透明度',30,100,'%'],
@@ -18,25 +18,13 @@
     return node;
   }
 
-  // Brand-neutral coat swatches drawn for the workbench. Uploaded files are
-  // supplied separately as normalized, local PNG thumbnails.
+  // The picker uses the same breed illustrations as the live cursor.
   function portrait(skin, image) {
-    if (image) {
-      const img = el('img');
-      img.src = image.thumbnail;
-      img.alt = '';
-      return img;
-    }
-    const icon = el('span',skin === 'ginger' ? 'cc-ginger' : 'cc-black');
-    icon.setAttribute('aria-hidden','true');
-    icon.innerHTML = '<svg viewBox="0 0 44 44" fill="none">' +
-      '<path fill="currentColor" d="M5 21 6 7Q6 4 9 6L17 12Q22 10 27 12L35 6Q38 4 38 7L39 21C43 35 32 39 22 39S1 35 5 21Z"/>' +
-      '<path fill="#fdaf9e" d="m9 10 5 4-6 4Zm26 0-5 4 6 4Z"/>' +
-      (skin === 'ginger' ? '<path d="M18 13l1 3m3-4v5m4-4-1 3" stroke="#bb5c21" stroke-width="2" stroke-linecap="round"/>' : '') +
-      '<path d="M15 23v3m14-3v3" stroke="var(--cc-eye)" stroke-width="3.5" stroke-linecap="round"/>' +
-      '<path d="M18 30q2 2 4-1 2 3 4 1" stroke="var(--cc-eye)" stroke-width="1.5" stroke-linecap="round"/>' +
-      '<path d="M20 27h4l-2 2.8Z" fill="var(--cc-nose)"/></svg>';
-    return icon;
+    const img = el('img');
+    img.src = image?.thumbnail || '../cursor-image/'+(Object.hasOwn(breeds,skin)?skin:'tabby')+'.svg';
+    img.alt = '';
+    img.draggable = false;
+    return img;
   }
 
   window.createCursorCatCard = () => {
@@ -46,15 +34,15 @@
       '<div class="cc-header"><div class="cc-avatar"></div><div class="cc-title"><h3>FeiMo 小猫光标</h3>',
       '<div class="cc-state" role="status">读取中…</div></div>',
       '<button type="button" class="cc-expand" aria-controls="cursor-options" aria-expanded="false">皮肤与互动</button>',
-      '<label class="toggle cc-master"><input type="checkbox" role="switch" aria-label="启用FeiMo 小猫光标" disabled><span class="track"></span><span class="knob"></span></label></div>',
+      '<label class="toggle cc-master"><input type="checkbox" role="switch" aria-label="启用 FeiMo 小猫光标" disabled><span class="track"></span><span class="knob"></span></label></div>',
       '<div class="cc-error" role="alert" hidden></div>',
       '<div id="cursor-options" hidden>',
-      '<div class="cc-choices" role="group" aria-label="皮肤"></div>',
+      '<div class="cc-palette"><div class="cc-choices" role="radiogroup" aria-label="皮肤"><div class="cc-breeds"></div></div></div>',
       '<div class="cc-native"><div class="cc-size">猫咪大小<div class="cc-zooms" role="group" aria-label="猫咪大小"></div></div>',
       '<div class="cc-checks"></div></div>',
       '<div class="cc-custom" hidden><div class="cc-ranges"></div>',
       '<div class="cc-info"><span>图片会跟随指针移动，点击时轻弹。</span><button type="button" class="cc-remove">移除皮肤</button></div>',
-      '<div class="cc-confirm" hidden><span>从斐墨移除这张皮肤？原图会保留。</span><button class="btn cc-cancel" type="button">取消</button><button class="btn cc-yes" type="button">确认移除</button></div></div>',
+      '<div class="cc-confirm" hidden><span>移除这张皮肤？原图会保留。</span><button class="btn cc-cancel" type="button">取消</button><button class="btn cc-yes" type="button">确认移除</button></div></div>',
       '<div class="cc-interactions" role="group" aria-label="所有皮肤通用"></div>',
       '</div>'
     ].join('');
@@ -111,13 +99,17 @@
         if (current) render(current);
         else $('.cc-state').textContent='读取失败';
         const message=e.message?.replace(/^Error invoking remote method '[^']+': (?:Error: )?/,'');
-        error(message || '无法更新FeiMo 小猫光标设置，请重试。');
+        error(message || '无法更新 FeiMo 小猫光标设置，请重试。');
       } finally {
         pending=false;
         master.disabled=!current;
         drawer.inert=false;
         root.removeAttribute('aria-busy');
-        if (document.activeElement===document.body && root.contains(focused)) focused.focus({preventScroll:true});
+        if (document.activeElement===document.body && !drawer.hidden && ['import','remove'].includes(command.action)) {
+          $('.cc-choice[aria-checked=true]')?.focus({preventScroll:true});
+        } else if (document.activeElement===document.body && root.contains(focused)) {
+          focused.focus({preventScroll:true});
+        }
       }
     }
     // Recheck the current state when returning from a game or an external dialog.
@@ -129,7 +121,7 @@
         const value=await window.api.cursorCat({action:'state'});
         if (request===revision && value) render(value);
       } catch (e) {
-        if (request===revision) error(e.message || '无法读取FeiMo 小猫光标设置。');
+        if (request===revision) error(e.message || '无法读取 FeiMo 小猫光标设置。');
       }
     }
     window.addEventListener('focus',refreshState);
@@ -175,40 +167,59 @@
       item.append(el('span','',label),output,input);
       $('.cc-ranges').append(item);
     }
-    function choices(images){
+    const grid=$('.cc-choices');
+    function addChoice(parent,id,name,image) {
+      const btn=button('',image?'cc-choice cc-photo':'cc-choice',()=>{ if (id!==current?.skin) void set('skin',id); });
+      btn.dataset.skin=id;
+      btn.title=name;
+      btn.setAttribute('role','radio');
+      btn.append(portrait(id,image),el('span','cc-name',name));
+      if (Object.hasOwn(breeds,id)) btn.append(window.ReiconFilled.create('CheckCircle',18));
+      parent.append(btn);
+    }
+    for (const [id,name] of Object.entries(breeds)) addChoice($('.cc-breeds'),id,name);
+    const pick=button('导入图片','cc-import',()=>send({action:'import'}));
+    pick.prepend(window.ReiconFilled.create('Add',16));
+    pick.title='支持 12 MB 以内的 PNG、WebP、JPG，建议使用透明背景';
+    $('.cc-palette').append(pick);
+    grid.onkeydown=e=>{
+      if (e.altKey || e.ctrlKey || e.metaKey || pending) return;
+      const choices=[...grid.querySelectorAll('[role=radio]')],i=choices.indexOf(e.target);
+      if (i<0) return;
+      const last=choices.length-1;
+      const dest={Home:0,End:last,ArrowLeft:i?i-1:last,ArrowUp:i?i-1:last,ArrowRight:i<last?i+1:0,ArrowDown:i<last?i+1:0};
+      if (!Object.hasOwn(dest,e.key)) return;
+      e.preventDefault();
+      const next=choices[dest[e.key]];
+      next.focus();
+      next.click();
+    };
+    function updateImages(images) {
       const signature=JSON.stringify(images.map(i=>[i.id,i.name]));
       if (imageKey===signature) return;
       imageKey=signature;
-      const grid=$('.cc-choices');
-      grid.replaceChildren();
-      const add=(id,name,image)=>{
-        const btn=button('','cc-choice',()=>set('skin',id));
-        btn.dataset.skin=id;
-        btn.title=name;
-        btn.append(portrait(id,image),el('span','cc-name',name));
-        grid.append(btn);
-      };
-      for (const [id,name] of Object.entries(coats)) add(id,name);
-      for (const image of images) add(image.id,image.name,image);
-      const pick=button('','cc-import',()=>send({action:'import'}));
-      pick.innerHTML='<span aria-hidden="true">＋</span>导入图片';
-      pick.title='支持 12 MB 以内的 PNG、WebP、JPG，建议使用透明背景';
-      grid.append(pick);
+      for (const btn of grid.querySelectorAll('.cc-choice.cc-photo')) btn.remove();
+      for (const image of images) addChoice(grid,image.id,image.name,image);
     }
     function render(s) {
       current=s;
       master.checked=s.enabled;
       master.disabled=pending;
       const images=s.images||[],selected=images.find(i=>i.id===s.skin);
-      choices(images);
+      updateImages(images);
       if (removeId && s.skin!==removeId) confirmRemove(null);
       for (const btn of root.querySelectorAll('[data-skin]')) {
-        btn.setAttribute('aria-pressed',String(btn.dataset.skin===s.skin));
+        const checked=btn.dataset.skin===s.skin;
+        btn.setAttribute('aria-checked',String(checked));
+        btn.tabIndex=checked?0:-1;
       }
-      $('.cc-avatar').replaceChildren(portrait(s.skin,selected));
+      const avatar=$('.cc-avatar');
+      if (avatar.dataset.current!==s.skin) {
+        avatar.replaceChildren(portrait(s.skin,selected));
+        avatar.dataset.current=s.skin;
+      }
       const state=!s.enabled?'已关闭':s.paused?'已暂停':s.running?'跟随中':s.error?'启动失败':'正在启动';
-      const hint=!s.enabled?' · 跟随鼠标移动':'';
-      $('.cc-state').textContent=state+' · '+(selected?.name||coats[s.skin]||'图片')+hint;
+      $('.cc-state').textContent=state+' · '+(selected?.name||breeds[s.skin]||'图片');
       $('.cc-state').title=$('.cc-state').textContent;
       $('.cc-native').hidden=!!selected;
       $('.cc-custom').hidden=!selected;

@@ -46,3 +46,37 @@ test('named-pipe messages require an unguessable local capability and close clea
   const send=token=>new Promise(resolve=>{const socket=net.createConnection(h.pipe,()=>socket.write(JSON.stringify({token,payload:{session_id:'test',hook_event_name:'SessionStart'}})+'\n'));let result='';socket.on('data',b=>result+=b);socket.on('error',()=>{});socket.on('close',()=>resolve(result));});
   assert.equal(await send('bad'), '');assert.equal(h.sessions.size,0);assert.ok((await send(h.token)).includes('{}'));assert.equal(h.sessions.size,1);assert.ok(!JSON.stringify(h.snapshot()).includes(h.token));
 });
+
+test('pre-rename bridge commands use only the replacement in this app directory', {skip:process.platform!=='win32'}, async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'feimo bridge-'));
+  t.after(()=>fs.rmSync(dir,{force:true,recursive:true}));
+  const cache=path.join(dir,'native-island'),launcher=path.join(cache,'island-hook.ps1');
+  const runner=path.join(cache,'agent-hook-client.js');
+  const community=require('../lib/edition').id==='community';
+  const executable=path.join(dir,community?'FeiMo助手开源版.exe':'FeiMo助手.exe');
+  const previous=path.join(dir,community?'斐墨助手开源版.exe':'斐墨.exe');
+  fs.mkdirSync(cache);
+  fs.writeFileSync(executable,''); // inert path fixture
+  fs.writeFileSync(launcher,[
+    'param([string]$Executable,[string]$Runner,[string]$Config,[string]$Event,[string]$Source)',
+    "$env:ELECTRON_RUN_AS_NODE='1'",
+    "& $Executable $Runner $Config $Event $Source '--feimo-hook'",
+    'exit $LASTEXITCODE',
+  ].join('\r\n'));
+  const h=new AgentHooks({dir,executable,settings:store({})}).start();
+  t.after(()=>h.stop());
+  await new Promise(resolve=>h.server.once('listening',resolve));
+  const script=fs.readFileSync(launcher,'utf8');
+  assert.equal(script,fs.readFileSync(path.join(__dirname,'../assets/scripts/island-hook.ps1'),'utf8'));
+  // Exercise just the path resolver. Do not execute fixture files or an external hook.
+  fs.writeFileSync(launcher,script.split('$env:ELECTRON_RUN_AS_NODE')[0]+
+    "if ($Executable -eq $env:FEIMO_EXPECTED_TARGET) {exit 0} else {exit 2}");
+  const resolve=(file,target)=>require('node:child_process').spawnSync('powershell.exe',[
+    '-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',launcher,
+    file.replaceAll('\\','/'),runner,h.configFile,'Stop','codex',
+  ],{windowsHide:true,env:{...process.env,FEIMO_EXPECTED_TARGET:target},timeout:10000}).status;
+  assert.equal(resolve(previous,executable),0);
+  assert.equal(resolve(path.join(dir,'other',path.basename(previous)),executable),1);
+  fs.writeFileSync(previous,'');
+  assert.equal(resolve(previous,previous.replaceAll('\\','/')),0);
+});

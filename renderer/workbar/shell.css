@@ -97,6 +97,7 @@ body #panel {
   filter:drop-shadow(0 0 1px #e9eeffba) drop-shadow(0 2px 4px #0d0b2238);
 }
 #brand .brand-mark img { display:block }
+#brand > span + span { font-size:18px; letter-spacing:0; white-space:nowrap; }
 .command-launch {
   display:flex;
   align-items:center;

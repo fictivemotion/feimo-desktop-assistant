@@ -1,7 +1,7 @@
 {
   "name": "feimo-community",
-  "productName": "斐墨助手开源版",
-  "version": "2.2.15",
+  "productName": "FeiMo助手",
+  "version": "2.2.16",
   "description": "Windows 桌面助手 · Dock、顶部胶囊、FeiMo 小猫光标、键盘猫、截图识别与语音输入",
   "main": "main.js",
   "author": "Opal Desk",
@@ -42,7 +42,7 @@
   },
   "build": {
     "appId": "com.feimo.community",
-    "productName": "斐墨助手开源版",
+    "productName": "FeiMo助手",
     "asar": true,
     "npmRebuild": false,
     "asarUnpack": [
@@ -130,6 +130,7 @@
       "!assets/orb/**"
     ],
     "win": {
+      "executableName": "FeiMo助手开源版",
       "target": [
         {
           "target": "nsis",
@@ -146,14 +147,16 @@
       ]
     },
     "nsis": {
-      "artifactName": "Feimo-${version}-Setup-${arch}.${ext}",
+      "artifactName": "FeiMo助手-${version}-Setup-${arch}.${ext}",
+      "shortcutName": "FeiMo助手（开源版）",
+      "uninstallDisplayName": "${productName}（开源版） ${version}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     },
     "portable": {
-      "artifactName": "Feimo-${version}-Portable-${arch}.${ext}"
+      "artifactName": "FeiMo助手-${version}-Portable-${arch}.${ext}"
     }
   }
 }

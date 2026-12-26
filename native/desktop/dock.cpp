@@ -1315,7 +1315,7 @@ public:
                 AppendMenuW(popup,MF_STRING,13,dictating==3?L"继续听写":L"暂停听写");
                 AppendMenuW(popup,MF_STRING,14,L"取消听写");
             }
-            AppendMenuW(popup,MF_STRING,12,L"打开斐墨工作台");
+            AppendMenuW(popup,MF_STRING,12,L"打开 FeiMo助手工作台");
         }
         if(!item.key.empty()&&!item.canGroup()&&item.key!=L"home")AppendMenuW(popup,MF_STRING,2,L"从 Dock 移除");
         AppendMenuW(popup,MF_SEPARATOR,0,nullptr);
@@ -1550,7 +1550,7 @@ DWORD WINAPI run(void*){
     RegisterClassW(&wc);
     {
         Shelf shelf;
-        HWND hwnd=CreateWindowExW(WS_EX_LAYERED|WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE|WS_EX_TOPMOST,wc.lpszClassName,L"斐墨 Dock",
+        HWND hwnd=CreateWindowExW(WS_EX_LAYERED|WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE|WS_EX_TOPMOST,wc.lpszClassName,L"FeiMo助手 Dock",
             WS_POPUP,0,0,1,1,nullptr,nullptr,wc.hInstance,nullptr);
         if(hwnd){
             shelf.window=hwnd;

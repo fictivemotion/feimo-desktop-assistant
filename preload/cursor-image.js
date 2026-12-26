@@ -1,8 +1,11 @@
 'use strict';
 const {ipcRenderer} = require('electron');
 let bounce;
+const update=detail=>document.dispatchEvent(new CustomEvent('kitten-input',{detail}));
+ipcRenderer.on('cursor-image:wheel',(_,wheel)=>update({wheel}));
 ipcRenderer.on('cursor-image:fold', (_event, fold, hiding) => {
   const root = document.documentElement;
+  update({hidden:fold>=1});
   if (fold || hiding) bounce?.cancel();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.style.transform = '';
@@ -19,7 +22,7 @@ ipcRenderer.on('cursor-image:fold', (_event, fold, hiding) => {
   root.style.opacity = String(Math.min(1,t*3));
 });
 let sound=false, audio=null;
-let accent, paw, ball;
+
 
 // Short, locally synthesized click feedback. Keep the audio device closed
 // until the user enables sound and clicks. No sound files or network.
@@ -46,20 +49,20 @@ ipcRenderer.on('cursor-image:skin', (_event, {image, coat, yarn, sound:enable}) 
   body.dataset.yarn=yarn ? 'on' : 'off';
   sound=enable;
   if (!sound && audio) { void audio.close().catch(()=>{}); audio=null; }
-  custom.hidden=!!coat;
+  bounce?.cancel();custom.hidden=!!coat;
+  update({skin:coat});
   if (image) custom.src=image;
   else custom.removeAttribute('src');
 });
-ipcRenderer.on('cursor-image:pose', (_event, {pose,compact,facing,click,hop}) => {
+ipcRenderer.on('cursor-image:pose', (_event, data) => {
+  const {pose,compact,facing,click,hop}=data;
   const body=document.body;
   body.dataset.pose=pose;
   body.dataset.facing=facing;
   body.dataset.compact=compact ? 'yes' : 'no';
   if (click) tap(!!(click&2));
+  if (body.dataset.coat) { update(data);return; }
   if ((!click && !hop) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const right=!!(click&2);
-  const frames=(name, transforms, duration)=>document.getElementById(name).animate(
-    transforms.map(transform=>({transform})),{duration,easing:'cubic-bezier(.22,.75,.2,1)'});
   bounce?.cancel();
   bounce=body.animate([
     {transform:'scale(1)'},
@@ -67,10 +70,4 @@ ipcRenderer.on('cursor-image:pose', (_event, {pose,compact,facing,click,hop}) =>
     {transform:'translateY(-3%) scale(.96,1.04)', offset:.6},
     {transform:'scale(1)'},
   ], {duration:hop?300:270,easing:'ease-out'});
-  if (!body.dataset.coat) return;
-  accent?.cancel(); paw?.cancel(); ball?.cancel();
-  accent=frames('head',['none',right ? 'rotate(15deg)' : hop ? 'rotate(-9deg)' : 'translateY(4px) rotate(-5deg)','none'],310);
-  if (!click) return;
-  paw=frames('wave',['none',right?'rotate(-32deg)':'rotate(59deg)','none'],350);
-  if (!right) ball=frames('yarn',['none','translate(-2px,-8px) rotate(-99deg)','none'],410);
 });

@@ -5,60 +5,10 @@ html, body {
 body { transform-origin:50% 82%; }
 img { width:90%; height:90%; margin:5%; object-fit:contain; transform-origin:50% 90%; }
 img:not([hidden]) { display:block; }
-svg {
-  display:none; width:100%; height:100%;
-  --top:#383548; --fur:#141422; --iris:#ffda84; --muzzle:#ffefd8;
-  --nose:#ffafa6; --cream:#ffead0; --ear:#f59ca5; --scarf:#4acfb8;
-}
-[data-coat="black"] svg, [data-coat="ginger"] svg { display:block; }
-[data-coat="ginger"] svg {
-  --top:#ffcb7b; --fur:#e47934; --iris:#fffbdf; --muzzle:#7c3e32;
-  --nose:#a7433a; --cream:#fff4db; --ear:#f48674; --scarf:#6297ee;
-}
-[data-coat="black"] .tabby, [data-yarn="off"] #wool, #nap { display:none; }
-#sizing { transform-origin:50px 50px; }
-[data-compact="yes"] #sizing { transform:scale(.62); }
-#facing { transform-origin:50px 50px; }
-[data-facing="right"] #facing { transform:scaleX(-1); }
-#torso { transform-origin:48px 75px; }
-#head { transform-origin:44px 57px; }
-#tail { transform-origin:65px 70px; }
-#eyes { transform-origin:40px 40px; }
-#scarf { transform-origin:42px 63px; }
-[data-pose="rest"] #eyes { display:none; }
-[data-pose="rest"] #nap { display:block; }
-[data-pose="rest"] #head { transform:translate(0,6px) rotate(-7deg); }
-[data-pose="rest"] #torso { transform:scaleY(.87); }
-[data-pose="rest"] #tail { transform:rotate(19deg) scale(.82); }
+canvas:not([hidden]) { display:block; width:100%; height:100%; }
 @media (prefers-reduced-motion:no-preference) {
-  #sizing, #head, #torso, #tail { transition:transform .2s cubic-bezier(.2,.8,.2,1); }
-  [data-pose="still"] #eyes, [data-pose="walk"] #eyes { animation:blink 3.9s ease-in-out infinite; }
-  [data-pose="still"] #tail { animation:sway 1.75s ease-in-out infinite alternate; }
-  [data-pose="still"] #head { animation:listen 2.6s ease-in-out infinite alternate; }
-  [data-pose="walk"] #tail { animation:sway .35s ease-in-out infinite alternate; }
-  [data-pose="walk"] #head { animation:pad .32s ease-in-out infinite; }
-  [data-pose="walk"] #scarf { animation:flutter .32s ease-in-out infinite; }
-  [data-pose="walk"] #torso { animation:bob .16s ease-out infinite; }
-  [data-pose="walk"] .step-a { animation:stride .32s ease-in-out infinite; }
-  [data-pose="walk"] .step-b { animation:stride .32s ease-in-out -.16s infinite; }
-  [data-pose="walk"] #yarn { animation:roll .42s linear infinite; }
   [data-pose="walk"] img { animation:step .42s ease-in-out infinite; }
   [data-pose="rest"] img { animation:settle 1.3s ease-in-out forwards; }
 }
-@keyframes blink {
-  0%,48%,52%,100% { transform:scaleY(1); }
-  50% { transform:scaleY(.09); }
-}
-@keyframes sway { from { transform:rotate(-10deg); } to { transform:rotate(8deg) scale(.96); } }
-@keyframes listen { from { transform:rotate(3deg); } to { transform:translateY(-1px) rotate(-4deg); } }
-@keyframes stride {
-  0%,100% { transform:rotate(-24deg); }
-  33% { transform:translateY(-5px) rotate(12deg); }
-  62% { transform:rotate(21deg); }
-}
-@keyframes pad { 0%,100% { transform:rotate(-3deg); } 50% { transform:translateY(-3px) rotate(4deg); } }
-@keyframes flutter { 50% { transform:rotate(-13deg); } }
-@keyframes bob { 50% { transform:translateY(-2px); } }
-@keyframes roll { to { transform:rotate(-360deg); } }
 @keyframes step { 0%,100% { transform:rotate(-3deg); } 25%,75% { transform:translateY(-3%); } 50% { transform:rotate(3deg); } }
 @keyframes settle { 0% { transform:none; } 30% { transform:scale(1.015,.96); } 60% { transform:none; } 100% { transform:scale(1.025,.90) rotate(-2deg); } }

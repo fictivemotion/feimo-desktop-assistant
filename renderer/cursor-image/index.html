@@ -2,80 +2,15 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self'; script-src 'self'; base-uri 'none'">
   <title>FeiMo 小猫光标</title>
   <link rel="stylesheet" href="cursor.css">
 </head>
 <body aria-hidden="true">
   <img alt="" draggable="false" hidden>
-  <!-- Drawn for Feimo. All parts share the same local coordinate space. -->
-  <svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <defs>
-      <linearGradient id="coat" x2=".26" y2="1">
-        <stop stop-color="var(--top)"/>
-        <stop offset="1" stop-color="var(--fur)"/>
-      </linearGradient>
-      <path id="plume" d="M64 70 C90 76 93 61 84 48 Q77 37 87 32"/>
-      <path id="body" d="M30 57 Q34 41 57 48 Q78 50 76 68 Q75 78 67 79 H33 Q22 76 30 57Z"/>
-      <path id="face" d="M13 39 Q10 32 14 13 Q15 8 20 10 L34 19 Q43 16 51 20 L65 13 Q70 11 70 18 L69 38 C79 63 47 69 27 63 Q5 59 13 39Z"/>
-      <g id="paw">
-        <path d="M0 0L-1 10 Q-3 15 -7 16" stroke="white" stroke-width="16"/>
-        <path d="M0 0L-1 10 Q-3 15 -7 16" stroke="var(--fur)" stroke-width="11.5"/>
-        <ellipse cx="-6" cy="16" rx="5.8" ry="5" fill="var(--cream)"/>
-      </g>
-      <g id="eye">
-        <ellipse ry="8" rx="6.5" fill="var(--iris)"/>
-        <ellipse cx="-1.3" cy=".4" ry="6.2" rx="3.5" fill="#23222b"/>
-        <circle cx="-3" cy="-2.8" r="1.8" fill="#fff"/>
-      </g>
-    </defs>
-    <g id="sizing">
-      <g id="facing">
-        <g id="tail">
-          <use href="#plume" stroke="white" stroke-width="16"/>
-          <use href="#plume" stroke="url(#coat)" stroke-width="11.5"/>
-          <path d="M81.8 41 Q81 36 87 32" stroke="var(--cream)" stroke-width="10.8"/>
-        </g>
-        <g transform="translate(64 66)"><use class="step-a" href="#paw"/></g>
-        <g transform="translate(47 67)"><use class="step-b" href="#paw"/></g>
-        <g id="torso">
-          <use href="#body" fill="url(#coat)" stroke="white" stroke-width="4.4" paint-order="stroke"/>
-          <path d="M41 60 Q41 76 54 78 H41 L35 60Z" fill="var(--cream)"/>
-          <path class="tabby" d="M67 52l-3 8m8-3-3 8" stroke="#bd602e" stroke-width="3.6"/>
-        </g>
-        <g transform="translate(68 66)"><use class="step-b" href="#paw"/></g>
-        <g transform="translate(35 66)">
-          <g id="wave"><use class="step-a" href="#paw"/></g>
-        </g>
-        <g id="scarf">
-          <path d="M45 60 Q65 64 77 55 L73 62 L79 65 Q65 70 45 65Z" fill="var(--scarf)" stroke="white" stroke-width="1.6"/>
-          <path d="M32 62 Q43 71 58 62" stroke="var(--scarf)" stroke-width="5"/>
-          <circle cx="43" cy="67" r="4.2" fill="#ffd465" stroke="#fff3ba" stroke-width="1.3"/>
-          <path d="M41 68h4" stroke="#b88036" stroke-width="1.3"/>
-        </g>
-        <g id="head">
-          <use href="#face" fill="url(#coat)" stroke="white" stroke-width="4.5" paint-order="stroke"/>
-          <path d="M17 27L18 15L28 22ZM56 23L66 18L65 30Z" fill="var(--ear)"/>
-          <path class="tabby" d="M32 21l2 6m6-7v8m8-7-2 6" stroke="#b75b29" stroke-width="3.2"/>
-          <path d="M18 49h6m30 0h6" stroke="#f88e94" stroke-width="3" opacity=".82"/>
-          <g id="eyes">
-            <use href="#eye" x="26" y="40"/>
-            <use href="#eye" x="51" y="40"/>
-          </g>
-          <g id="nap" stroke="var(--iris)" stroke-width="3">
-            <path d="M21 41q5 5 10 0m15 0q5 5 10 0"/>
-          </g>
-          <path d="M33 51q3 3 5-1q2 4 6 1" stroke="var(--muzzle)" stroke-width="1.8"/>
-          <path d="M35 47h6q-1 4-3 4t-3-4" fill="var(--nose)"/>
-        </g>
-        <g id="wool" transform="translate(14 81)">
-          <g id="yarn">
-            <circle r="9.5" fill="#e56c88" stroke="white" stroke-width="2.5"/>
-            <path d="M-6-4Q0 1 7-2M-7 0Q-3 3 2 3M-3 7Q0 1 6-4M-5 4Q-2 0 1-1" stroke="#ffd8ca" stroke-width="1.7"/>
-          </g>
-        </g>
-      </g>
-    </g>
-  </svg>
+  <canvas hidden></canvas>
+  <script src="kitten.js"></script>
+  <script src="motion.js"></script>
+  <script src="viewer.js"></script>
 </body>
 </html>

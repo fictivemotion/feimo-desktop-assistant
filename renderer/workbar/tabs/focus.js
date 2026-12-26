@@ -6,7 +6,7 @@
     <div class="focus-view-tabs" role="group" aria-label="计时页面"><button class="active" data-focus-view="editor">开始计时</button><button data-focus-view="stats">统计记录</button><button data-focus-view="soundscape">白噪音</button></div>
     <section id="focus-soundscape" hidden></section>
     <div id="focus-editor">
-    <div class="focus-hero card"><div><span class="focus-eyebrow">FOCUS WITH FEIMO</span><h2>专注一会儿</h2><p>选择任务，斐墨会在桌面陪你计时。</p></div><div class="focus-ring"><span id="f-clock">25:00</span></div></div>
+    <div class="focus-hero card"><div><span class="focus-eyebrow">FOCUS WITH FEIMO</span><h2>专注一会儿</h2><p>选择任务，FeiMo助手会在桌面陪你计时。</p></div><div class="focus-ring"><span id="f-clock">25:00</span></div></div>
     <div class="card focus-control">
       <div class="focus-modes"><button class="selected" data-mode="pomodoro">番茄钟</button><button data-mode="countdown">倒计时</button></div>
       <div class="focus-duration"><button id="f-minus" aria-label="减少五分钟"><span data-icon="Minus" data-size="20"></span></button><label><input id="f-minutes" type="number" min="1" max="720" value="25"/><small>分钟</small></label><button id="f-plus" aria-label="增加五分钟"><span data-icon="Add" data-size="20"></span></button></div>

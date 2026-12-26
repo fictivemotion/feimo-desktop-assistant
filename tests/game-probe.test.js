@@ -31,6 +31,7 @@ test('shell, browser, player, launcher, wallpaper and ordinary apps are not game
     ['D:/Games/Tools/VLC.exe','Qt5QWindowIcon'], ['mpv.exe','mpv'], ['PotPlayerMini64.exe','PotPlayer64'],
     ['D:/Games/MyGame/Launcher.exe','UnityWndClass'], ['D:/Games/Other/NTEBrowser.exe','other'],
     ['D:/Steam/steamapps/common/wallpaper_engine/bin/other.exe','other'],
+    ['FeiMo助手.exe','other'], ['FeiMo助手开源版.exe','other'], ['斐墨.exe','other'], ['斐墨助手开源版.exe','other'],
     ['powerpnt.exe','screenClass'], ['FeiMoKeyboard.exe','other'], ['FeimoStage.exe','other'],
   ]) assert.equal(gameIdentity(exe,cls,()=>assert.fail('unnecessary Shell query')),false,exe);
 });

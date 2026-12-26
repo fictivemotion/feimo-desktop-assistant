@@ -43,7 +43,7 @@ window.FeiMoKeyboardSettings = (view, send, managedByFeimo) => {
   auto.type = 'checkbox';
   auto.onchange = () => send({ action: 'save', autoStart: auto.checked });
   const autoLabel = el('label', '', 'kuro-check');
-  autoLabel.append(auto, el('span', '随斐墨启动'));
+  autoLabel.append(auto, el('span', '随 FeiMo助手启动'));
   const gestureHint = el('p', '', 'kuro-status');
   const summaryActions = el('div', '', 'kuro-actions');
   summaryActions.append(start);
@@ -52,7 +52,7 @@ window.FeiMoKeyboardSettings = (view, send, managedByFeimo) => {
   summary.append(heading, status, summaryActions);
   if(managedByFeimo){
     summary.append(gestureHint);
-    summary.append(el('p','小猫的状态灯会随斐墨变化。紫色代表专注，绿色代表语音，蓝色代表思考。','kuro-status'));
+    summary.append(el('p','小猫的状态灯会随 FeiMo助手变化。紫色代表专注，绿色代表语音，蓝色代表思考。','kuro-status'));
     summaryActions.append(btn('桌面与 Dock',()=>window.switchTab('desktop')));
   }
   root.append(summary);
@@ -208,7 +208,7 @@ window.FeiMoKeyboardSettings = (view, send, managedByFeimo) => {
   const check=btn('检查更新',()=>run('checkUpdate'));
   const updates=el('section','','card kuro-updates');
   if(managedByFeimo){
-    updates.append(catLabel,el('p','每天检查一次，验证斐墨适配包后在下次启动小猫时更新。','kuro-status'));
+    updates.append(catLabel,el('p','每天检查一次，验证 FeiMo助手适配包后在下次启动小猫时更新。','kuro-status'));
     actionRow(updates,check,btn('版本记录', () => window.api.desktopPetsRelease()));
     updates.append(latest);summary.after(updates);
     about.append(stats);

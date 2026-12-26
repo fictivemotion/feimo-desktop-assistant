@@ -65,7 +65,7 @@
   const previous=item;
   item=next;
   if(item.collapsed)window.FileManagementUI?.dismiss();
-  document.title='斐墨 · '+item.title;
+  document.title='FeiMo助手 · '+item.title;
   $('widget-title').textContent=item.title;
   $('widget-title').title=item.groupId?'已组合 '+item.groupCount+' 张卡片，移动与宽度联动':item.title;
   shell.dataset.kind=item.kind;

@@ -17,7 +17,7 @@ const base=path.join(process.env.FEIMO_PANEL_ASAR || path.join(__dirname,'..'),'
 function mock() {
   const pet = window.petState = {enabled:true,managed:true,version:'1.8.0',running:true,ready:true};
   const state = window.catState = {enabled:false,running:false,paused:false,error:'',available:true,
-    skin:'black',zoom:100,sound:false,compact:false,yarn:true,size:64,offset:16,follow:60,opacity:100,images:[]};
+    skin:'tabby',zoom:100,sound:false,compact:false,yarn:true,size:64,offset:16,follow:60,opacity:100,images:[]};
   window.petActions=[];
   window.api=new Proxy({
     desktopPetsState:async()=>pet,
@@ -36,7 +36,7 @@ function mock() {
         state.images=[{id:'pic',name:'一张很长很长的图片名称.png',thumbnail:canvas.toDataURL()}];
         state.skin='pic';
       }
-      if(command.action==='remove'&&command.id==='pic') {state.skin='black';state.images=[];}
+      if(command.action==='remove'&&command.id==='pic') {state.skin='tabby';state.images=[];}
       state.running=state.enabled;
       return structuredClone(state);
     },
@@ -72,8 +72,19 @@ async function run() {
   const query=(selector,expr)=>evaluate('document.querySelector('+JSON.stringify('.cursor-cat '+selector)+').'+expr);
   const click=async selector=>{await query(selector,'click()');await wait(25);};
   const sharedControls=['avoidText','dot','jump'];
+  const selectByKey=async(key,skin)=>{
+    await evaluate(`{
+      const radio=document.querySelector('.cc-choice[aria-checked=true]');
+      radio.focus();
+      radio.dispatchEvent(new KeyboardEvent('keydown',{key:${JSON.stringify(key)},bubbles:true,cancelable:true}));
+    }`);
+    await wait(35);
+    assert.deepEqual(await evaluate(`[catState.skin,document.activeElement.dataset.skin,
+      document.querySelector('.cc-choice[aria-checked=true]').dataset.skin,
+      document.querySelectorAll('.cc-choice[tabindex="0"]').length]`),[skin,skin,skin,1]);
+  };
   const checkLayout=async()=>{
-    const overflow=await evaluate(`Array.from(document.querySelectorAll('.cursor-cat,.cc-header,.cc-choices,.cc-zooms,.cc-ranges,.cc-native,.cc-confirm,.cc-interactions,.cc-interaction'))
+    const overflow=await evaluate(`Array.from(document.querySelectorAll('.cursor-cat,.cc-header,.cc-palette,.cc-breeds,.cc-choice,.cc-zooms,.cc-ranges,.cc-native,.cc-confirm,.cc-interactions,.cc-interaction'))
       .filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className)`);
     assert.deepEqual(overflow,[]);
     assert.ok(await evaluate('document.querySelector(".cursor-cat").clientWidth>100'));
@@ -84,14 +95,30 @@ async function run() {
     assert.equal(await query('#cursor-options','checkVisibility()'),false);
     await click('.cc-master input');
     await click('.cc-expand');
+    assert.equal(await query('.cc-title h3','textContent'),'FeiMo 小猫光标');
     assert.equal(await query('.cc-interactions input','name'),'avoidText');
     assert.equal(await query('input[name=avoidText]','checked'),true);
     assert.equal(await query('#cc-label-avoidText','textContent'),'文字避让');
     assert.match(await query('#cc-hint-avoidText','textContent'),/移开自动恢复.*点入文本.*按住左键 0\.6 秒锁定收起.*再次按住 0\.6 秒放出/);
-    await click('[data-skin=ginger]');
+    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-choice'),b=>b.dataset.skin)"),['tabby','blue','tangerine']);
+    assert.equal(await query('[data-skin=tabby]','getAttribute("aria-checked")'),'true');
+    await evaluate("Promise.all([...document.querySelectorAll('.cc-breeds img')].map(img=>img.decode()))");
+    assert.ok(await evaluate(`[...document.querySelectorAll('.cc-breeds img')].every(img=>
+      img.naturalWidth>0 && img.src.endsWith('/cursor-image/'+img.parentNode.dataset.skin+'.svg') && img.clientWidth>=46)`));
+    await selectByKey('ArrowRight','blue');
+    assert.match(await query('.cc-avatar img','src'),/blue\.svg$/);
+    await selectByKey('ArrowLeft','tabby');
+    await selectByKey('End','tangerine');
+    await selectByKey('Home','tabby');
+    await click('[data-skin=tangerine]');
+    for (const key of ['compact','sound']) {
+      await click('input[name='+key+']');
+      assert.equal(await evaluate('catState.'+key),true);
+      await click('input[name='+key+']');
+    }
     await click("[data-zoom='125']");
     await click('input[name=yarn]');
-    assert.deepEqual(await evaluate('[catState.enabled,catState.skin,catState.zoom,catState.yarn]'),[true,'ginger',125,false]);
+    assert.deepEqual(await evaluate('[catState.enabled,catState.skin,catState.zoom,catState.yarn]'),[true,'tangerine',125,false]);
     assert.equal(await query('.cc-confirm','checkVisibility()'),false);
     await checkLayout();
     await evaluate('document.querySelector(".cursor-cat").scrollIntoView({block:"center"})');
@@ -136,6 +163,7 @@ async function run() {
     await click('.cc-remove');
     await click('.cc-yes');
     assert.equal(await evaluate('catState.images.length'),0);
+    assert.equal(await query('.cc-choice[aria-checked=true]','dataset.skin'),'tabby');
     assert.equal(await query('.cc-native','checkVisibility()'),true);
     assert.equal(await query('input[name=avoidText]','checked'),true);
     await click('input[name=yarn]');
@@ -145,11 +173,14 @@ async function run() {
     assert.equal(await evaluate('catState.enabled'),false);
     assert.deepEqual(await evaluate('petActions'),[]);
   }
+  win.setSize(1040,820);
   await evaluate('document.documentElement.dataset.theme="dark"');
   await click('.cc-expand');
   await checkLayout();
+  await click('[data-skin=blue]');
+  await evaluate('document.querySelector(".cursor-cat").scrollIntoView({block:"center"})');
   await shot('dark');
   assert.deepEqual(errors,[]);
-  console.log('PASS cursor settings, width 1040 / 420, enable, native, import, avoidText, dot, jump, theme errors, sliders, pause, removal, pet independence');
+  console.log('PASS cursor settings, width 1040 / 420, enable, breed artwork, keyboard navigation, import, avoidText, dot, jump, theme errors, sliders, pause, removal, pet independence');
 }
 run().then(()=>app.exit(0),error=>{console.error(error);app.exit(1);});

@@ -69,7 +69,7 @@
       card.style.top = `${(document.body.dataset.placement === 'bottom' ? 22 : 12) + band - depth * 18}px`;
       card.setAttribute('aria-label', status ? '正在回答' : `第 ${index + 1} 段回复${front ? '，当前显示' : '，点击查看'}`);
       card.tabIndex = front ? -1 : 0;
-      card.querySelector('.card-count').textContent = status ? '斐墨' : `${index + 1}/${cards.length}${state.phase === 'streaming' && index === cards.length - 1 ? ' · 回答中' : ''}`;
+      card.querySelector('.card-count').textContent = status ? 'FeiMo助手' : `${index + 1}/${cards.length}${state.phase === 'streaming' && index === cards.length - 1 ? ' · 回答中' : ''}`;
       card.querySelector('.card-body').hidden = !front;
       card.querySelector('.card-controls').hidden = !front;
       card.querySelector('.back-preview').hidden = front;

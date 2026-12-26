@@ -59,7 +59,7 @@ const { KeyboardPet, releaseUrl:keyboardRelease } = require('./lib/keyboard-cat'
 const { DEFAULTS:VOICE_DEFAULTS, validateConfig:validateVoiceConfig } = require('./lib/voice/config');
 const { correct:correctVoice, parseRules:parseVoiceRules } = require('./lib/voice/hotwords');
 
-// 斐墨助手独立的公开版档案，禁止从历史安装、环境变量或打包目录导入个人设置。
+// FeiMo助手独立的公开版档案，禁止从历史安装、环境变量或打包目录导入个人设置。
 app.setPath('userData', path.join(app.getPath('appData'), 'FeimoCommunity'));
 protocol.registerSchemesAsPrivileged([{ scheme: soundscapeScheme, privileges: { standard:true, secure:true, supportFetchAPI:true, corsEnabled:true, stream:true } }]);
 
@@ -608,7 +608,7 @@ function bootstrap() {
     const bounds = workbenchBounds(display.workArea, saved);
     workbarWin = new BrowserWindow({
       ...bounds, minWidth: Math.min(560, bounds.width), minHeight: Math.min(460, bounds.height),
-      title: '斐墨工作台', show: false, backgroundColor: '#f5f8fa',
+      title: 'FeiMo助手 · 工作台', show: false, backgroundColor: '#f5f8fa',
       icon: path.join(__dirname, 'assets/icons/tray.png'),
       webPreferences: {
         preload: path.join(__dirname, 'preload', 'workbar-preload.js'),
@@ -1005,7 +1005,7 @@ function bootstrap() {
       const label = focus.labels.find((l) => l.id === result.finished.labelId)?.name || '任务';
       const breakEnded = result.finished.stage === 'break';
       speak(breakEnded ? '休息结束啦，准备好下一轮了吗？' : result.breakStarted ? `${label}完成啦，现在休息 5 分钟。` : `${label}的计时结束啦，休息一下吧。`, { force: true, priority: 4, duration: 8000 });
-      const title=breakEnded?'斐墨 · 休息结束':'斐墨 · 计时完成';
+      const title=breakEnded?'FeiMo助手 · 休息结束':'FeiMo助手 · 计时完成';
       const body=breakEnded?'可以开始下一轮专注了':label+' · '+result.finished.plannedMinutes+' 分钟';
       desktopHub?.panel?.notice(title,body,!!desktopHub.only);
       if (!desktopHub?.only&&Notification.isSupported()) new Notification({title,body}).show();
@@ -1021,13 +1021,13 @@ function bootstrap() {
     if(n.kind==='reminder'||!settings.get('agents',{}).muteNotifications)playBloub(({reminder:'reminder',needs_input:'reminder',completed:'completed',failed:'failed'})[n.kind]||'notification');
     if (n.kind !== 'reminder' && settings.get('agents', {}).muteNotifications) return;
     const card = noticeCard(n);
-    desktopHub?.panel?.notice(n.title||'斐墨',n.summary||card.text,!!desktopHub.only);
+    desktopHub?.panel?.notice(n.title||'FeiMo助手',n.summary||card.text,!!desktopHub.only);
     if (island && settings.get('ui', {}).mode === 'island') { island.notice(card); return; }
     showPromptCard(card, n.kind === 'reminder' || n.kind === 'needs_input' ? 3 : 2);
     if (Notification.isSupported()) {
       const titles = { needs_input: '等待你的输入', completed: '任务完成', failed: '任务失败', reminder: '日程提醒' };
       const notif = new Notification({
-        title: `${n.title || '斐墨'} — ${titles[n.kind] || n.kind}`,
+        title: `${n.title || 'FeiMo助手'} — ${titles[n.kind] || n.kind}`,
         body: (n.summary || '').slice(0, 120),
         silent: false,
       });
@@ -1112,7 +1112,7 @@ function bootstrap() {
     const rebuild = () => {
       const paused = scheduler.isPaused();
       tray.setContextMenu(Menu.buildFromTemplate([
-        { label: '打开斐墨工作台', click: () => showWorkbar() },
+        { label: '打开 FeiMo助手工作台', click: () => showWorkbar() },
         ...(game ? [{label:'游戏模式',type:'checkbox',checked:game.active,click:()=>game.toggle()}] : []),
         ...(desktopHub?[{label:'桌面与 Dock',submenu:[
           {label:'桌面设置',click:()=>showWorkbar('desktop')},
@@ -1123,7 +1123,7 @@ function bootstrap() {
         ]}]:[]),
         { label: '重新显示 / 恢复助手', click: restoreAssistant },
           managedDesktop ? { label: '桌宠设置', click: () => showWorkbar('desktop-pets') }
-            : { label: '逗逗斐墨', click: () => { petWin?.webContents.send('pet:play'); speak(pickLine('play'), { priority: 1 }); } },
+            : { label: '逗逗小精灵', click: () => { petWin?.webContents.send('pet:play'); speak(pickLine('play'), { priority: 1 }); } },
         { type: 'separator' },
         { label: paused ? `提醒已暂停（${Math.ceil((scheduler.pausedUntil - Date.now()) / 60000)} 分钟后恢复）` : '提醒运行中', enabled: false },
         { label: '暂停提醒 1 小时', enabled: !paused, click: () => { scheduler.pause(60); rebuild(); } },
@@ -1300,7 +1300,7 @@ function bootstrap() {
     if(!game?.active && config.shortcut.toLowerCase()!==current.toLowerCase()){
       if(isModifierShortcut(config.shortcut))await modifierShortcut.enable();
       else{
-        if(globalShortcut.isRegistered(config.shortcut))throw new Error('这个快捷键已被斐墨的其他功能使用');
+        if(globalShortcut.isRegistered(config.shortcut))throw new Error('这个快捷键已被 FeiMo助手的其他功能使用');
         const success=globalShortcut.register(config.shortcut,toggleDictation);
         if(!success)throw new Error('快捷键注册失败，可能与其他程序冲突');
       }
@@ -1318,7 +1318,7 @@ function bootstrap() {
   ipc.handle('voice:cancel',()=>voice?.cancel());
   ipc.handle('voice:hotwordTest',(_e,{text,config})=>{const c=validateVoiceConfig(config);return correctVoice(String(text||'').slice(0,2000),c);});
   ipc.handle('voice:copy',()=>{const text=voice?.state().text;if(text)return writeTextVerified(clipboard,text);});
-  ipc.handle('voice:export',async()=>{const c=voice.config();const result=await dialog.showSaveDialog(workbarWin,{title:'导出语音热词词典',defaultPath:'斐墨-语音热词.txt',filters:[{name:'文本词典',extensions:['txt']}]});if(result.canceled)return false;fs.writeFileSync(result.filePath,c.hotwords+'\n\n# 精确纠正规则\n'+c.rules,'utf8');return true;});
+  ipc.handle('voice:export',async()=>{const c=voice.config();const result=await dialog.showSaveDialog(workbarWin,{title:'导出语音热词词典',defaultPath:'FeiMo助手-语音热词.txt',filters:[{name:'文本词典',extensions:['txt']}]});if(result.canceled)return false;fs.writeFileSync(result.filePath,c.hotwords+'\n\n# 精确纠正规则\n'+c.rules,'utf8');return true;});
   ipc.handle('voice:testLlm',async()=>{
     const c=voice.config(),base=c.useGlobalLlm?settings.get('llm',{}):{baseUrl:c.llmUrl,model:c.llmModel};
     const gateway=new LlmGateway({settings:{get:()=>base},getSecret:()=>getSecret(c.useGlobalLlm?'llmApiKey':'voiceLlmApiKey'),fetcher:(url,options)=>net.fetch(url,options)});return gateway.testConnection();
@@ -1524,7 +1524,7 @@ function bootstrap() {
   ipc.handle('toolbox:exportNotes', async () => {
     const notes = requireToolbox().data.notes;
     if (!notes.length) throw new Error('还没有速记');
-    const choice = await dialog.showSaveDialog(workbarWin, { defaultPath:'斐墨速记.md', filters:[{ name:'Markdown', extensions:['md'] }] });
+    const choice = await dialog.showSaveDialog(workbarWin, { defaultPath:'FeiMo助手-速记.md', filters:[{ name:'Markdown', extensions:['md'] }] });
     if (choice.canceled || !choice.filePath) return false;
     fs.writeFileSync(choice.filePath, notes.map(n => `# ${n.title}\n\n${n.text}\n`).join('\n---\n\n'), 'utf8'); return true;
   });
@@ -1868,14 +1868,14 @@ function bootstrap() {
       const {createAsr}=require('./lib/voice/asr');
       const {synthQwen}=require('./lib/voice/qwen-speech');
       const dialogueGateway=new LlmGateway({getSecret,settings:{get:()=>({...settings.get('llm',{}),
-        systemPrompt:'你是桌宠斐墨。用用户说话的语言直接对话，语气自然，优先简洁口语。需要推理时认真思考，回答中给出结论和必要的解释。'})},fetcher:(url,options)=>net.fetch(url,options)});
+        systemPrompt:'你是 FeiMo助手的桌宠小猫。用用户说话的语言直接对话，语气自然，优先简洁口语。需要推理时认真思考，回答中给出结论和必要的解释。'})},fetcher:(url,options)=>net.fetch(url,options)});
       petTalk=new PetDialogue({
         config:()=>voice.config(),
         capture:captureVoice,
         output:{begin:()=>isolation.begin(),end:()=>isolation.end().finally(()=>voiceIdle.arm())},
         show:showPetDialogue,
         recognize:async(config,onText,onError)=>{
-          if(config.backend==='local'&&!voiceModels.state().ready)throw Error('请先在「斐墨语音」下载离线识别模型。');
+          if(config.backend==='local'&&!voiceModels.state().ready)throw Error('请先在「FeiMo助手 · 语音听写」下载离线识别模型。');
           const key=await getSecret(config.backend==='capswriter'?'voiceCapsApiKey':'voiceAsrApiKey');
           return createAsr(config,{dir:voiceModels.dir,key,connectOptions,onText,onError});
         },
@@ -1942,7 +1942,7 @@ function bootstrap() {
           }
           for(const win of [workbarWin,island.win])if(alive(win))win.webContents.send('desktopPets:changed',withGameState({...desktopPets.state(),desktopOnly:hidden}));
         },
-        notice:text=>desktopHub.only?desktopHub.panel.notice('斐墨',text):island?.notice(text),
+        notice:text=>desktopHub.only?desktopHub.panel.notice('FeiMo助手',text):island?.notice(text),
         changed:()=>{
           trayRebuild?.();
           for(const w of [workbarWin,island?.win])if(alive(w))w.webContents.send('desktopHub:changed');
@@ -2037,7 +2037,7 @@ function bootstrap() {
     const recoverDisplay=()=>{restoreAssistant();if(workbarWin?.isVisible())positionWorkbar();island?.position();};
     screen.on('display-removed',recoverDisplay);screen.on('display-metrics-changed',recoverDisplay);
     powerMonitor.on('unlock-screen',restoreAssistant);
-  }).catch(error => console.error('[斐墨] 启动失败:', error.stack || error.message));
+  }).catch(error => console.error('[FeiMo助手] 启动失败:', error.stack || error.message));
 
   let closingDesktopPets = false, desktopPetsDisposed = false;
   app.on('before-quit',event=>{

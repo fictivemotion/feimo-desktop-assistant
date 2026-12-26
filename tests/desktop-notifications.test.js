@@ -145,7 +145,8 @@ test('Toast parsing does not invent a sender, mirror Feimo, or relabel other app
   const other=notificationItem({...qq,source:'',app:'示例邮件',lines:['微信','带有\n换行的\u202e标题']});
   assert.equal(other.kind,'other');
   assert.equal(other.body,'带有 换行的 标题');
-  assert.equal(notificationItem({...qq,app:'斐墨'}),null);
+  for(const app of ['斐墨','斐墨助手开源版','FeiMo助手','FeiMo助手开源版','FeiMo助手（开源版）'])
+    assert.equal(notificationItem({...qq,app}),null,app);
   assert.equal(notificationItem({...qq,id:null}),null);
   assert.equal(notificationItem({...qq,lines:['']}),null);
   assert.deepEqual(notificationSnapshot([qq,wechat,qq]).map(item=>item.id),['windows:5','windows:14']);

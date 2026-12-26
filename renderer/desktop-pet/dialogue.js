@@ -45,10 +45,10 @@ api.onState(state=>{
     button.title=state.focus?'切换专注计时状态':'开始 25 分钟专注';
   }
   status.textContent={
-    tools:'斐墨 · 快捷操作',
+    tools:'FeiMo助手 · 快捷操作',
     starting:'正在准备麦克风…',
     listening:state.handsFree?'正在听你说 · 再按 Alt 发送':'正在听你说 · 松开 Alt 发送',
-    thinking:'斐墨在想…',answer:'斐墨',error:'桌宠对话',
+    thinking:'FeiMo助手在想…',answer:'FeiMo助手',error:'桌宠对话',
   }[state.phase];
   prompt.textContent=state.prompt||'';
   prompt.hidden=!state.prompt;

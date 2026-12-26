@@ -29,7 +29,7 @@
       </div>
       <button type="button" id="st-desktop" data-rain-glass="light">
         <picture><source media="(prefers-reduced-motion:reduce)" srcset="../../assets/icons/feimo-orb.png"><img width="42" height="42" alt="" src="../../assets/icons/feimo-orb.webp"></picture>
-        <span><strong>斐墨桌面</strong><small>Dock、液态玻璃与通知气泡</small></span>
+        <span><strong>FeiMo助手 · 桌面</strong><small>Dock、液态玻璃与通知气泡</small></span>
       </button>
 
       <div class="settings-section">
@@ -182,8 +182,8 @@
       <div class="settings-section">
         <h4><span data-icon="InfoCircle" data-size="16"></span> 关于</h4>
         <div class="card muted">
-          斐墨 v${UI.esc(system.version)} · Opal Desk<br/>
-            形象：斐墨 · Rive · 原创黑色圆形伙伴<br/>
+          FeiMo助手 v${UI.esc(system.version)} · Opal Desk<br/>
+            形象：FeiMo助手 · Rive · 原创黑色圆形伙伴<br/>
           参考：Ping Island 状态优先级思路 · Token Monitor 用量信息层级（Apache-2.0 / MIT，未复制代码）
         </div>
       </div>`;

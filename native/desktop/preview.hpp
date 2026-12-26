@@ -104,7 +104,7 @@ public:
             wc.hInstance=GetModuleHandleW(nullptr);wc.lpfnWndProc=proc;
             wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.lpszClassName=L"FeimoDockWindowPreview";
             RegisterClassW(&wc);
-            hwnd=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE|WS_EX_TOPMOST,wc.lpszClassName,L"斐墨窗口预览",WS_POPUP,
+            hwnd=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE|WS_EX_TOPMOST,wc.lpszClassName,L"FeiMo助手窗口预览",WS_POPUP,
                 0,0,1,1,owner,nullptr,wc.hInstance,nullptr);
             if(!hwnd)return;
             SetWindowLongPtrW(hwnd,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(this));

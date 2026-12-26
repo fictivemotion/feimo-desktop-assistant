@@ -306,7 +306,7 @@
     const alerts=card('通知气泡');
     const permission=state.notificationState;
     alerts.append(toggle('notifications','显示消息预览',permission?.status==='granted'?
-      '新消息气泡可能显示发件人和正文。':'开启后请允许斐墨读取 Windows 通知。'));
+      '新消息气泡可能显示发件人和正文。':'开启后请允许 FeiMo助手读取 Windows 通知。'));
     if(permission?.message)alerts.append(el('p','desk-help',permission.message));
     const items=card('添加快捷操作');
     const choices=el('div','desk-choices');

@@ -1,13 +1,13 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>斐墨 · 顶部模式</title><link rel="stylesheet" href="../shared/feimo-design.css"/><link rel="stylesheet" href="../shared/island-widgets.css"/><link rel="stylesheet" href="island.css"/><link rel="stylesheet" href="bubble-appearance.css"/><link rel="stylesheet" href="../shared/utility-ui.css"/><link rel="stylesheet" href="../../node_modules/katex/dist/katex.min.css"/><link rel="stylesheet" href="../shared/file-management.css"><link rel="stylesheet" href="../shared/rain-glass.css"><link rel="stylesheet" href="glass.css"></head><body>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>FeiMo助手 · 顶部模式</title><link rel="stylesheet" href="../shared/feimo-design.css"/><link rel="stylesheet" href="../shared/island-widgets.css"/><link rel="stylesheet" href="island.css"/><link rel="stylesheet" href="bubble-appearance.css"/><link rel="stylesheet" href="../shared/utility-ui.css"/><link rel="stylesheet" href="../../node_modules/katex/dist/katex.min.css"/><link rel="stylesheet" href="../shared/file-management.css"><link rel="stylesheet" href="../shared/rain-glass.css"><link rel="stylesheet" href="glass.css"></head><body>
 <main id="island" class="collapsed">
-  <div role="group" id="compact" aria-label="斐墨顶部状态" data-rain-glass>
+  <div role="group" id="compact" aria-label="FeiMo助手顶部状态" data-rain-glass>
     <button type="button" id="compact-pet" aria-label="桌宠设置" title="桌宠设置">
       <picture>
         <source media="(prefers-reduced-motion: reduce)" srcset="../../assets/icons/feimo-orb.png">
         <img src="../../assets/icons/feimo-orb.webp" alt="" draggable="false">
       </picture>
     </button>
-    <span class="compact-copy"><strong>斐墨</strong><small id="compact-status">快捷工具</small></span>
+    <span class="compact-copy"><strong>FeiMo助手</strong><small id="compact-status">快捷工具</small></span>
     <span id="compact-music" hidden>
       <span id="compact-lyric"></span>
       <input id="music-progress" type="range" min="0" max="1" step="0.1" value="0" aria-label="歌曲进度" hidden disabled>
@@ -28,7 +28,7 @@
       <button class="icon-btn" id="collapse" aria-label="收起顶部工作台" title="收起"><span data-icon="Minus" data-size="18"></span></button>
     </header>
     <section id="content">
-      <iframe id="full-workbench" title="斐墨完整工作台" data-src="../workbar/workbar.html?embedded=1" hidden></iframe>
+      <iframe id="full-workbench" title="FeiMo助手完整工作台" data-src="../workbar/workbar.html?embedded=1" hidden></iframe>
       <div id="live-panel" hidden></div>
     </section>
   </div>

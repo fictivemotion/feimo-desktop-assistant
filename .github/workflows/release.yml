@@ -47,7 +47,7 @@ jobs:
             $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($file.Name)"
           }
-          $rows | Set-Content -Path release/community/SHA256SUMS.txt -Encoding ascii
+          $rows | Set-Content -Path release/community/SHA256SUMS.txt -Encoding utf8NoBOM
 
       - name: Upload release packages
         uses: actions/upload-artifact@v4
@@ -80,4 +80,4 @@ jobs:
         shell: bash
         run: |
           node scripts/release-notes.cjs > release-notes.md
-          gh release create "${GITHUB_REF_NAME}" release/* --repo "${GITHUB_REPOSITORY}" --title "斐墨 ${GITHUB_REF_NAME}" --notes-file release-notes.md
+          gh release create "${GITHUB_REF_NAME}" release/* --repo "${GITHUB_REPOSITORY}" --title "FeiMo助手 ${GITHUB_REF_NAME}" --notes-file release-notes.md

@@ -289,7 +289,7 @@ struct Stage {
             location.x,location.y,host,nullptr);
         DestroyMenu(menu);
         if(action&&!leaving&&!command(index,action)){
-            MessageBoxW(host,L"无法保存多任务显示设置，原来的选择已保留。",L"斐墨台前调度",MB_OK|MB_ICONWARNING);
+            MessageBoxW(host,L"无法保存多任务显示设置，原来的选择已保留。",L"FeiMo助手台前调度",MB_OK|MB_ICONWARNING);
         }
         menuOpen=false;down=-1;
         if(!leaving&&active&&GetForegroundWindow()!=host)close();
@@ -497,7 +497,7 @@ struct Stage {
         wc.lpszClassName=L"FeimoStage";wc.hCursor=LoadCursorW(nullptr,IDC_HAND);
         if(!RegisterClassW(&wc))return 1;
         host=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_TOPMOST|WS_EX_LAYERED,wc.lpszClassName,
-            L"斐墨台前调度",WS_POPUP,panel.x,panel.y,panel.w,panel.h,nullptr,nullptr,wc.hInstance,nullptr);
+            L"FeiMo助手台前调度",WS_POPUP,panel.x,panel.y,panel.w,panel.h,nullptr,nullptr,wc.hInstance,nullptr);
         if(!host)return 1;
         const DWORD corners=DWMWCP_DONOTROUND,border=DWMWA_COLOR_NONE;
         DwmSetWindowAttribute(host,DWMWA_WINDOW_CORNER_PREFERENCE,&corners,sizeof(corners));

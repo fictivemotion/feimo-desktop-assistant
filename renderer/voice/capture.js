@@ -25,7 +25,7 @@ async function start(command,token){
       if(output.length){const samples=Float32Array.from(output);let sum=0;for(const x of samples)sum+=x*x;const rms=Math.min(1,Math.sqrt(sum/samples.length)*5);api.audio(current.id,samples,rms);}
     };
     await context.resume();if(token===generation){const track=stream.getAudioTracks()[0],settings=track?.getSettings?.()||{};api.report(command.id,'ready','',{label:track?.label||'',sampleRate:settings.sampleRate||context.sampleRate,echoCancellation:settings.echoCancellation===true,noiseSuppression:settings.noiseSuppression===true,autoGainControl:settings.autoGainControl===true});current.ready=true;}else await context.suspend();
-  }catch(e){if(token!==generation)return;release();api.report(command.id,'error',/录音源|麦克风$/.test(e.message)?e.message:e.name==='NotAllowedError'?'麦克风权限未开启，请在 Windows 设置中允许桌面应用访问麦克风':e.name==='NotFoundError'||e.name==='OverconstrainedError'?'未找到所选麦克风，请在斐墨语音中重新选择': '麦克风初始化失败，请检查设备是否被独占');}
+  }catch(e){if(token!==generation)return;release();api.report(command.id,'error',/录音源|麦克风$/.test(e.message)?e.message:e.name==='NotAllowedError'?'麦克风权限未开启，请在 Windows 设置中允许桌面应用访问麦克风':e.name==='NotFoundError'||e.name==='OverconstrainedError'?'未找到所选麦克风，请在 FeiMo助手的「语音听写」中重新选择': '麦克风初始化失败，请检查设备是否被独占');}
 }
 function queueStart(command){const token=++generation;startTask=startTask.then(()=>start(command,token));}
 function confirmStop(command,keep=false){generation++;void Promise.all([release(keep),startTask]).then(()=>release(keep)).then(()=>api.report(command.id,'stopped'));}

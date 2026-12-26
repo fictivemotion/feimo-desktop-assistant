@@ -17,8 +17,8 @@ window.createDockChat=({api,el,icon,button,command,history})=>{
   input.rows=1;
   input.maxLength=8000;
   input.autocomplete='off';
-  input.placeholder='问问斐墨…';
-  input.setAttribute('aria-label','发消息给斐墨');
+  input.placeholder='问问 FeiMo助手…';
+  input.setAttribute('aria-label','发消息给 FeiMo助手');
   input.title='Enter 发送 · Shift + Enter 换行';
   const submit=el('button','chat-send');
   submit.type='submit';
@@ -39,7 +39,7 @@ window.createDockChat=({api,el,icon,button,command,history})=>{
   function inputState(){
     submit.disabled=!!pending||!input.value.trim();
     remaining.textContent=input.value.length>=7500?String(8000-input.value.length):'';
-    input.placeholder=log.childElementCount?'继续提问…':'问问斐墨…';
+    input.placeholder=log.childElementCount?'继续提问…':'问问 FeiMo助手…';
   }
   function atEnd(){
     return log.scrollHeight-log.clientHeight-log.scrollTop<24;
@@ -81,7 +81,7 @@ window.createDockChat=({api,el,icon,button,command,history})=>{
   }
   function message(role,text){
     const row=el('article','chat-message '+role);
-    row.setAttribute('aria-label',role==='user'?'我':'斐墨');
+    row.setAttribute('aria-label',role==='user'?'我':'FeiMo助手');
     const body=el('div','chat-body',text);
     row.append(body);
     log.append(row);
