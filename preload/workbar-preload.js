@@ -1,6 +1,15 @@
 'use strict';
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
+// Observe committed edits in this isolated world only. Never forward the
+// input value, clipboard contents, selection, key codes or a renderer API.
+document.addEventListener('input',event=>{
+  if(!event.isTrusted || event.isComposing || event.defaultPrevented)return;
+  const kind=event.inputType==='insertFromPaste'?'paste':event.inputType==='historyUndo'?'undo':null;
+  if(!kind || !(event.target?.isContentEditable || event.target?.matches?.('textarea,input:not([type=password])')))return;
+  ipcRenderer.send('cursorCat:edited',kind,Date.now());
+},true);
+
 /** 工作栏桥：仅白名单方法，参数在主进程校验。 */
 contextBridge.exposeInMainWorld('api', {
   onGlass: callback => { ipcRenderer.on('feimo:glass', (_event,value)=>callback(value)); },

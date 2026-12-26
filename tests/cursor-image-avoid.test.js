@@ -164,7 +164,7 @@ test('regular clicks do not hide, late caret at release counts and animation rev
   assert.equal(typeof textProbe(),'function');
 });
 
-test('a selection reveals the cat on the first five-pixel frame and folds it back on release',()=>{
+test('a selection reveals the avatar on the first five-pixel frame and folds it back on release',()=>{
   const {a,step}=events();
   step(0,false,true);step(55,false,true);
   assert.equal(a.progress(300),1);

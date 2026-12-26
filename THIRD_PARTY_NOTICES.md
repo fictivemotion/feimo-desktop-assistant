@@ -12,7 +12,7 @@ The MIT License applies to the software source code in this repository. It does 
 | 台前调度与桌面交互 | [Atrium Desktop](https://github.com/wynter-yaxley/atrium-desktop) · [MIT](vendor/atrium-desktop/LICENSE) | 调度、滚动动效与 Dock 交互参考，适配 Windows 窗口缩略图与 FeiMo助手的原生渲染。 |
 | 内存清理 | [Mem Reduct v3.5.2](https://github.com/henrypp/memreduct/tree/v.3.5.2) · Henry++ · [GPL-3.0](native/desktop/memory/LICENSE) | 单独进程，保留[完整对应源码、修改说明与构建方式](native/desktop/memory/README.md)。随包附带该目录，适用其自身许可。 |
 | 顶部服务交互 | [coucou](https://github.com/Louis-CFM/coucou) · [MIT](assets/licenses/COUCOU-MIT.txt) | 服务轮询与交互参考，已整合到统一工作台。 |
-| FeiMo 小猫光标 | [Cat Cursor 桌面项目的来源声明](https://github.com/cxyax/cat-cursor-desktop/blob/main/NOTICE.md) | 造型风格与交互参考。四种花色使用独立的轮廓绘制、连续步态和姿态控制、文字避让与自选图片，不附带其程序、源码、图片、声音或动画包。 |
+| 十二岁兽鼠标系统 | [Cat Cursor 桌面项目的来源声明](https://github.com/cxyax/cat-cursor-desktop/blob/main/NOTICE.md) | 早期版本参考了该项目的造型风格与交互。当前版使用独立制作的玉羊、蹴鞠球与云纹白玉珠指针，支持文字避让与自选图片。发行包不含该项目的程序、源码、图片、声音或动画包。 |
 | 材质与胶囊 | [RainGlass](https://metalforge.xyz/rainglass) 与 Fly Island | 仅参考玻璃、雨滴与顶部交互设计。 |
 | 图标与语音 | [Reicon](https://github.com/dqev/reicon) · [MIT](assets/icons/reicon/LICENSE)，[CapsWriter-Offline](https://github.com/HaujetZhao/CapsWriter-Offline) · [MIT](assets/licenses/CapsWriter-Offline-LICENSE.txt) | 生成图标并适配语音协议、热词纠正。 |
 | 离线识别 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) · [许可证](assets/licenses/sherpa-onnx-LICENSE.txt)，[pinyin-pro](https://github.com/zh-lx/pinyin-pro) · [许可证](assets/licenses/pinyin-pro-LICENSE.txt) | 使用独立依赖，识别模型由使用者自行安装。 |

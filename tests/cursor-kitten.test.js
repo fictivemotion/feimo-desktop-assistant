@@ -1,28 +1,29 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {Motion}=require('../renderer/cursor-image/motion');
-const {coats}=require('../renderer/cursor-image/kitten');
-const {followKitten}=require('../lib/cursor-image');
+const {ZodiacMotion}=require('../renderer/cursor-image/motion');
+const {choreography}=require('../renderer/cursor-image/sculpture');
+const {solve}=require('../renderer/cursor-image/gait');
+const {followZodiac,CursorImage}=require('../lib/cursor-image');
 const {normalize,CursorCat}=require('../lib/cursor-cat');
+const fs=require('node:fs'), path=require('node:path');
+const zodiac=['sheep'];
 
-
-test('The kitten picker and renderer agree on four coats and preserve saved choices',async t=>{
-  assert.equal(normalize().skin,'black');
-  const skins=Object.keys(coats);
-  assert.deepEqual(skins,['black','tabby','blue','tangerine']);
+test('Only the launch sheep ships and the picker agrees with the renderer',async t=>{
+  assert.equal(normalize().skin,'sheep');
+  const skins=ZodiacMotion.skins;
+  assert.deepEqual([...skins].sort(),zodiac);
+  for(const skin of skins)assert.ok(fs.existsSync(path.join(__dirname,'../renderer/cursor-image/zodiac',skin,'hover.png')));
   const image={hide(){this.win=false},show(s){this.win=true;this.props=s}};
-  const native={available:()=>false,stop(){},ready:false,current(){return null}};
-  const prefs={enabled:true,skin:'ginger',zoom:125,dot:false};
+  const prefs={enabled:true,skin:'sheep',zoom:125,dot:false};
   const settings={get:()=>prefs,set(){}};
-  const cat=new CursorCat({dir:'.',image,settings,native});
+  const cat=new CursorCat({dir:'.',image,settings});
   t.after(()=>cat.stop());
   assert.equal(cat.state().enabled,true);
-  assert.equal(cat.state().skin,'tangerine');
-  assert.equal(normalize({skin:'black'}).skin,'black');
+  assert.equal(cat.state().skin,'sheep');
   cat.start(true);
   await cat.pending;
-  await cat.command({action:'set',patch:{skin:'tabby'}});
+  await cat.command({action:'set',patch:{skin:'sheep'}});
   cat.suspend('desktop',false);await cat.pending;
   for(const skin of skins){
     const state=await cat.command({action:'set',patch:{skin,yarn:false}});
@@ -30,57 +31,19 @@ test('The kitten picker and renderer agree on four coats and preserve saved choi
     assert.equal(image.props.skin,skin);
     assert.equal(image.props.size,90);
     assert.equal(image.props.yarn,false);
-    assert.ok(!native.ready);
+    assert.equal(image.props.image,undefined);
   }
   cat.suspend('game',true);await cat.pending;assert.ok(!cat.state().running);
-  cat.suspend('game',false);await cat.pending;assert.equal(image.props.skin,'tangerine');
+  cat.suspend('game',false);await cat.pending;assert.equal(image.props.skin,skins.at(-1));
 });
-test('Head leads the shoulders, footsteps change pace, non-moving cats sit, sleep and wake',()=>{
-  for(const skin of Object.keys(coats)){
-    const m=new Motion(skin);
-    m.move({vx:520},0);
-    let f=m.sample(16);
-    assert.ok(f.neck>f.angle);
-    for(let t=32;t<820;t+=16){m.move({vx:560},t);f=m.sample(t)}
-    assert.ok(f.run>.98&&f.pace>.98&&Math.sin(f.angle)>.98);
-    for(let t=820;t<=4280;t+=20)f=m.sample(t);
-    assert.ok(f.seat>.98&&f.nap<.01);
-    for(let t=4300;t<=10800;t+=70)f=m.sample(t);
-    assert.ok(f.nap>.98&&f.pace<.01);
-    m.move({click:1,buttons:1},10900);
-    for(let t=10900;t<=11000;t+=10)f=m.sample(t);
-    assert.ok(f.paw>.99);assert.ok(f.nap<.3);
-    m.move({buttons:0},11010);
-    assert.ok(m.sample(11140).stretch>.9);
-  }
-});
-test('Wheel turns complete a single revolution, reduced motion disables moving poses',()=>{
-  const m=new Motion('blue');
-  m.move({wheel:-1},12);
-  m.move({wheel:-1},176);
-  const middle=m.sample(342);
-  assert.ok(Math.abs(middle.spin+Math.PI)<1e-5);
-  assert.ok(middle.roll>.99);
-  assert.equal(m.sample(700).spin,0);
-  m.move({hop:true},800);
-  assert.equal(m.sample(921).hop,1);
-  assert.deepEqual(m.sample(924,true),m.sample(2001,true));
-});
-test('Deliberate repeated changes of direction evoke a smile, jitter cannot trigger it',()=>{
-  const m=new Motion('tangerine');
-  for(let i=0;i<10;i++)m.move({vx:i%2?45:-45},i*80);
-  assert.equal(m.sample(800).hug,0);
-  for(let i=0;i<5;i++)m.move({vx:i%2?550:-550},900+i*128);
-  assert.ok(m.sample(1650).hug>.9);
-  assert.equal(m.sample(3700).hug,0);
-});
-test('The kitten fits all four corners, handles cross-monitor jumps and stabilizes at the hotspot',()=>{
+
+test('The zodiac cursor fits all four corners, handles cross-monitor jumps and stabilizes at the hotspot',()=>{
   for(const scaleFactor of [1,1.25,1.5,2]){
     const display={id:2,scaleFactor,bounds:{x:-1920,y:-250,width:1920,height:1080}};
     for(const size of [54,72,90,108]){
       let last;
       for(const x of [-1919,-1,-480])for(const y of [-250,829,136]){
-        for(let i=0;i<25;i++)last=followKitten({x,y},display,{size},last,16);
+        for(let i=0;i<25;i++)last=followZodiac({x,y},display,{size},last,16);
         assert.ok(last.x>=-1920&&last.x+size<=0&&last.y>=-250&&last.y+size<=830);
         assert.equal(last.moving,false);
         assert.ok(y>=last.y+size||y<=last.y);
@@ -89,22 +52,197 @@ test('The kitten fits all four corners, handles cross-monitor jumps and stabiliz
   }
 });
 
-test('Upwards heading can turn in either direction, including slow drags with no click animation',()=>{
-  for(const skin of Object.keys(coats)){
-    let now=0,frame;
-    const motion=new Motion(skin);
-    for(const [vx,vy] of [[0,-500],[-430,0],[0,-190],[510,0],[0,14],[0,-23],[16,0]]){
-      for(let j=0;j<28;j++){
-        motion.move({vx,vy,buttons:1,dragging:true},now+=12);
-        frame=motion.sample(now);
-      }
-      assert.ok((vx*Math.sin(frame.angle)+vy*Math.cos(frame.angle))/Math.hypot(vx,vy)>.98);
-      assert.ok(frame.drag>.99);
+test('DPI and monitor changes snap to the new bounds and discard the previous heading',()=>{
+  const left={id:1,scaleFactor:1,bounds:{x:-1600,y:-250,width:1600,height:1000}};
+  const right={id:2,scaleFactor:2,bounds:{x:0,y:0,width:1920,height:1080}};
+  for(const size of [54,72,90,108]){
+    const p=followZodiac({x:-40,y:244},left,{size},null,16);
+    const moving=followZodiac({x:-24,y:231},left,{size},p,16);
+    assert.ok(moving.ux>0 && moving.uy<0);
+    for(const screen of [right,{...left,scaleFactor:1.5}]){
+      const point={x:screen.id===1?-10:12,y:225};
+      assert.deepEqual(followZodiac(point,screen,{size},moving,16),followZodiac(point,screen,{size},null,16));
     }
-    for(let j=0;j<45;j++)frame=motion.sample(now+=16);
-    assert.ok(frame.pace<.03 && frame.drag>.99 && Math.sin(frame.angle)>.99);
-    motion.move({buttons:0},now);
-    for(let j=0;j<32;j++)frame=motion.sample(now+=16);
-    assert.ok(frame.drag<.001);
+  }
+});
+
+test('a click lifts the sheep off the ground before landing',()=>{
+  for(const skin of ZodiacMotion.skins){
+    const m=new ZodiacMotion(skin);
+    const pose=t=>choreography(skin,m.sample(t));
+    m.play('click',0);
+    const raised=pose(70),strike=pose(145),landing=pose(225);
+    assert.ok(strike.y<raised.y && strike.y<landing.y);
+  }
+});
+
+const span=values=>Math.max(...values)-Math.min(...values);
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function checkLeg(frames,index){
+  const leg=frames[0].legs[index];
+  const label=(leg.near?'near ':'far ')+(leg.fore?'front':'hind');
+  const bends=[],shins=[],hooves=[];
+  let contact,swing,landings=0;
+  for(const {travel,legs} of frames){
+    const {root,knee,ankle,toe,fore,near,planted}=legs[index];
+    assert.ok(fore===leg.fore && near===leg.near && typeof planted==='boolean',label+' identity');
+    const ax=knee.x-root.x,ay=knee.y-root.y,bx=ankle.x-knee.x,by=ankle.y-knee.y;
+    assert.ok(Math.hypot(ax,ay)>1 && Math.hypot(bx,by)>1 && distance(ankle,toe)>1,label+' has a hoof and two leg segments');
+    bends.push(Math.atan2(Math.abs(ax*by-ay*bx),ax*bx+ay*by));
+    shins.push(Math.atan2(bx,by));
+    hooves.push(Math.atan2(toe.x-ankle.x,toe.y-ankle.y));
+    if(planted){
+      if(swing){
+        assert.ok(swing.y-swing.top>2,label+' clears the ground');
+        assert.ok(swing.x-toe.x>3,label+' swings forward towards the left');
+        landings++;swing=null;
+      }
+      // Subtract the body's forward travel to measure slip in the ground frame.
+      contact??={worldX:toe.x-travel,y:toe.y};
+      assert.ok(Math.abs(toe.x-travel-contact.worldX)<.15,label+' planted hoof slid');
+      assert.ok(Math.abs(toe.y-contact.y)<.15,label+' planted hoof floated');
+      contact.x=toe.x;
+    }else{
+      if(contact){swing={x:contact.x,y:contact.y,top:toe.y};contact=null;}
+      if(swing)swing.top=Math.min(swing.top,toe.y);
+    }
+  }
+  assert.ok(landings>=2,label+' completes multiple airborne and planted phases');
+  assert.ok(span(bends)>.04 && span(shins)>.05,label+' flexes at the knee and changes lower-leg angle');
+  assert.ok(span(hooves)>.06,label+' rolls the hoof at the ankle');
+}
+
+function sampleTimes(skin,event){
+  // Find actual phase wraps, independent of nominal event duration and ramp-up.
+  const probe=new ZodiacMotion(skin,0),times=[];
+  probe.play(event,0,true);
+  let previous=probe.sample(196).phase,seams=0;
+  for(let t=200;t<=3800;t+=4){
+    const {phase}=probe.sample(t);
+    if(phase<previous){
+      const remaining=2*Math.PI-previous;
+      const crossing=t-4+4*remaining/(remaining+phase);
+      times.push(crossing-.01,crossing+.01);seams++;
+    }
+    times.push(t);previous=phase;
+  }
+  assert.ok(seams>=2);
+  return times.sort((a,b)=>a-b);
+}
+
+for(const skin of ZodiacMotion.skins)for(const event of ['move','drag','dash']){
+  test(skin+' '+event+' has staggered footfalls, planted hooves and continuous joints',()=>{
+    const motion=new ZodiacMotion(skin,0);
+    motion.play(event,0,true);
+    const frames=[];
+    // After the entry blend, sample several strides and both sides of the loop seam.
+    for(const t of sampleTimes(skin,event)){
+      const state=motion.sample(t);
+      assert.equal(state.event,event);
+      assert.ok(Number.isFinite(state.travel));
+      const {legs}=solve(skin,state);
+      assert.equal(legs.length,4);
+      const prev=frames.at(-1);
+      if(prev){
+        assert.ok(state.travel>=prev.travel,'travel must not reset at a cycle boundary');
+        for(let i=0;i<4;i++)for(const joint of ['root','knee','ankle','toe']){
+          const jump=distance(legs[i][joint],prev.legs[i][joint]);
+          assert.ok(jump<.1+6*(t-prev.t),joint+' jumps at '+t+' ms');
+        }
+      }
+      frames.push({t,travel:state.travel,legs});
+    }
+    for(let i=0;i<4;i++)checkLeg(frames,i);
+    for(const fore of [true,false]){
+      const pair=frames[0].legs.filter(l=>l.fore===fore);
+      assert.equal(pair.length,2);assert.notEqual(pair[0].near,pair[1].near);
+      const offset=frames.filter(({legs})=>legs.filter(l=>l.fore===fore && l.planted).length===1);
+      assert.ok(offset.length>frames.length*.01,'left and right land separately');
+    }
+    const heights=frames.map(({legs})=>legs.reduce((sum,l)=>sum+l.root.y,0)/4);
+    assert.ok(span(heights)>.25,'the trunk transfers weight with the gait');
+  });
+}
+
+test('a live drag decelerates without skating, rests under load and resumes without a hoof jump',()=>{
+  for(const skin of ZodiacMotion.skins){
+    const motion=new ZodiacMotion(skin,0),contacts=[];
+    let previous,rest,lifted=false;
+    for(let t=0;t<=2080;t+=4){
+      if(t%16===0 && (t<=960 || t>=1600)){
+        motion.input({dx:-4,vx:-250,buttons:1,dragging:true},t);
+      }
+      const state=motion.sample(t);
+      assert.equal(state.event,'drag');
+      const {legs}=solve(skin,state);
+      if(t===1320)rest=legs;
+      for(const [i,{toe,planted}] of legs.entries()){
+        if(planted){
+          const x=toe.x-state.travel;
+          contacts[i]??={x,y:toe.y};
+          assert.ok(distance({x,y:toe.y},contacts[i])<.15,skin+' slipped in stance at '+t+' ms');
+        }else contacts[i]=null;
+        if(previous){
+          assert.ok(distance(toe,previous[i].toe)<14,skin+' hoof jumped at '+t+' ms');
+        }
+        if(rest && t<1600)assert.ok(distance(toe,rest[i].toe)<.15,skin+' failed to settle');
+        if(t>=1600 && rest[i].toe.y-toe.y>3)lifted=true;
+      }
+      previous=legs;
+    }
+    assert.ok(lifted,skin+' must lift a hoof once dragging resumes');
+  }
+});
+
+test('the overlay accepts only confirmed operations while an active carving is visible',()=>{
+  const sent=[],theme={prefersReducedMotion:false};
+  const view=new CursorImage({nativeTheme:theme});
+  view.win={isDestroyed:()=>false,webContents:{send:(...args)=>sent.push(args)}};
+  view.config={coat:'sheep'};
+  assert.equal(view.receipt('click'),false);
+  for(const key of ['folded','dragging']){
+    view[key]=true;assert.equal(view.receipt('copy'),false);view[key]=false;
+  }
+  theme.prefersReducedMotion=true;
+  assert.equal(view.receipt('copy'),false);
+  theme.prefersReducedMotion=false;
+  assert.equal(view.receipt('copy'),true);
+  assert.equal(view.receipt('copy'),false);
+  assert.deepEqual(sent,[['cursor-image:receipt','copy']]);
+});
+
+test('a slow walk never starts backwards or drifts to centre after the final contact',()=>{
+  const display={id:1,scaleFactor:1,bounds:{x:0,y:0,width:1440,height:960}};
+  for(const size of [48,72,128])for(const sign of [-1,1]){
+    const point={x:710,y:465};
+    let prev=followZodiac(point,display,{size},null,16);
+    for(let i=0;i<214;i++){
+      point.x+=sign;
+      const pos=followZodiac(point,display,{size},prev,16);
+      assert.ok(sign*(pos.x-prev.x)>=.74,'walk must progress even at a slow start');
+      prev=pos;
+    }
+    const final=prev;
+    for(let i=0;i<60;i++){
+      prev=followZodiac(point,display,{size},prev,16);
+      assert.equal(prev.x,final.x);
+      assert.equal(prev.y,final.y);
+      assert.equal(prev.moving,false);
+    }
+  }
+});
+
+test('every gait keeps the pointer outside the overlay, including top edges and drag reversals',()=>{
+  const bounds={x:-1440,y:-25,width:1440,height:900};
+  const display={id:2,scaleFactor:1.5,bounds};
+  for(const size of [54,72,90,108])for(const dragging of [true,false]){
+    let last;
+    for(let i=0;i<720;i++){
+      const point={x:-720+Math.round(719*Math.cos(i*.023)),y:425+Math.round(449*Math.sin(i*.043))};
+      last=followZodiac(point,display,{size},last,10,dragging);
+      assert.ok(last.x>=bounds.x && last.x+size<=0 && last.y>=bounds.y && last.y+size<=875);
+      const gap=Math.max(last.x-point.x,point.x-last.x-size,last.y-point.y,point.y-last.y-size);
+      assert.ok(gap>=(dragging?4:8)-1e-6);
+    }
   }
 });

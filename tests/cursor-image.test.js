@@ -33,8 +33,29 @@ test('cursor follower uses per-second easing and remembers the side near a scree
 test('invalid cursor images never open a window',async()=>{
   const view=new CursorImage({});
   await assert.rejects(view.show({image:'https://invalid.example/cat.png'}),/PNG/);
+  for(const skin of ['black','tabby','blue','tangerine','ginger'])await assert.rejects(view.show({skin}),/PNG/);
   view.hide();view.hide();
   assert.equal(view.win,null);assert.equal(view.timer,null);
+});
+
+test('each zodiac cursor has 18 transparent event poses and no obsolete renderer artwork',async()=>{
+  const fs=require('node:fs'),path=require('node:path'),sharp=require('sharp');
+  const root=path.join(__dirname,'..','renderer','cursor-image');
+  assert.deepEqual(fs.readdirSync(root).filter(name=>/\.svg$|^kitten\.js$/i.test(name)),[]);
+  const poses=['hover','move','dash','turn','click','double','right','hold','drag','drop',
+    'wheelUp','wheelDown','delete','undo','copy','paste','rest','wake'];
+  for(const skin of ['sheep']){
+    const dir=path.join(root,'zodiac',skin);
+    const files=fs.readdirSync(dir).filter(name=>name.endsWith('.png')).sort();
+    assert.deepEqual(files,poses.map(pose=>pose+'.png').sort(),skin);
+    for(const name of files){
+      const image=sharp(path.join(dir,name));
+      const {format,width,height,hasAlpha}=await image.metadata();
+      assert.deepEqual([format,width,height,hasAlpha],['png',512,512,true],skin+'/'+name);
+      const alpha=await image.extractChannel('alpha').raw().toBuffer();
+      assert.ok(alpha.includes(0)&&alpha.includes(255),skin+'/'+name+' must contain both artwork and transparency');
+    }
+  }
 });
 
 test('arc crossing a display boundary uses int32 coordinates, never negative zero',()=>{

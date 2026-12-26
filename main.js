@@ -1432,6 +1432,8 @@ function bootstrap() {
   ipc.on('speech:cardOpen', (_e, tab) => { if (['agents', 'schedule', 'focus', 'usage'].includes(String(tab).split(':')[0])) { if (cardState) dismissSpeech(); showWorkbar(tab); } });
   const soundscapeHost = event => [island?.win, workbarWin].some(win => alive(win) && win.webContents === event.sender)
     && event.senderFrame === event.sender.mainFrame;
+  const cursorReceipt=require('./lib/cursor-receipts').cursorReceipts(ipc,()=>cursorCat,
+    event=>!screenLocked && !quitting && soundscapeHost(event));
   function runDesktop(command){
     void desktopHub.run(command).catch(error=>desktopHub.notice(error.message));
   }
@@ -1509,18 +1511,28 @@ function bootstrap() {
   });
   ipc.handle('toolbox:state', () => toolboxView());
   ipc.handle('toolbox:capture', () => captureClip(false));
-  ipc.handle('toolbox:clipEdit', (_e, { id, action }) => { const v = requireToolbox().editClip(id, action); toolboxChanged(); return v; });
-  ipc.handle('toolbox:clearClips', () => { requireToolbox().clearClips(); toolboxChanged(); return true; });
-  ipc.handle('toolbox:copyClip', async (_e, id) => {
+  function editToolboxRows(event,key,change){
+    const box=requireToolbox(), count=box.data[key].length;
+    const removed=cursorReceipt(event,'delete');
+    const result=change(box);
+    if(box.data[key].length<count)removed?.();
+    toolboxChanged();
+    return result;
+  }
+  ipc.handle('toolbox:clipEdit', (event, { id, action }) => editToolboxRows(event,'clips',box=>box.editClip(id,action)));
+  ipc.handle('toolbox:clearClips', event => { editToolboxRows(event,'clips',box=>box.clearClips()); return true; });
+  ipc.handle('toolbox:copyClip', async (event, id) => {
     const clip = requireToolbox().data.clips.find(c => c.id === id); if (!clip) throw new Error('记录已不存在');
+    const copied=cursorReceipt(event,'copy');
     if (clip.kind === 'text') await writeTextVerified(clipboard, clip.value);
     else await writeImageVerified(clipboard, ClipboardItem, clip.value);
+    copied?.();
     return true;
   });
   ipc.handle('toolbox:saveNote', (_e, data) => { const note = requireToolbox().saveNote(data || {}); toolboxChanged(); return note; });
-  ipc.handle('toolbox:deleteNote', (_e, id) => { requireToolbox().deleteNote(id); toolboxChanged(); return true; });
+  ipc.handle('toolbox:deleteNote', (event, id) => { editToolboxRows(event,'notes',box=>box.deleteNote(id)); return true; });
   ipc.handle('toolbox:savePalette', (_e, data) => { requireToolbox().savePalette(data || {}); toolboxChanged(); return true; });
-  ipc.handle('toolbox:deletePalette', (_e, id) => { requireToolbox().deletePalette(id); toolboxChanged(); return true; });
+  ipc.handle('toolbox:deletePalette', (event, id) => { editToolboxRows(event,'palettes',box=>box.deletePalette(id)); return true; });
   ipc.handle('toolbox:exportNotes', async () => {
     const notes = requireToolbox().data.notes;
     if (!notes.length) throw new Error('还没有速记');
@@ -1774,7 +1786,12 @@ function bootstrap() {
     }
   });
   ipc.handle('clipboard:snapshot', () => clipboardSnapshot());
-  ipc.handle('clipboard:writeText', async (_e, text) => { await clipboard.writeText(String(text)); return true; });
+  ipc.handle('clipboard:writeText', async (event, text) => {
+    const copied=typeof text==='string' && text.length ? cursorReceipt(event,'copy') : null;
+    await clipboard.writeText(String(text));
+    copied?.();
+    return true;
+  });
 
   // OCR
   ipc.handle('ocr:recognize', async (_e, { dataUrl, lang }) => {

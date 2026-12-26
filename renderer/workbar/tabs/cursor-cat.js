@@ -1,15 +1,26 @@
 'use strict';
 (() => {
-  const breeds = {black:'黑猫', tabby:'狸花猫', blue:'蓝猫', tangerine:'橘猫'};
+  const breeds = {sheep:'玉羊'};
+  const descriptions = {sheep:'青白玉，侧耳仰首'};
+  // Upcoming characters are informational only, with no selection IDs or artwork.
+  const upcoming = ['银鼠','铜牛','绣虎','月兔','云龙','琉蛇','木驹','灵猴','朱鸡','陶犬','粉豚'];
   const sliders = [
     ['size','图片大小',24,128,' px'], ['offset','指针间距',8,96,' px'],
     ['follow','跟随速度',1,100,'%'], ['opacity','不透明度',30,100,'%'],
   ];
-  const checks = [['yarn','毛线球'],['compact','系统菜单内缩小'],['sound','互动音效']];
+  const checks = [['yarn','追逐蹴鞠球'],['compact','系统菜单内缩小'],['sound','互动音效']];
+  const pointers = [
+    ['cuju','蹴鞠球',
+      '<svg aria-hidden="true" class="cc-ball" viewBox="0 0 24 24">'+
+      '<path fill="#823b26" d="M11 8Q8 4 9 1A12 12 0 0 1 20 3Q15 3 11 8M11 8Q20 7 24 13A12 12 0 0 1 17 23Q20 16 11 8M11 8Q5 16 9 24A12 12 0 0 1 0 13Q3 9 11 8"/>'+
+      '<path fill="none" stroke="#f8dc97" stroke-width="1.35" d="M9 1Q8 4 11 8Q20 16 17 23M20 3Q15 3 11 8Q5 16 9 24M0 13Q3 9 11 8Q20 7 24 13"/>'+
+      '<circle cx="11" cy="8" r="2" fill="#ffdf99"/></svg>'],
+    ['pearl','白玉珠','<img class="cc-ball" src="../cursor-image/white-jade.png" alt="" draggable="false">','云纹'],
+  ];
   const interactions = [
-    ['avoidText','文字避让','进入输入框、移到文字上或打字时自动收起，移开并停止输入后恢复。拖选时小猫会伸爪跟随。原地按住左键 0.6 秒锁定收起，再次按住 0.6 秒放出。'],
-    ['dot','黑点指针','自动适配文字、链接和忙碌等状态。按 Ctrl+Alt+Shift+K 恢复系统指针。'],
-    ['jump','删除轻跳','按 Delete 或 Backspace 时轻跳，不影响正常编辑。'],
+    ['avoidText','文字避让','进入输入框、移到文字上或打字时自动收起，移开并停止输入后恢复。拖选时会跟随指针移动。原地按住左键 0.6 秒锁定收起，再次按住 0.6 秒放出。'],
+    ['dot','球形指针','开启后替换系统箭头，自动适配文字、链接、忙碌等 16 种场景。按 Ctrl+Alt+Shift+K 恢复系统指针。'],
+    ['jump','删除键轻跳','按 Delete 或 Backspace 时轻跳，不影响正常编辑。'],
   ];
   function el(tag, cls, label) {
     const node = document.createElement(tag);
@@ -18,10 +29,11 @@
     return node;
   }
 
-  // The picker uses the same breed illustrations as the live cursor.
+  // Reuse the live cursor’s hover pose for both the picker and the avatar.
   function portrait(skin, image) {
     const img = el('img');
-    img.src = image?.thumbnail || '../cursor-image/'+(Object.hasOwn(breeds,skin)?skin:'black')+'.svg';
+    const breed = Object.hasOwn(breeds,skin) ? skin : 'sheep';
+    img.src = image?.thumbnail || '../cursor-image/zodiac/'+breed+'/hover.png';
     img.alt = '';
     img.draggable = false;
     return img;
@@ -29,16 +41,17 @@
 
   window.createCursorCatCard = () => {
     const root = el('section','card cursor-cat');
-    root.setAttribute('aria-label','FeiMo 小猫光标');
+    root.setAttribute('aria-label','十二岁兽鼠标系统');
     root.innerHTML = [
-      '<div class="cc-header"><div class="cc-avatar"></div><div class="cc-title"><h3>FeiMo 小猫光标</h3>',
+      '<div class="cc-header"><div class="cc-avatar"></div><div class="cc-title"><h3>十二岁兽鼠标系统</h3>',
       '<div class="cc-state" role="status">读取中…</div></div>',
       '<button type="button" class="cc-expand" aria-controls="cursor-options" aria-expanded="false">皮肤与互动</button>',
-      '<label class="toggle cc-master"><input type="checkbox" role="switch" aria-label="启用 FeiMo 小猫光标" disabled><span class="track"></span><span class="knob"></span></label></div>',
+      '<label class="toggle cc-master"><input type="checkbox" role="switch" aria-label="启用十二岁兽鼠标系统" disabled><span class="track"></span><span class="knob"></span></label></div>',
       '<div class="cc-error" role="alert" hidden></div>',
       '<div id="cursor-options" hidden>',
       '<div class="cc-palette"><div class="cc-choices" role="radiogroup" aria-label="皮肤"><div class="cc-breeds"></div></div></div>',
-      '<div class="cc-native"><div class="cc-size">猫咪大小<div class="cc-zooms" role="group" aria-label="猫咪大小"></div></div>',
+      '<div class="cc-coming"><span id="cc-coming-label">待发布</span><ul aria-labelledby="cc-coming-label"></ul></div>',
+      '<div class="cc-native"><div class="cc-size">形象大小<div class="cc-zooms" role="group" aria-label="形象大小"></div></div>',
       '<div class="cc-checks"></div></div>',
       '<div class="cc-custom" hidden><div class="cc-ranges"></div>',
       '<div class="cc-info"><span>图片会跟随指针移动，点击时轻弹。</span><button type="button" class="cc-remove">移除皮肤</button></div>',
@@ -47,6 +60,7 @@
       '</div>'
     ].join('');
     const $ = selector => root.querySelector(selector);
+    for (const name of upcoming) $('.cc-coming ul').append(el('li','',name));
     const master = $('.cc-master input'), drawer = $('#cursor-options');
     let current, revision=0, pending=false, imageKey, removeId=null;
     const button=(label, cls, click)=>{
@@ -93,13 +107,13 @@
       drawer.inert=true;
       try {
         const value=await window.api.cursorCat(command);
-        if (!value) throw Error('FeiMo 小猫光标暂时不可用，请稍后重试。');
+        if (!value) throw Error('十二岁兽鼠标系统暂时不可用，请稍后重试。');
         if (request===revision) render(value);
       } catch(e) {
         if (current) render(current);
         else $('.cc-state').textContent='读取失败';
         const message=e.message?.replace(/^Error invoking remote method '[^']+': (?:Error: )?/,'');
-        error(message || '无法更新 FeiMo 小猫光标设置，请重试。');
+        error(message || '无法更新光标设置，请重试。');
       } finally {
         pending=false;
         master.disabled=!current;
@@ -121,7 +135,7 @@
         const value=await window.api.cursorCat({action:'state'});
         if (request===revision && value) render(value);
       } catch (e) {
-        if (request===revision) error(e.message || '无法读取 FeiMo 小猫光标设置。');
+        if (request===revision) error(e.message || '无法读取光标设置。');
       }
     }
     window.addEventListener('focus',refreshState);
@@ -138,7 +152,35 @@
       input.type='checkbox';input.name=key;
       input.onchange=()=>set(key,input.checked);
       item.append(input,el('span','',label));
+      if(key==='yarn'){
+        const hint=el('span','cc-hint','关闭球形指针后生效');
+        hint.id='cc-hint-yarn';
+        item.lastElementChild.id='cc-label-yarn';
+        input.setAttribute('aria-labelledby','cc-label-yarn');
+        input.setAttribute('aria-describedby',hint.id);
+        item.append(hint);
+      }
       $('.cc-checks').append(item);
+    }
+    const picker=el('div','cc-pointers');
+    picker.setAttribute('role','radiogroup');
+    picker.setAttribute('aria-label','球形指针样式');
+    picker.setAttribute('aria-describedby','cc-hint-dot');
+    for(const [id,name,art,material] of pointers) {
+      const btn=button('','cc-pointer-option',()=>{
+        if(btn.getAttribute('aria-checked')!=='true') void set('pointerStyle',id);
+      });
+      btn.dataset.pointerStyle=id;
+      btn.setAttribute('role','radio');
+      btn.innerHTML=art;
+      const caption=el('span','cc-pointer-name',name);
+      if(material) {
+        caption.prepend(el('span','cc-material',material));
+        btn.title=material+name;
+        btn.setAttribute('aria-label',btn.title);
+      }
+      btn.append(caption,window.ReiconFilled.create('CheckCircle',15));
+      picker.append(btn);
     }
     for (const [key,label,description] of interactions) {
       const item=el('label','cc-interaction');
@@ -154,8 +196,15 @@
       input.setAttribute('aria-describedby',hint.id);
       input.onchange=()=>set(key,input.checked);
       toggle.append(input,el('span','track'),el('span','knob'));
-      item.append(title,toggle,hint);
-      $('.cc-interactions').append(item);
+      item.append(title,toggle);
+      if(key==='dot') {
+        const section=el('div','cc-pointer');
+        section.append(item,picker,hint);
+        $('.cc-interactions').append(section);
+      } else {
+        item.append(hint);
+        $('.cc-interactions').append(item);
+      }
     }
     for(const [key,label,min,max,suffix] of sliders){
       const item=el('label','cc-range');
@@ -171,10 +220,16 @@
     function addChoice(parent,id,name,image) {
       const btn=button('',image?'cc-choice cc-photo':'cc-choice',()=>{ if (id!==current?.skin) void set('skin',id); });
       btn.dataset.skin=id;
-      btn.title=name;
+      btn.title=image ? name : name+' · '+descriptions[id];
       btn.setAttribute('role','radio');
-      btn.append(portrait(id,image),el('span','cc-name',name));
-      if (Object.hasOwn(breeds,id)) btn.append(window.ReiconFilled.create('CheckCircle',18));
+      btn.append(portrait(id,image));
+      const title=el('span','cc-name',name);
+      if(image)btn.append(title);
+      else {
+        const caption=el('span','cc-caption');
+        caption.append(title,el('span','cc-release','未羊 · 首发'));
+        btn.append(caption,window.ReiconFilled.create('CheckCircle',18));
+      }
       parent.append(btn);
     }
     for (const [id,name] of Object.entries(breeds)) addChoice($('.cc-breeds'),id,name);
@@ -182,9 +237,9 @@
     pick.prepend(window.ReiconFilled.create('Add',16));
     pick.title='支持 12 MB 以内的 PNG、WebP、JPG，建议使用透明背景';
     $('.cc-palette').append(pick);
-    grid.onkeydown=e=>{
+    grid.onkeydown=picker.onkeydown=e=>{
       if (e.altKey || e.ctrlKey || e.metaKey || pending) return;
-      const choices=[...grid.querySelectorAll('[role=radio]')],i=choices.indexOf(e.target);
+      const choices=[...e.currentTarget.querySelectorAll('[role=radio]')],i=choices.indexOf(e.target);
       if (i<0) return;
       const last=choices.length-1;
       const dest={Home:0,End:last,ArrowLeft:i?i-1:last,ArrowUp:i?i-1:last,ArrowRight:i<last?i+1:0,ArrowDown:i<last?i+1:0};
@@ -226,6 +281,16 @@
       for(const btn of root.querySelectorAll('[data-zoom]'))btn.setAttribute('aria-pressed',String(+btn.dataset.zoom===s.zoom));
       for(const [key] of checks)$('input[name="'+key+'"]').checked=!!s[key];
       for(const [key] of interactions)$('input[name="'+key+'"]').checked=s[key]!==false;
+      const yarn=$('input[name=yarn]');
+      yarn.disabled=s.dot!==false;
+      yarn.checked=!yarn.disabled && !!s.yarn;
+      $('#cc-hint-yarn').hidden=!yarn.disabled;
+      const style=s.pointerStyle==='pearl'?'pearl':'cuju';
+      for (const btn of picker.children) {
+        const checked=btn.dataset.pointerStyle===style;
+        btn.setAttribute('aria-checked',String(checked));
+        btn.tabIndex=checked?0:-1;
+      }
       for(const [key] of sliders){
         const input=$('input[name="'+key+'"]');
         if(input.matches(':active'))continue;

@@ -1,11 +1,12 @@
 'use strict';
 const {ipcRenderer} = require('electron');
 let bounce;
-const update=detail=>document.dispatchEvent(new CustomEvent('kitten-input',{detail}));
+const update=detail=>document.dispatchEvent(new CustomEvent('zodiac-input',{detail}));
+ipcRenderer.on('cursor-image:receipt',(_,receipt)=>update({receipt}));
 ipcRenderer.on('cursor-image:wheel',(_,wheel)=>update({wheel}));
 ipcRenderer.on('cursor-image:fold', (_event, fold, hiding) => {
   const root = document.documentElement;
-  update({hidden:fold>=1});
+  update({hidden:fold>=1, folding:fold>0||hiding});
   if (fold || hiding) bounce?.cancel();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.style.transform = '';
@@ -17,7 +18,7 @@ ipcRenderer.on('cursor-image:fold', (_event, fold, hiding) => {
   const t = 1-fold;
   // Settle through a small overshoot as the skin rebounds.
   const size = t + .43*Math.sin(t*Math.PI)*t*t;
-  const angle = 360*fold;
+  const angle = document.body.dataset.coat ? 0 : 360*fold;
   root.style.transform = fold ? 'rotate('+angle+'deg) scale('+size+')' : '';
   root.style.opacity = String(Math.min(1,t*3));
 });

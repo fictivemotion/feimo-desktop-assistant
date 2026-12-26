@@ -5,9 +5,9 @@ const {DeleteHop}=require('../lib/cursor-image');
 
 test('Existing cursor skins opt in to the dot and edit gesture and retain explicit opt-outs',()=>{
   assert.equal(normalize().dot,true);
-  assert.equal(normalize({enabled:true,skin:'black'}).avoidText,true);
+  assert.equal(normalize({enabled:true,skin:'sheep'}).avoidText,true);
   assert.equal(normalize({avoidText:false}).avoidText,false);
-  assert.equal(normalize({skin:'ginger',enabled:true}).jump,true);
+  assert.equal(normalize({skin:'sheep',enabled:true}).jump,true);
   assert.equal(normalize({dot:false}).dot,false);
   assert.equal(normalize({jump:false}).jump,false);
 });
@@ -31,14 +31,14 @@ function create(t){
   c.start(false);t.after(()=>c.stop());
   return {image,theme,c,set:patch=>c.command({action:'set',patch}),saved:()=>saved};
 }
-test('Avoidance is updated in the vector cat and survives skin switches, suspension and resume',async t=>{
+test('Avoidance survives denied selections, suspension and resume',async t=>{
   const {image,c,set,saved}=create(t);
   await set({enabled:true});
   assert.equal(image.avoidText,true);
   await set({avoidText:false});
   assert.ok(image.win&&!image.avoidText);
   c.suspend('game',true);await c.pending;
-  await set({skin:'ginger'});assert.equal(image.win,null);
+  await assert.rejects(set({skin:'horse'}),/请选择可用的皮肤/);assert.equal(image.win,null);
   c.suspend('game',false);await c.pending;
   assert.equal(image.avoidText,false);
   await set({avoidText:true});
@@ -52,7 +52,7 @@ test('Pointer session follows desktop pause, game/capture, skin, gesture, exit a
   c.suspend('game',true);await c.pending;assert.ok(!theme.enabled&&!image.win);
   c.suspend('capture',true);c.suspend('game',false);await c.pending;assert.ok(!theme.enabled);
   c.suspend('capture',false);await c.pending;assert.ok(theme.enabled);
-  await set({dot:false,jump:false,skin:'ginger'});assert.ok(!theme.enabled&&!image.jump);
+  await set({dot:false,jump:false,skin:'sheep'});assert.ok(!theme.enabled&&!image.jump);
   await set({dot:true});assert.ok(theme.enabled);await c.stop();assert.ok(!theme.enabled&&!image.win);
 });
 test('A pointer theme conflict never disables the cat or repeats itself on resume',async t=>{
@@ -61,4 +61,20 @@ test('A pointer theme conflict never disables the cat or repeats itself on resum
   const state=await set({enabled:true});
   assert.match(state.error,/快捷键/);assert.ok(image.win&&state.running);assert.equal(saved().dot,false);
   c.suspend('lock',true);c.suspend('lock',false);await c.pending;assert.equal(c.state().error,'');
+});
+test('cuju and pearl settings persist independently of the system pointer switch',async t=>{
+  assert.equal(normalize({}).pointerStyle,'cuju');
+  assert.equal(normalize({pointerStyle:'unsupported'}).pointerStyle,'cuju');
+  const {set,theme,saved,c}=create(t), chosen=[];
+  theme.enable=async function(style){chosen.push(style);this.enabled=true};
+  await set({enabled:true,dot:false,pointerStyle:'pearl'});
+  assert.equal(saved().pointerStyle,'pearl');assert.deepEqual(chosen,[]);
+  await set({dot:true});
+  assert.equal(chosen.at(-1),'pearl');
+  await set({pointerStyle:'cuju'});assert.equal(chosen.at(-1),'cuju');
+  await set({pointerStyle:'pearl'});
+  c.suspend('game',true);await c.pending;assert.ok(!theme.enabled);
+  c.suspend('game',false);await c.pending;
+  assert.equal(chosen.at(-1),'pearl');
+  await set({dot:false});assert.equal(saved().pointerStyle,'pearl');
 });

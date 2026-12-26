@@ -1,8 +1,8 @@
 {
   "name": "feimo-community",
   "productName": "FeiMo助手",
-  "version": "2.2.18",
-  "description": "Windows 桌面助手 · Dock、顶部胶囊、FeiMo 小猫光标、键盘猫、截图识别与语音输入",
+  "version": "2.2.19",
+  "description": "Windows 桌面助手 · Dock、顶部胶囊、十二岁兽鼠标系统、键盘猫、截图识别与语音输入",
   "main": "main.js",
   "author": "Opal Desk",
   "license": "MIT",

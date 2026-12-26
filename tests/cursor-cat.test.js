@@ -17,14 +17,50 @@ function fixture(t){
   return {cat,patch,values,image,events,file,opts};
 }
 
-test('Cursor: original coats, sizes and interaction preferences round trip',async t=>{
+test('Saved legacy skins migrate once to sheep without disabling the cursor or changing preferences',async()=>{
+  for(const skin of ['black','tabby','blue','tangerine','ginger','horse']){
+    const images=[{id:'01234567-0123-4123-8123-012345678901',name:'暂时无法读取的图片'}];
+    let writes=0,stored={enabled:true,skin,avoidText:true,jump:false,dot:false,compact:false,zoom:150,images};
+    const settings={get:()=>stored,set:(key,s)=>{assert.equal(key,'cursorCat');stored=s;writes++}};
+    const image={hide(){this.win=false},show(cfg){this.win=true;this.selected=cfg.skin}};
+    const first=new CursorCat({dir:'.',settings,image});
+    first.start(false);await first.pending;
+    assert.equal(image.selected,'sheep');
+    assert.equal(stored.skin,'sheep');assert.equal(stored.enabled,true);
+    assert.deepEqual(stored.images,images);
+    assert.deepEqual([stored.avoidText,stored.jump,stored.dot,stored.compact,stored.zoom],[true,false,false,false,150]);
+    await assert.rejects(first.command({action:'set',patch:{skin}}),/请选择可用的皮肤/);
+    await first.stop();
+    const next=new CursorCat({dir:'.',settings,image});
+    assert.equal(next.state().skin,'sheep');assert.equal(writes,1);
+    await next.stop();
+  }
+});
+
+test('Only the launch character and validated custom image IDs are selectable',async t=>{
+  const {patch,cat,events,values}=fixture(t);
+  const {builtIn,CursorImage}=require('../lib/cursor-image');
+  await patch({enabled:true,zoom:125,dot:false});
+  for(const skin of ['rat','ox','tiger','rabbit','dragon','snake','horse','monkey','rooster','dog','pig']){
+    assert.equal(builtIn(skin),false);
+    assert.equal(normalize({skin},[{id:skin}]).skin,'sheep');
+    await assert.rejects(patch({skin,zoom:150}),/请选择可用的皮肤/);
+  }
+  assert.equal(builtIn('sheep'),true);
+  assert.equal(values.cursorCat.zoom,125);
+  assert.equal(cat.state().skin,'sheep');
+  assert.deepEqual(events,['sheep']);
+  await assert.rejects(new CursorImage({}).show({skin:'horse'}),/皮肤/);
+});
+
+test('Cursor: launch skin, sizes and interaction preferences round trip',async t=>{
   const {cat,patch,events,image}=fixture(t);
   assert.equal(cat.state().enabled,false);
-  const opt={skin:'tangerine',zoom:125,sound:true,compact:false,yarn:true};
+  const opt={skin:'sheep',zoom:125,sound:true,compact:false,yarn:true};
 
   await patch({enabled:true});
   await patch(opt);
-  assert.deepEqual(events,['black','tangerine']);
+  assert.deepEqual(events,['sheep','sheep']);
   const state=await cat.command({action:'state'});
   for(const key in opt)assert.equal(state[key],opt[key]);
   assert.equal(image.props.size,90);
@@ -40,7 +76,7 @@ test('Cursor: game, screen capture, and lock are independent pause reasons',asyn
   cat.suspend('lock',false);cat.suspend('game',false);await cat.pending;
   assert.ok(cat.state().paused);
   cat.suspend('capture',false);await cat.pending;
-  assert.deepEqual(events,['black','stop','black']);
+  assert.deepEqual(events,['sheep','stop','sheep']);
   cat.suspend('desktop',true);await patch({enabled:false});cat.suspend('desktop',false);await cat.pending;
   assert.equal(cat.state().running,false);
 });
@@ -55,11 +91,23 @@ test('Cursor: image import, hot resize, reload and removal leave originals intac
   await patch({size:1000,offset:-50,opacity:2,follow:300,command:'unsafe'});
   assert.deepEqual([image.props.size,image.props.offset,image.props.opacity,image.props.follow],[128,8,30,100]);
   assert.ok(!JSON.stringify(values).includes(file));assert.ok(!JSON.stringify(values).includes('unsafe'));
-  assert.equal(new CursorCat(opts).state().images.length,1);
+  const restored=new CursorCat(opts).state();
+  assert.equal(restored.images.length,1);assert.equal(restored.skin,s.skin);
+  await assert.rejects(patch({skin:'horse'}),/请选择可用的皮肤/);
+  assert.equal(cat.state().skin,s.skin);
+  await patch({skin:'sheep'});
+  await patch({skin:s.skin});
+  assert.equal(image.props.skin,s.skin);
+  assert.ok(image.props.image.startsWith('data:image/png;base64,'));
+  const upgraded={cursorCat:{...values.cursorCat,skin:'black',enabled:false}};
+  const migrated=new CursorCat({dir:opts.dir,image:{hide(){}},settings:{get:k=>upgraded[k],set:(k,v)=>{upgraded[k]=v}}});
+  assert.equal(migrated.state().skin,'sheep');assert.equal(migrated.state().enabled,false);
+  assert.deepEqual(upgraded.cursorCat.images,values.cursorCat.images);
+  await migrated.stop();
   await assert.rejects(cat.command({action:'remove',id:'../bad'}));
   const result=await cat.command({action:'remove',id:s.skin});
-  assert.equal(result.skin,'black');assert.equal(result.images.length,0);assert.ok(fs.existsSync(file));
-  assert.equal(image.win,true);assert.equal(image.props.skin,'black');assert.equal(image.props.image,undefined);
+  assert.equal(result.skin,'sheep');assert.equal(result.images.length,0);assert.ok(fs.existsSync(file));
+  assert.equal(image.win,true);assert.equal(image.props.skin,'sheep');assert.equal(image.props.image,undefined);
 });
 
 test('Cursor: failures report accurate status and do not fall back to an unrelated profile',async t=>{

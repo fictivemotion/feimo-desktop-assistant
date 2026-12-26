@@ -1,19 +1,24 @@
-[![FeiMo助手，Windows x64 桌面工作台。点击下载 48 秒功能实录](docs/showcase/overview.webp)](https://github.com/fictivemotion/feimo-desktop-assistant/raw/refs/heads/main/docs/showcase/feimo.mp4)
+# FeiMo助手
+
+## 十二岁兽鼠标系统 · 玉羊首发
+
+![十二岁兽鼠标系统，玉羊行走演示](docs/showcase/jade-sheep.webp)
+
+**FeiMo助手 2.2.19 · Windows x64**　[国内下载](https://www.shangancard.me/feimo/)　·　[下载安装版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/FeiMo-2.2.19-Setup-x64.exe)　·　[下载便携版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/FeiMo-2.2.19-Portable-x64.exe)　·　[校验文件](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/SHA256SUMS.txt)　·　[发行说明](https://github.com/fictivemotion/feimo-desktop-assistant/releases/tag/v2.2.19)
+
+打开「工作台 → 桌宠 → 十二岁兽鼠标系统」，画一个圆，让玉羊跟着指针转身。它有 **24 个视角、18 式互动**，走、跑、拖动各有 64 帧整身步态。可在**朱砂蹴鞠球**与**云纹白玉珠**之间自由切换，指针会随文字输入、链接、忙碌和窗口缩放等 16 种场景改变形态。白玉珠的云纹浅刻在球面上，文字光标、箭头和圆环也使用同一套白玉材质。
+
+**待发布**　银鼠、铜牛、绣虎、月兔、云龙、琉蛇、木驹、灵猴、朱鸡、陶犬、粉豚。
 
 <p align="center">
-  <strong><a href="https://github.com/fictivemotion/feimo-desktop-assistant/releases/latest">下载 Windows 版</a></strong>　·　
-  <a href="https://github.com/fictivemotion/feimo-desktop-assistant/raw/refs/heads/main/docs/showcase/feimo.mp4">功能实录 MP4</a><br>
+  <a href="#岁兽鼠标与键盘猫">岁兽鼠标与键盘猫</a>　·　
   <a href="#默认快捷键">快捷键</a>　·　
   <a href="docs/PRIVACY.md">隐私</a>　·　
   <a href="RELEASE.md">构建指南</a>　·　
   <a href="#开源许可">许可</a>
 </p>
 
-# FeiMo助手
-
-**面向 Windows x64 的开源桌面助手。** 从 Dock 启动应用、切换窗口，在截图选区直接提取文字，或把语音转成当前输入框里的文字。两只小猫分别响应指针和键盘，可以独立开关。
-
-> **第一次使用**　打开 [Releases](https://github.com/fictivemotion/feimo-desktop-assistant/releases/latest)，在 Assets 中选择名称含 **Setup** 的安装版或 **Portable** 的便携版。两者已包含原生组件，直接使用即可。自行编译请使用 [main 分支源码](https://github.com/fictivemotion/feimo-desktop-assistant/archive/refs/heads/main.zip)，参阅[构建与检查](#构建与检查)。
+**面向 Windows x64 的开源桌面助手。** 从 Dock 启动应用、切换窗口，在截图选区直接提取文字，或把语音转成当前输入框里的文字。岁兽鼠标和键盘猫可以独立开关。
 
 ## 桌面与窗口
 
@@ -46,16 +51,22 @@
 
 工作台还提供文件库、剪贴板历史、专注计时与白噪音。需要查看编程用量时，可在「设置 → 连接」开启所需来源，在 Agent 页查看 Token 趋势与模型分布。
 
-## 两只小猫
+## 岁兽鼠标与键盘猫
 
-| FeiMo 小猫光标 | FeiMo 小猫键盘 |
+| 岁兽鼠标 | FeiMo 小猫键盘 |
 | :--- | :--- |
-| ![光标猫跟随移动、点击抬爪，长按收起后再次长按放出](docs/showcase/cursor.webp) | ![键盘猫随着输入交替敲键，弹出对应的按键气泡](docs/showcase/keyboard.webp) |
-| 指针移入输入框或开始打字，小猫自动收起。停止输入且移开后恢复，拖选时伸爪跟随。原地长按左键 **0.6 秒** 锁定收起，再次长按解除，单击不会解锁。 | 小猫跟随打字节奏敲键，可更换外观、键盘与按键气泡。配置识别与问答后，双击 Alt 开始对话，再按 Alt 发送。 |
+| <img src="renderer/cursor-image/zodiac/sheep/hover.png" width="112" alt="玉羊侧耳仰首"> | ![键盘猫随着输入交替敲键，弹出对应的按键气泡](docs/showcase/keyboard.webp) |
+| 指针移入输入框或开始打字，岁兽鼠标自动收起。停止输入且移开后恢复，拖选时跟随指针移动。原地长按左键 **0.6 秒** 锁定收起，再次长按解除，单击不会解锁。 | 小猫跟随打字节奏敲键，可更换外观、键盘与按键气泡。配置识别与问答后，双击 Alt 开始对话，再按 Alt 发送。 |
 
-在「工作台 → 桌宠」分别启用两只小猫。小猫光标默认关闭，可选黑猫、狸花猫、深灰蓝猫、橘猫或自定义图片。
+在「工作台 → 桌宠」分别启用十二岁兽鼠标系统和键盘猫。鼠标系统默认关闭。首发内置形象为玉羊，在「皮肤与互动」可调整尺寸、切换蹴鞠球与云纹白玉珠，也可以导入自选图片。
 
-**游戏模式**　双击键盘猫手动切换，猫头顶会显示切换结果。检测到全屏游戏时也可自动进入，暂停 Dock、顶部胶囊、光标猫和助手的全局快捷键。退出游戏、再次双击小猫或从托盘退出游戏模式。
+<details><summary>查看蹴鞠球与云纹白玉珠的 16 种指针状态</summary>
+
+<img src="docs/showcase/cuju.png" width="370" alt="蹴鞠球的 16 种指针状态"> <img src="docs/showcase/pearl.png" width="370" alt="云纹白玉珠的 16 种指针状态">
+
+</details>
+
+**游戏模式**　双击键盘猫手动切换，猫头顶会显示切换结果。检测到全屏游戏时也可自动进入，暂停 Dock、顶部胶囊、岁兽鼠标和助手的全局快捷键。退出游戏、再次双击小猫或从托盘退出游戏模式。
 
 ## 默认快捷键
 
@@ -66,7 +77,7 @@
 | `Alt + Shift + O` | 清洗剪贴板中的文字并复制结果 |
 | `Alt + Shift + T` | 识别剪贴板图片，继续 AI 清洗并复制结果 |
 | `Ctrl + Alt + Space` | 开始或结束语音听写 |
-| `Ctrl + Alt + Shift + K` | 使用黑点指针时紧急恢复系统指针 |
+| `Ctrl + Alt + Shift + K` | 使用岁兽指针时紧急恢复系统指针 |
 
 ## 首次配置
 
