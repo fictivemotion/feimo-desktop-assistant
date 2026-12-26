@@ -2,36 +2,124 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {TextAvoidance,textProbe}=require('../lib/cursor-image-avoid');
 
+function probeFixture() {
+  const ptr=process.arch==='ia32'?4:8;
+  const source={
+    x:-246,y:88,shape:12,beam:21,visible:true,
+    window:101,focus:102,caret:false,classes:{},
+  };
+  function handle(buf,at,value) {
+    if(ptr===8)buf.writeBigUInt64LE(BigInt(value),at);
+    else buf.writeUInt32LE(value,at);
+  }
+  const read=textProbe({
+    load:()=>source.beam,
+    cursor(buf) {
+      assert.equal(buf.readUInt32LE(0),16+ptr);
+      buf.writeUInt32LE(+source.visible,4);handle(buf,8,source.shape);
+      buf.writeInt32LE(source.x,8+ptr);buf.writeInt32LE(source.y,12+ptr);
+      return true;
+    },
+    thread(bufId,buf) {
+      assert.equal(bufId,0);assert.equal(buf.readUInt32LE(0),24+6*ptr);
+      handle(buf,8+ptr,source.focus);handle(buf,8+5*ptr,source.caret?250:0);
+      [12,6,13,24].forEach((v,i)=>buf.writeInt32LE(v,8+6*ptr+4*i));
+      return true;
+    },
+    hit(coords) {
+      assert.equal(Number(BigInt.asIntN(32,coords)),source.x);
+      assert.equal(Number(coords>>32n),source.y);
+      return source.window;
+    },
+    name(hwnd,out) {
+      const name=source.classes[hwnd]||'ApplicationFrameWindow';
+      out.write(name,0,'utf16le');return name.length;
+    },
+    screen(hwnd,point) {
+      assert.equal(Number(hwnd),250);
+      point.writeInt32LE(point.readInt32LE(0)-260,0);
+      point.writeInt32LE(point.readInt32LE(4)+64,4);
+      return true;
+    },
+  });
+  return {read,source};
+}
+
+test('native probe follows replacement I-beams without requiring a mouse press',()=>{
+  const {source,read}=probeFixture();
+  assert.equal(read(false,0),false);
+  source.shape=source.beam=42;
+  assert.equal(read(false,10),true);
+  source.shape=12;
+  assert.equal(read(false,15),false);
+});
+test('native Win32 editors avoid over their entire area even with a custom cursor',()=>{
+  const {source,read}=probeFixture();
+  for(const [i,name] of ['Edit','RichEdit20W','RICHEDIT50W','RichEditD2DPT','WindowsForms10.EDIT.app.0','Scintilla'].entries()) {
+    source.classes[++source.window]=name;
+    assert.equal(read(false,i*50),true,name);
+  }
+  source.classes[source.focus]='Edit';source.window=200;
+  assert.equal(read(false,600),false,'focus alone must not fold a distant pointer');
+  assert.equal(read.focused,true);
+});
+test('a caret near a hovering cursor or an OS-hidden cursor works on a negative monitor',()=>{
+  const {source,read}=probeFixture();
+  source.caret=true;
+  assert.equal(read(false,0),true);
+  source.visible=false;
+  assert.equal(read(false,40),true);
+  source.x=-165;
+  assert.equal(read(false,90),false);
+  assert.equal(read.focused,true);
+  source.caret=false;
+  assert.equal(read(false,130),false);
+  assert.equal(read.focused,false);
+});
+
 function events() {
   const a=new TextAvoidance();
-  const step=(now,left=false,text=false,x=50,y=80)=>{
-    a.sample(now,{x,y},left,text);
+  const step=(now,left=false,text=false,x=50,y=80,typing=false)=>{
+    a.sample(now,{x,y},left,text,typing);
     return a.hidden;
   };
   return {a,step};
 }
 
-test('55 ms hover and 260 ms leave delays absorb transitions between text controls',()=>{
+test('text entry starts the fold immediately, 260 ms grace bridges adjacent controls',()=>{
   const {a,step}=events();
-  assert.equal(step(0,false,true),false);assert.equal(step(54,false,true),false);
-  assert.equal(step(55,false,true),true);
-  assert.equal(a.progress(55),0);assert.equal(a.progress(155),0.5);assert.equal(a.progress(255),1);
-  assert.equal(a.progress(155,true),1);
+  assert.equal(step(0,false,true),true);assert.equal(step(54,false,true),true);
+  assert.equal(a.progress(0),0);assert.equal(a.progress(100),0.5);assert.equal(a.progress(200),1);
+  assert.equal(a.progress(100,true),1);
   assert.equal(step(300),true);assert.equal(step(559),true);
   assert.equal(step(565,false,true),true);assert.equal(step(600),true);
   assert.equal(step(860),false);
   assert.equal(a.progress(860),1);assert.equal(a.progress(1125),0);assert.equal(a.progress(860,true),0);
 });
 
-test('left click in text persists until the next short release, then re-arms only after leaving text',()=>{
+test('clicks and double clicks in an editor never disable avoidance or latch it on leaving',()=>{
   const {a,step}=events();
-  assert.equal(step(0,true,true),true);assert.equal(step(20),true);
-  assert.equal(step(900),true);assert.equal(a.locked,true);
-  assert.equal(step(1100,true,true),true);assert.equal(step(1150,false,true),false);
-  assert.equal(step(2050,false,true),false);assert.equal(step(2500),false);
-  assert.equal(step(2740,false,true),false);assert.equal(step(2940,false,true),false);
-  assert.equal(step(3000),false);assert.equal(step(3260),false);
-  assert.equal(step(3300,false,true),false);assert.equal(step(3355,false,true),true);
+  assert.equal(step(0,true,true),true);assert.equal(step(20,false,true),true);
+  assert.equal(step(900,false,true),true);
+  assert.equal(step(1100,true,true),true);assert.equal(step(1150,false,true),true);
+  assert.equal(step(1190,true,true),true);assert.equal(step(1230,false,true),true);
+  assert.equal(step(2050,false,true),true);assert.equal(a.bypass,false);
+  assert.equal(step(2500),true);assert.equal(step(2760),false);
+  assert.equal(step(3000,false,true),true);
+});
+
+test('typing away from the pointer wins over an explicit hover override and ends automatically',()=>{
+  const {a,step}=events();
+  assert.equal(step(0,false,false,50,80,true),true);
+  assert.equal(step(900,false,false,85,80,true),true);
+  assert.equal(step(1100),true);assert.equal(step(1360),false);
+  step(1400,true,true);step(2100,true,true);step(2150,false,true);
+  assert.ok(a.manual);
+  step(2200,true,true);step(2820,true,true);step(2850,false,true);
+  assert.ok(!a.manual && a.bypass && !a.hidden);
+  assert.equal(step(2920,false,true,50,80,true),true);
+  assert.ok(!a.bypass);assert.equal(step(3300,false,true),true);
+  step(3500);assert.equal(step(3760),false);
 });
 
 test('600 ms manual hold toggles once and survives clicks, a drag and leaving the text',()=>{
@@ -57,7 +145,7 @@ test('text drags stay automatic and a deliberate hold can upgrade automatic hidi
   assert.equal(step(0,true),false);assert.equal(step(15,true,true,57),false);assert.equal(a.dragging,true);
   assert.equal(step(550,false,false,57),true);assert.equal(a.manual,false);
   assert.equal(a.locked,true);
-  assert.equal(step(1200,true),true);assert.equal(step(1300),false);
+  assert.equal(step(1200,true),false);assert.equal(step(1300),false);
   step(1400);step(1700,false,true);assert.equal(step(1760,false,true),true);
   step(1900,true,true);assert.equal(step(2510,false,true),true);
   assert.equal(a.manual,true);assert.equal(step(3300),true);
@@ -71,7 +159,7 @@ test('regular clicks do not hide, late caret at release counts and animation rev
   assert.equal(step(120,true),false);assert.equal(step(140,false,true),true);
   step(204,true,true);assert.equal(step(236,false,true),true); // double-click selection
   const progress=a.progress(275);
-  step(248,true,true,100);assert.equal(step(275,false,true,100),false);assert.equal(a.progress(275),progress);
+  step(248,true,false,100);assert.equal(step(275,false,false,100),false);assert.equal(a.progress(275),progress);
   assert.equal(a.progress(550),0);
   assert.equal(typeof textProbe(),'function');
 });

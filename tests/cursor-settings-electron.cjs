@@ -99,7 +99,7 @@ async function run() {
     assert.equal(await query('.cc-interactions input','name'),'avoidText');
     assert.equal(await query('input[name=avoidText]','checked'),true);
     assert.equal(await query('#cc-label-avoidText','textContent'),'文字避让');
-    assert.match(await query('#cc-hint-avoidText','textContent'),/移开自动恢复.*点入文本.*按住左键 0\.6 秒锁定收起.*再次按住 0\.6 秒放出/);
+    assert.match(await query('#cc-hint-avoidText','textContent'),/进入输入框.*打字时自动收起.*停止输入后恢复.*按住左键 0\.6 秒锁定收起.*再次按住 0\.6 秒放出/);
     assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-choice'),b=>b.dataset.skin)"),['black','tabby','blue','tangerine']);
     assert.equal(await query('[data-skin=black]','getAttribute("aria-checked")'),'true');
     await evaluate("Promise.all([...document.querySelectorAll('.cc-breeds img')].map(img=>img.decode()))");

@@ -20,6 +20,9 @@ async function run() {
   const config={image,size:48, follow:100,offset:18,opacity:72};
   const start=follower.show(config);follower.hide();await start;
   await follower.show(config);
+  // This fixture controls its own cursor. Never depend on the live user's
+  // foreground editor or keyboard activity, even on an isolated desktop.
+  follower.readTyping=()=>false;follower.readText=()=>false;
   const win=follower.win;
   assert.ok(win.isVisible()&&!win.isFocused()&&!win.isFocusable());
   assert.ok(win.isAlwaysOnTop());
@@ -53,15 +56,19 @@ async function run() {
   assert.ok(Math.abs(win.getBounds().x+win.getBounds().width/2-pointer.x)<=2);
   assert.ok(Math.abs(win.getBounds().y+win.getBounds().height/2-pointer.y)<=2);
   follower.readButtons=()=>1;await wait(95);follower.readButtons=()=>0;
-  follower.readText=()=>false;follower.readEdit=()=>true;await wait(600);
+  follower.readText=()=>false;follower.readEdit=()=>true;follower.readTyping=()=>true;await wait(600);
   assert.equal(await get('getComputedStyle(document.documentElement).opacity'),'0');
   follower.readText=()=>true;follower.readButtons=()=>1;await wait(95);follower.readButtons=()=>0;
-  await wait(480);assert.equal(await get('getComputedStyle(document.documentElement).opacity'),'1');
+  follower.readTyping=()=>false;
+  await wait(380);assert.equal(await get('getComputedStyle(document.documentElement).opacity'),'0');
+  follower.readText=()=>false;
+  await wait(760);assert.equal(await get('getComputedStyle(document.documentElement).opacity'),'1');
   assert.equal(follower.hop.since,-Infinity);
   await follower.show({...config,avoidText:false});
   follower.readButtons=()=>1;await wait(410);
   assert.equal(follower.folded,false);
   await follower.show({...config, image:null, skin:'tabby', size:96, yarn:true, compact:true, avoidText:true});
+  follower.readTyping=()=>false;
   follower.readButtons=()=>0;follower.readText=()=>false;follower.readEdit=()=>false;
   follower.readMenu=()=>true;
   await wait(130);
@@ -118,6 +125,7 @@ async function run() {
   follower.readButtons=()=>0;await wait(100);assert.equal(follower.avoid.manual,true);
   follower.hide(true);follower.hide(true);
   await follower.show({...config,image:null,skin:'tabby',size:72,avoidText:true});
+  follower.readText=()=>false;follower.readTyping=()=>false;
   assert.equal(follower.lastFold,1);
   assert.equal(follower.avoid.manual,true);
   follower.readButtons=()=>1;await wait(960);follower.readButtons=()=>0;await wait(100);
