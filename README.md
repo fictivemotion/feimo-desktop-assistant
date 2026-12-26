@@ -1,16 +1,18 @@
 # FeiMo助手
 
-## 十二岁兽鼠标系统 · 玉羊首发
+## 十二岁兽鼠标系统 · 青玉羊来拍球
 
-![十二岁兽鼠标系统，玉羊行走演示](docs/showcase/jade-sheep.webp)
+![青玉羊伸蹄拍球、低头推球和转晕后重新站起](docs/showcase/sheep-play.webp)
 
-**FeiMo助手 2.2.19 · Windows x64**　[国内下载](https://www.shangancard.me/feimo/)　·　[下载安装版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/FeiMo-2.2.19-Setup-x64.exe)　·　[下载便携版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/FeiMo-2.2.19-Portable-x64.exe)　·　[校验文件](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/SHA256SUMS.txt)　·　[发行说明](https://github.com/fictivemotion/feimo-desktop-assistant/releases/tag/v2.2.19)
+**FeiMo助手 2.2.20 · Windows x64**　[国内下载页 · 2.2.19](https://www.shangancard.me/feimo/)　·　[下载安装版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.20/FeiMo-2.2.20-Setup-x64.exe)　·　[下载便携版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.20/FeiMo-2.2.20-Portable-x64.exe)　·　[校验文件](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.20/SHA256SUMS.txt)　·　[发行说明](https://github.com/fictivemotion/feimo-desktop-assistant/releases/tag/v2.2.20)
 
-打开「工作台 → 桌宠 → 十二岁兽鼠标系统」，画一个圆，让玉羊跟着指针转身。它有 **24 个视角、18 式互动**，走、跑、拖动各有 64 帧整身步态。可在**朱砂蹴鞠球**与**云纹白玉珠**之间自由切换，指针会随文字输入、链接、忙碌和窗口缩放等 16 种场景改变形态。白玉珠的云纹浅刻在球面上，文字光标、箭头和圆环也使用同一套白玉材质。
+打开「工作台 → 桌宠 → 十二岁兽鼠标系统」。**点左键拍左蹄，点右键拍右蹄。** 长按左键，青玉羊会低头推着球走。快速同向画两圈，它会摇摇晃晃地卧倒。点一下就能叫醒它。
+
+青玉羊有 24 个视角，行走、奔跑、拖动各有 64 帧整身步态。玉色亮边与深青外沿勾出轮廓，转身不叠影。默认指针是**黑球**，也可选**朱砂蹴鞠球**与**云纹白玉珠**。三套指针均适配文字、链接、忙碌和窗口缩放等 16 种场景。
 
 **岁兽展映**　[在线观看三支短片](https://www.shangancard.me/feimo/#films)　·　[下载 1080p 视频，查看原型与馆藏出处](docs/FILMS.md)
 
-青玉羊在 2.2.19 中名为「玉羊」。[《玉里藏春》](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/qingyuyang.mp4)从汉代玉卧羊的收足讲到鼠标单击时的腾跳。[《一蹄未落》](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/jubuma.mp4)展示举步马怎样跟随蹴鞠球。十二只岁兽的动作原稿收录在主题片[《一岁一相》](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/suishou.mp4)中。
+以下短片录制于 2.2.19，片中的「玉羊」即青玉羊。[《玉里藏春》](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/qingyuyang.mp4)从汉代玉卧羊的收足讲到鼠标单击时的腾跳。[《一蹄未落》](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/jubuma.mp4)展示举步马怎样跟随蹴鞠球。十二只岁兽的动作原稿收录在主题片[《一岁一相》](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.19/suishou.mp4)中。
 
 **待发布**　银灵鼠、春耕牛、黎侯虎、白瓷月兔、珐琅云龙、琉璃灵蛇、举步马、献桃猴、剔红鸡、紫砂犬、寿山福豚。
 
@@ -60,9 +62,9 @@
 | 岁兽鼠标 | FeiMo 小猫键盘 |
 | :--- | :--- |
 | <img src="renderer/cursor-image/zodiac/sheep/hover.png" width="112" alt="玉羊侧耳仰首"> | ![键盘猫随着输入交替敲键，弹出对应的按键气泡](docs/showcase/keyboard.webp) |
-| 指针移入输入框或开始打字，岁兽鼠标自动收起。停止输入且移开后恢复，拖选时跟随指针移动。原地长按左键 **0.6 秒** 锁定收起，再次长按解除，单击不会解锁。 | 小猫跟随打字节奏敲键，可更换外观、键盘与按键气泡。配置识别与问答后，双击 Alt 开始对话，再按 Alt 发送。 |
+| 指针移入输入框或开始打字，岁兽鼠标自动收起。停止输入且移开后恢复，拖选时跟随指针移动。按住 **Alt + 左键** 静止 **0.6 秒** 锁定收起，再次长按解除，单击不会解锁。 | 小猫跟随打字节奏敲键，可更换外观、键盘与按键气泡。配置识别与问答后，双击 Alt 开始对话，再按 Alt 发送。 |
 
-在「工作台 → 桌宠」分别启用十二岁兽鼠标系统和键盘猫。鼠标系统默认关闭。首发内置形象为玉羊，在「皮肤与互动」可调整尺寸、切换蹴鞠球与云纹白玉珠，也可以导入自选图片。
+在「工作台 → 桌宠」分别启用十二岁兽鼠标系统和键盘猫。鼠标系统默认关闭。内置形象为青玉羊，在「皮肤与互动」可调整尺寸、切换黑球、蹴鞠球与云纹白玉珠，也可以导入自选图片。
 
 <details><summary>查看蹴鞠球与云纹白玉珠的 16 种指针状态</summary>
 

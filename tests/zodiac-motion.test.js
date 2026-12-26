@@ -255,3 +255,46 @@ both('bracing, resuming, releasing, clicking and restoring visibility retain the
     facing(actor.sample(3250),view);
   }
 });
+
+test('ball bearing overrides the travel vector without synthesizing distance or spinning through zero',()=>{
+  for(const kind of ZodiacMotion.kinds){
+    const m=new ZodiacMotion(kind);
+    const start=send(m,16,{...vector(12),bearing:-sector});
+    facing(start,23);
+    const steps=m.steps;
+    let angle=start.play.angle;
+    for(let t=32;t<=240;t+=16){
+      const s=send(m,t,{bearing:sector});
+      assert.equal(s.heading,s.play.angle);
+      assert.ok(s.play.angle>=angle && s.play.angle-angle<.45);
+      assert.ok([23,0,1].includes(s.view));
+      angle=s.play.angle;
+    }
+    facing(m.sample(280),1);
+    assert.equal(m.steps,steps);
+    for(let t=296;t<=520;t+=16)send(m,t,{...vector(18,1100),bearing:Math.PI/2});
+    const dash=m.sample(530);
+    assert.equal(dash.event,'dash');
+    facing(dash,6);
+    // Without a usable bearing the live displacement is authoritative again.
+    for(let t=546;t<=800;t+=16)send(m,t,{...vector(12),bearing:NaN});
+    facing(m.sample(830),12);
+  }
+});
+
+test('all companions keep the original 18 event names and finite rehearsal samples',()=>{
+  assert.deepEqual([...ZodiacMotion.kinds].sort(),['horse','sheep']);
+  assert.throws(()=>new ZodiacMotion('missing'),RangeError);
+  for(const kind of ZodiacMotion.kinds){
+    const actor=new ZodiacMotion(kind);
+    for(const event of events){
+      const duration=actor.play(event,0);
+      for(const at of [0,45,duration/2,duration-1]){
+        const s=actor.sample(at);
+        assert.equal(s.event,event);
+        assert.equal(s.frame,event);
+        assert.ok([s.phase,s.heading,s.travel,...Object.values(s.play)].every(Number.isFinite));
+      }
+    }
+  }
+});

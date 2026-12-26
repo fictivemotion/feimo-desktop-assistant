@@ -286,8 +286,8 @@ uint32_t spherePixel(uint32_t base,Ball ball,double dx,double dy,double scale,Th
     return overlay(base,{red/covered,green/covered,blue/covered},double(covered)/(samples*samples));
 }
 
-// The previous monochrome theme is generated only for exact orphan detection
-// during an upgrade. It is not exposed as a selectable theme.
+// The black pointer uses the original monochrome silhouette verbatim so that
+// upgrading and orphan detection still agree about every cursor and hotspot.
 Pixels draw(Role id,int n,int frame,Theme theme){
     Shape s=shape(id,frame);
     Pixels px(n*n);
@@ -379,7 +379,8 @@ Picture image(HCURSOR h,int frame,int n){
 }
 int test(bool preview,Theme theme){
     const bool jade=theme==Theme::Pearl;
-    printf("Theme: %s\n",jade?"pearl":"cuju");
+    const bool black=theme==Theme::Legacy;
+    printf("Theme: %s\n",black?"black":jade?"pearl":"cuju");
     for(int n:{32,48,64,96}){
         int w=n*4,h=n*4,index=0;
         Pixels result(w*h);
@@ -394,7 +395,18 @@ int test(bool preview,Theme theme){
                 const auto r=(p>>16)&255,g=(p>>8)&255,b=p&255;
                 return (p>>24)>190 && (jade?(r>=150&&r<254&&r>=g&&g>=b&&r>b+3&&r<b+25):r>b+28);
             });
-            if(coloured<5 || !(first.pixels[n/2*n+n/2]>>24)){
+            const auto centre=first.pixels[n/2*n+n/2];
+            bool material=coloured>=5;
+            if(black){
+                const bool grey=all_of(first.pixels.begin(),first.pixels.end(),[](uint32_t p){
+                    return ((p>>16)&255)==(p&255) && ((p>>8)&255)==(p&255);
+                });
+                const bool rim=any_of(first.pixels.begin(),first.pixels.end(),[](uint32_t p){
+                    return (p>>24)>190 && (p&255)>190;
+                });
+                material=grey && rim && (centre&255)<90;
+            }
+            if(!material || !(centre>>24)){
                 printf("Missing material or hotspot for %d at %dpx\n",role,n);return 8;
             }
             if(find(seen.begin(),seen.end(),first)!=seen.end()){
@@ -697,9 +709,11 @@ int run(DWORD pid,Theme theme){
 }
 int wmain(int argc,wchar_t** argv){
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    // Keep the original no-suffix cuju protocol for existing callers.
     const bool jade=argc>=3&&!wcscmp(argv[argc-1],L"--pearl");
-    const Theme theme=jade?Theme::Pearl:Theme::Cuju;
-    if(jade)--argc;
+    const bool black=argc>=3&&!wcscmp(argv[argc-1],L"--black");
+    const Theme theme=black?Theme::Legacy:jade?Theme::Pearl:Theme::Cuju;
+    if(jade||black)--argc;
     const bool offline=argc==2&&!wcscmp(argv[1],L"--test-offline");
     if(argc==2&&(offline||!wcscmp(argv[1],L"--preview")||!wcscmp(argv[1],L"--test"))){
         int rc=test(!wcscmp(argv[1],L"--preview"),theme);

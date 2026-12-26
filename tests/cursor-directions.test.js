@@ -66,9 +66,9 @@ function difference(a,b,mirror=false){
   return {change:(alpha+rgb/(3*255))/mean,shift:Math.hypot(a.x-b.x,a.y-b.y)};
 }
 
-async function readAtlas(prefix,view,columns){
+async function readAtlas(prefix,view,columns,source=folder){
   const width=columns*tile;
-  const name=prefix+'-'+pad(view)+'.webp',atlas=sharp(path.join(folder,name));
+  const name=prefix+'-'+pad(view)+'.webp',atlas=sharp(path.join(source,name));
   const info=await atlas.metadata();
   assert.deepEqual([info.format,info.width,info.height,info.hasAlpha],['webp',width,width,true],name);
   const raw=await atlas.toColourspace('srgb').raw().toBuffer();
@@ -140,3 +140,15 @@ for(const skin of ZodiacMotion.skins)for(const gait of ['move','dash','drag']){
       ', 23→0 change '+neighbours.at(-1).toFixed(3));
   });
 }
+
+test('both hoof taps, pushing and the fall use intact full-body poses at all 24 angles',async()=>{
+  for(let view=0;view<24;view++){
+    const play=await readAtlas('sheep',view,5,path.join(folder,'../play'));
+    const fall=await readAtlas('sheep',view,4,path.join(folder,'../fall'));
+    assert.ok(difference(play[0],fall[0]).change<.02,'neutral anchor differs at '+view);
+    for(const pair of [[0,8],[0,16],[8,16],[0,24]]){
+      assert.ok(difference(play[pair[0]],play[pair[1]]).change>.01,'identical play poses '+pair+' at '+view);
+    }
+    assert.ok(difference(fall[0],fall[15]).change>.15,'missing fall at '+view);
+  }
+});

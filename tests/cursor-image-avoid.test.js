@@ -79,11 +79,12 @@ test('a caret near a hovering cursor or an OS-hidden cursor works on a negative 
 
 function events() {
   const a=new TextAvoidance();
-  const step=(now,left=false,text=false,x=50,y=80,typing=false)=>{
-    a.sample(now,{x,y},left,text,typing);
+  const step=(now,left=false,text=false,x=50,y=80,typing=false,manual=false)=>{
+    a.sample(now,{x,y},left,text,typing,manual);
     return a.hidden;
   };
-  return {a,step};
+  const chord=(now,text=false,x=50,y=80,typing=false)=>step(now,true,text,x,y,typing,true);
+  return {a,step,chord};
 }
 
 test('text entry starts the fold immediately, 260 ms grace bridges adjacent controls',()=>{
@@ -109,47 +110,48 @@ test('clicks and double clicks in an editor never disable avoidance or latch it 
 });
 
 test('typing away from the pointer wins over an explicit hover override and ends automatically',()=>{
-  const {a,step}=events();
+  const {a,step,chord}=events();
   assert.equal(step(0,false,false,50,80,true),true);
   assert.equal(step(900,false,false,85,80,true),true);
   assert.equal(step(1100),true);assert.equal(step(1360),false);
-  step(1400,true,true);step(2100,true,true);step(2150,false,true);
+  chord(1400,true);chord(2100,true);step(2150,false,true);
   assert.ok(a.manual);
-  step(2200,true,true);step(2820,true,true);step(2850,false,true);
+  chord(2200,true);chord(2820,true);step(2850,false,true);
   assert.ok(!a.manual && a.bypass && !a.hidden);
   assert.equal(step(2920,false,true,50,80,true),true);
   assert.ok(!a.bypass);assert.equal(step(3300,false,true),true);
   step(3500);assert.equal(step(3760),false);
 });
 
-test('600 ms manual hold toggles once and survives clicks, a drag and leaving the text',()=>{
-  const {a,step}=events();
-  assert.equal(step(0,true),false);assert.equal(step(599,true),false);
-  assert.equal(step(600,true),true);assert.equal(a.manual,true);
-  assert.equal(step(1300,true),true);assert.equal(step(1340),true);
+test('600 ms Alt + primary hold toggles once and survives clicks, a drag and leaving the text',()=>{
+  const {a,step,chord}=events();
+  assert.equal(chord(0),false);assert.equal(chord(599),false);
+  assert.equal(chord(600),true);assert.equal(a.manual,true);
+  assert.equal(chord(1300),true);assert.equal(step(1340),true);
+  assert.equal(a.press,null);
   step(1400,true,true);assert.equal(step(1510,false,true),true);
   assert.equal(step(2300),true);
   step(2400,true);assert.equal(step(2440,true,true,64),true);assert.equal(a.dragging,false);
   assert.equal(step(2470,true,false,50),true);assert.equal(a.dragging,false);
   assert.equal(step(3100),true);assert.equal(a.manual,true);
-  step(3400,true,true);assert.equal(step(3999,true,true),true);
-  assert.equal(step(4000,true,true),false);assert.equal(a.manual,false);
-  assert.equal(step(5010,true,true),false);assert.equal(step(5080,false,true),false);
+  chord(3400,true);assert.equal(chord(3999,true),true);
+  assert.equal(chord(4000,true),false);assert.equal(a.manual,false);
+  assert.equal(chord(5010,true),false);assert.equal(step(5080,false,true),false);
   assert.equal(step(5700,false,true),false);
   assert.equal(step(6000),false);assert.equal(step(6260),false);
   step(6300,false,true);assert.equal(step(6355,false,true),true);
 });
 
-test('text drags stay automatic and a deliberate hold can upgrade automatic hiding',()=>{
-  const {a,step}=events();
+test('text drags stay automatic and an Alt + primary hold can upgrade automatic hiding',()=>{
+  const {a,step,chord}=events();
   assert.equal(step(0,true),false);assert.equal(step(15,true,true,57),false);assert.equal(a.dragging,true);
   assert.equal(step(550,false,false,57),true);assert.equal(a.manual,false);
   assert.equal(a.locked,true);
   assert.equal(step(1200,true),false);assert.equal(step(1300),false);
   step(1400);step(1700,false,true);assert.equal(step(1760,false,true),true);
-  step(1900,true,true);assert.equal(step(2510,false,true),true);
+  chord(1900,true);assert.equal(step(2510,false,true),true);
   assert.equal(a.manual,true);assert.equal(step(3300),true);
-  step(3400,true);assert.equal(step(4020),false);
+  chord(3400);assert.equal(step(4020),false);
   assert.equal(a.manual,false);
 });
 
@@ -195,25 +197,83 @@ test('a plain drag cannot latch a hover delay or become a hold after the pointer
   assert.equal(step(1370),false);
   assert.equal(a.dragging,false);assert.equal(a.locked,false);assert.equal(a.manual,false);
   assert.equal(step(1500,true),false);assert.equal(step(2099,true),false);
-  assert.equal(step(2100,true),true);assert.equal(a.manual,true);
+  assert.equal(step(2100,true),false);assert.equal(a.manual,false);
 });
 
-test('a drag interrupts an unfinished fold, and a prior manual hold still wins',()=>{
-  const {a,step}=events();
+test('a drag interrupts an unfinished fold, and a prior Alt + primary hold still wins',()=>{
+  const {a,step,chord}=events();
   step(0,true,true);
   assert.ok(a.progress(90)>0 && a.progress(90)<1);
   assert.equal(step(90,true,true,61),false);
   assert.equal(a.progress(90),0);
   assert.equal(step(300,false,true,61),true);
   step(500,true,true);step(1100,true,true);
-  assert.equal(a.manual,true);
+  assert.equal(a.manual,false);
   assert.equal(step(1115,true,true,90),false);assert.equal(a.dragging,true);
   assert.equal(a.manual,false);
   assert.equal(step(1140,false,false,90),true);
-  step(1200,true,true);step(1810,true,true);step(1820,false,true);
+  chord(1200,true);chord(1810,true);step(1820,false,true);
   assert.equal(a.manual,true);
   step(1850,true);step(1860,true,true,57);
   assert.equal(step(2300,true,true),true);assert.equal(a.dragging,false);
   assert.equal(step(2400),true);assert.equal(a.manual,true);
-  step(2500,true);assert.equal(step(3100,true),false);assert.equal(step(3150),false);
+  chord(2500);assert.equal(chord(3100),false);assert.equal(step(3150),false);
+});
+
+test('holding the primary button plays indefinitely and never changes the manual lock',()=>{
+  const {a,chord,step}=events();
+  for(const t of [0,599,600,1200,30000]){
+    a.sample(t,{x:50,y:80},true,false,false);
+    assert.equal(a.manual,false);
+    assert.equal(a.hidden,false);
+    assert.equal(a.progress(t),0);
+  }
+  assert.equal(step(30100),false);
+  chord(30200);assert.equal(chord(30800),true);step(30900);
+  assert.equal(step(31000,true),true);
+  assert.equal(step(35000,true),true);
+  assert.equal(step(35100),true);
+  assert.equal(a.manual,true);
+});
+
+test('a brief chord, a five-pixel pan or releasing Alt cannot start a manual fold',()=>{
+  const {a,step,chord}=events();
+  chord(0);assert.equal(step(599),false);
+  chord(1000);chord(1050,false,53,84); // exactly five pixels
+  assert.equal(chord(1650),false);
+  assert.equal(a.dragging,true);
+  assert.equal(step(1720),false);
+  chord(2000);step(2180,true);
+  assert.equal(chord(2600),false);
+  assert.equal(step(3100,true),false,'Alt release cancels time already accumulated');
+  assert.equal(step(3300,true),false);
+  assert.equal(step(3450),false);
+  chord(3500);assert.equal(chord(4100,false,54),true,'minor hand tremor is allowed');
+  assert.equal(a.manual,true);
+});
+
+test('adding Alt late counts only the chord, and cannot convert a prior drag to a fold',()=>{
+  const {a,step,chord}=events();
+  step(0,true);assert.equal(step(4000,true),false);
+  assert.equal(chord(4010),false);assert.equal(chord(4609),false);
+  assert.equal(chord(4610),true);
+  assert.equal(step(4720,true),true);
+  assert.equal(chord(4810),true);assert.equal(chord(5590),true,'one toggle until primary release');
+  step(5650);
+  chord(5800);assert.equal(chord(6400),false);step(6450);
+  step(6600,true,true);step(6700,true,true,70);
+  assert.equal(chord(6800,true,70),false);assert.equal(chord(7800,true,70),false);
+  assert.ok(a.dragging && !a.manual);
+  assert.equal(step(7900,false,true,70),true);
+  assert.equal(a.manual,false);
+});
+
+test('an explicit Alt + primary unlock never overrides active typing',()=>{
+  const {a,step,chord}=events();
+  chord(0);chord(600);step(640);
+  chord(700,true);assert.equal(chord(1300,true,50,80,true),true);
+  assert.equal(a.manual,false);assert.equal(a.bypass,false);
+  assert.equal(step(1350,false,true),true);
+  assert.equal(step(1400),true);
+  assert.equal(step(1660),false);
 });

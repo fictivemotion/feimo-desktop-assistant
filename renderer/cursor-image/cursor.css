@@ -5,7 +5,8 @@ html, body {
 body { transform-origin:50% 82%; }
 img { width:90%; height:90%; margin:5%; object-fit:contain; transform-origin:50% 90%; }
 img:not([hidden]) { display:block; }
-canvas:not([hidden]) { display:block; width:100%; height:100%; }
+/* Keep the stage square even on Windows builds with a 56 DIP minimum HWND height. */
+canvas:not([hidden]) { display:block; width:100%; height:auto; aspect-ratio:1; }
 @media (prefers-reduced-motion:no-preference) {
   [data-pose="walk"] img { animation:step .42s ease-in-out infinite; }
   [data-pose="rest"] img { animation:settle 1.3s ease-in-out forwards; }

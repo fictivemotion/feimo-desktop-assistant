@@ -37,7 +37,7 @@ test('Saved legacy skins migrate once to sheep without disabling the cursor or c
   }
 });
 
-test('Only the launch character and validated custom image IDs are selectable',async t=>{
+test('Only sheep and validated custom image IDs are selectable',async t=>{
   const {patch,cat,events,values}=fixture(t);
   const {builtIn,CursorImage}=require('../lib/cursor-image');
   await patch({enabled:true,zoom:125,dot:false});
@@ -56,6 +56,8 @@ test('Only the launch character and validated custom image IDs are selectable',a
 test('Cursor: launch skin, sizes and interaction preferences round trip',async t=>{
   const {cat,patch,events,image}=fixture(t);
   assert.equal(cat.state().enabled,false);
+  assert.equal(cat.state().skin,'sheep');
+  assert.equal(cat.state().pointerStyle,'black');
   const opt={skin:'sheep',zoom:125,sound:true,compact:false,yarn:true};
 
   await patch({enabled:true});

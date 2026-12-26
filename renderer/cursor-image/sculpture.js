@@ -230,19 +230,48 @@
     }
     return null;
   }
+  function playKey(s) {
+    const p=s.play;
+    if(!p||s.still||p.dizzy||s.event==='double')return 0;
+    if(p.push>0 && (s.braced||s.event!=='drag'||p.push<.97))return 16+Math.ceil(8*p.push);
+    if(s.event==='drag')return 0;
+    const left=Math.max(p.left,Math.cos(s.heading||0)>=0?p.tease:0);
+    const right=Math.max(p.right,Math.cos(s.heading||0)<0?p.tease:0);
+    if(!left&&!right)return 0;
+    return (left>=right?0:8)+Math.ceil(8*Math.max(left,right));
+  }
+  function sheet(s){
+    if(s.play?.dizzy)return 'fall';
+    if(s.event==='click'||s.event==='right'||(s.event==='drag'&&s.play?.push<.97))return 'play';
+    if(playKey(s))return 'play';
+    return !s.still&&!s.braced&&['move','drag','dash'].includes(s.event)?s.event:'keys';
+  }
   function silhouette(ctx,skin,s,images) {
     const image=images[s.frame]||images.hover;
     if(!image)return;
-    const moving=!s.still&&!s.braced&&!!gait.specs[skin][s.event];
-    const view=s.view??0;
-    const atlas=lookup(images,moving?s.event:'keys',view);
+    const view=s.view??0,p=s.play||{},dizzy=p.dizzy||0;
+    const key=sheet(s),moving=key!=='play'&&key!=='keys'&&key!=='fall';
+    const play=key==='play' && images.playAtlas?.[view];
+    const fall=key==='fall' && lookup(images,'fall',view);
+    const atlas=fall||play||lookup(images,moving?key:'keys',view);
     ctx.save();
     ctx.translate(256,256);
     if(atlas){
-      const cols=moving?8:4,tile=atlas.width/cols;
-      const index=moving?Math.round(s.phase*64/(2*PI))%64:
+      const cols=play?5:moving?8:4,tile=atlas.width/cols;
+      // One opaque pose at a time. Preserve the exact footfall across turns.
+      let index=play?playKey(s):moving?Math.round(s.phase*64/(2*PI))%64:
         Math.max(0,keyOrder.indexOf(s.braced?'braced':s.frame));
-      if(!moving&&!s.still&&!s.braced){
+      if(dizzy){
+        const t=p.dizzyTime,down=ease((t-115)/475)*(1-ease((t-1620)/565));
+        const sway=sin(t/78)*.16*dizzy*(1-.91*down);
+        index=fall?Math.round(15*down):(down>.45?13:0);
+        ctx.rotate((p.spin||1)*(sway+(fall?0:down*.34)));
+        ctx.scale(1-.07*dizzy,1-.07*dizzy);
+      }else if(play){
+        const tap=Math.max(p.left,p.right,p.tease)*(1-p.push);
+        ctx.translate(0,-5*sin(PI*tap));
+        ctx.rotate(.025*(p.right-p.left)*(1-p.push));
+      }else if(!moving&&!s.still&&!s.braced){
         const m=choreography(skin,s);
         const a=s.heading||0, along=Math.cos(a);
         ctx.translate(m.x*along,m.y-m.x*.3*Math.sin(a));
@@ -266,17 +295,19 @@
   }
   function football(ctx,state){
     const angle=state.heading??(state.face===1?PI:0);
-    const x=256-217*Math.cos(angle),y=359+59*Math.sin(angle)-18*abs(sin(state.phase));
+    const p=state.play;
+    const touch=Math.max(p.left,p.right,p.push,p.tease);
+    const x=256-(202+18*touch)*Math.cos(angle),y=363+57*Math.sin(angle)-23*abs(sin(state.phase))-63*sin(PI*touch);
     ctx.save();
     ctx.translate(x,y);
-    ctx.globalAlpha=.94*state.pace*state.mix;
+    ctx.globalAlpha=.97*Math.max(touch,state.pace);
     ctx.beginPath();ctx.arc(0,0,22,0,2*PI);
     const g=ctx.createRadialGradient(-8,-10,1,0,0,23);
     g.addColorStop(0,'#fff0c8');g.addColorStop(.4,'#c8492c');g.addColorStop(1,'#54251b');
     ctx.fillStyle=g;ctx.fill();
     ctx.strokeStyle='#fffef8';ctx.lineWidth=4;ctx.stroke();
     ctx.strokeStyle='#422019';ctx.lineWidth=1.8;ctx.stroke();
-    ctx.rotate(-state.phase);
+    ctx.rotate(-state.phase-1.5*touch);
     ctx.strokeStyle='#f6da94';ctx.lineWidth=2.2;
     for(let i=0;i<6;i++){
       const a=PI*i/3;
@@ -288,31 +319,76 @@
     ctx.restore();
   }
   function draw(ctx,skin,state,images) {
-    if (!images?.hover) return;
+    if(!images?.hover)return;
     ctx.save();
     const size=1-.36*state.compact;
     ctx.translate(256,256);
     ctx.scale(size,size);
     ctx.translate(-256,-256);
-    if (state.previous && state.mix<1) {
-      // Short changes of exposure between separately posed sculptures. Blend
-      // premultiplied colour once, without darkening their shared silhouette.
-      const temp=buffer(ctx);
-      silhouette(temp,skin,state.previous,images);
-      ctx.save();
-      ctx.globalAlpha=1-state.mix;
-      ctx.drawImage(temp.canvas,0,0,stage,stage);
-      temp.clearRect(0,0,stage,stage);
-      silhouette(temp,skin,state,images);
-      ctx.globalCompositeOperation='lighter';
-      ctx.globalAlpha=state.mix;
-      ctx.drawImage(temp.canvas,0,0,stage,stage);
-      ctx.restore();
-    } else silhouette(ctx,skin,state,images);
-    if(state.yarn && state.event==='move' && state.pace>0)football(ctx,state);
+    silhouette(ctx,skin,state,images);
     ctx.restore();
   }
-  const api={draw,choreography};
+
+  function accents(ctx,state){
+    const p=state.play;
+    if(!p||state.still)return;
+    if(state.yarn && !p.dizzy && (p.tease||p.left||p.right||p.push||state.pace))football(ctx,state);
+    if(p.dizzy){
+      ctx.save();
+      ctx.translate(256,90+10*sin(p.dizzyTime/200));
+      ctx.globalAlpha=p.dizzy;
+      ctx.rotate(.16*p.spin);
+      ctx.beginPath();ctx.ellipse(0,0,127,28,0,0,2*PI);
+      ctx.strokeStyle='#724623';ctx.lineWidth=10;ctx.stroke();
+      ctx.strokeStyle='#fff2ab';ctx.lineWidth=5;ctx.stroke();
+      for(let i=0;i<3;i++){
+        const a=p.spin*p.dizzyTime/180+i*2*PI/3;
+        ctx.save();ctx.translate(127*Math.cos(a),28*sin(a));ctx.rotate(a*.55);
+        ctx.beginPath();
+        for(let j=0;j<10;j++){
+          const r=j%2?13:29;
+          ctx.lineTo(r*sin(j*PI/5),-r*Math.cos(j*PI/5));
+        }
+        ctx.closePath();
+        ctx.strokeStyle='#68411b';ctx.lineWidth=9;ctx.lineJoin='round';ctx.stroke();
+        ctx.fillStyle=i===0?'#fffbd2':'#ffcb43';ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
+
+  // Two narrow rims follow only the alpha silhouette. Their widths are in
+  // screen DIP, so the inner jade glint stays visible at 125% and 150% DPI.
+  function paint(ctx,skin,state,images,dip=72){
+    const art=buffer(ctx);
+    if(dip<=56 && state.event==='dash'){
+      // Reserve the outer rim on the smallest setting, including toe-off.
+      art.save();art.translate(256,256);art.scale(.965,.965);art.translate(-256,-256);
+      draw(art,skin,state,images);art.restore();
+    }else draw(art,skin,state,images);
+    const mask=buffer(art);
+    mask.drawImage(art.canvas,0,0,stage,stage);
+    const width=stage/Math.max(48,dip)*(1-.36*state.compact);
+    function rim(tint,r,alpha){
+      mask.globalCompositeOperation='source-in';
+      mask.fillStyle=tint;mask.fillRect(0,0,stage,stage);
+      mask.globalCompositeOperation='source-over';
+      ctx.globalAlpha=alpha;
+      for(let i=0;i<8;i++){
+        const a=PI*i/4;
+        ctx.drawImage(mask.canvas,width*r*Math.cos(a),width*r*sin(a),stage,stage);
+      }
+    }
+    ctx.save();
+    rim('#284c47',1.92,.80);
+    rim('#f5ffed',1.02,.98);
+    ctx.globalAlpha=1;
+    ctx.drawImage(art.canvas,0,0,stage,stage);
+    accents(ctx,state);
+    ctx.restore();
+  }
+  const api={draw,paint,sheet,choreography};
   if(typeof module==='object') module.exports=api;
   else root.ZodiacArt=api;
 })(globalThis);

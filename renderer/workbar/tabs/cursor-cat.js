@@ -1,15 +1,16 @@
 'use strict';
 (() => {
-  const breeds = {sheep:'玉羊'};
-  const descriptions = {sheep:'青白玉，侧耳仰首'};
+  const breeds = {sheep:'青玉羊'};
+  const descriptions = {sheep:'十二岁兽 · 未羊'};
   // Upcoming characters are informational only, with no selection IDs or artwork.
   const upcoming = ['银鼠','铜牛','绣虎','月兔','云龙','琉蛇','木驹','灵猴','朱鸡','陶犬','粉豚'];
   const sliders = [
     ['size','图片大小',24,128,' px'], ['offset','指针间距',8,96,' px'],
     ['follow','跟随速度',1,100,'%'], ['opacity','不透明度',30,100,'%'],
   ];
-  const checks = [['yarn','追逐蹴鞠球'],['compact','系统菜单内缩小'],['sound','互动音效']];
+  const checks = [['yarn','闲时逗球'],['compact','系统菜单内缩小'],['sound','互动音效']];
   const pointers = [
+    ['black','黑球','<i aria-hidden="true" class="cc-ball"></i>'],
     ['cuju','蹴鞠球',
       '<svg aria-hidden="true" class="cc-ball" viewBox="0 0 24 24">'+
       '<path fill="#823b26" d="M11 8Q8 4 9 1A12 12 0 0 1 20 3Q15 3 11 8M11 8Q20 7 24 13A12 12 0 0 1 17 23Q20 16 11 8M11 8Q5 16 9 24A12 12 0 0 1 0 13Q3 9 11 8"/>'+
@@ -18,8 +19,8 @@
     ['pearl','白玉珠','<img class="cc-ball" src="../cursor-image/white-jade.png" alt="" draggable="false">','云纹'],
   ];
   const interactions = [
-    ['avoidText','文字避让','进入输入框、移到文字上或打字时自动收起，移开并停止输入后恢复。拖选时会跟随指针移动。原地按住左键 0.6 秒锁定收起，再次按住 0.6 秒放出。'],
     ['dot','球形指针','开启后替换系统箭头，自动适配文字、链接、忙碌等 16 种场景。按 Ctrl+Alt+Shift+K 恢复系统指针。'],
+    ['avoidText','文字避让','进入输入框、移到文字上或打字时自动收起，移开并停止输入后恢复。按住 Alt + 左键并保持静止 0.6 秒可锁定收起，再次长按放出。'],
     ['jump','删除键轻跳','按 Delete 或 Backspace 时轻跳，不影响正常编辑。'],
   ];
   function el(tag, cls, label) {
@@ -45,18 +46,18 @@
     root.innerHTML = [
       '<div class="cc-header"><div class="cc-avatar"></div><div class="cc-title"><h3>十二岁兽鼠标系统</h3>',
       '<div class="cc-state" role="status">读取中…</div></div>',
-      '<button type="button" class="cc-expand" aria-controls="cursor-options" aria-expanded="false">皮肤与互动</button>',
+      '<button type="button" class="cc-expand" aria-controls="cursor-options" aria-expanded="true">收起</button>',
       '<label class="toggle cc-master"><input type="checkbox" role="switch" aria-label="启用十二岁兽鼠标系统" disabled><span class="track"></span><span class="knob"></span></label></div>',
       '<div class="cc-error" role="alert" hidden></div>',
-      '<div id="cursor-options" hidden>',
+      '<div id="cursor-options">',
       '<div class="cc-palette"><div class="cc-choices" role="radiogroup" aria-label="皮肤"><div class="cc-breeds"></div></div></div>',
-      '<div class="cc-coming"><span id="cc-coming-label">待发布</span><ul aria-labelledby="cc-coming-label"></ul></div>',
       '<div class="cc-native"><div class="cc-size">形象大小<div class="cc-zooms" role="group" aria-label="形象大小"></div></div>',
-      '<div class="cc-checks"></div></div>',
+      '<div class="cc-activities"><div class="cc-checks"></div><span class="cc-hint" id="cc-hint-yarn"></span></div></div>',
       '<div class="cc-custom" hidden><div class="cc-ranges"></div>',
       '<div class="cc-info"><span>图片会跟随指针移动，点击时轻弹。</span><button type="button" class="cc-remove">移除皮肤</button></div>',
       '<div class="cc-confirm" hidden><span>移除这张皮肤？原图会保留。</span><button class="btn cc-cancel" type="button">取消</button><button class="btn cc-yes" type="button">确认移除</button></div></div>',
       '<div class="cc-interactions" role="group" aria-label="所有皮肤通用"></div>',
+      '<div class="cc-coming"><span id="cc-coming-label">十二岁兽 · 待发布</span><ul aria-labelledby="cc-coming-label"></ul></div>',
       '</div>'
     ].join('');
     const $ = selector => root.querySelector(selector);
@@ -153,12 +154,9 @@
       input.onchange=()=>set(key,input.checked);
       item.append(input,el('span','',label));
       if(key==='yarn'){
-        const hint=el('span','cc-hint','关闭球形指针后生效');
-        hint.id='cc-hint-yarn';
         item.lastElementChild.id='cc-label-yarn';
         input.setAttribute('aria-labelledby','cc-label-yarn');
-        input.setAttribute('aria-describedby',hint.id);
-        item.append(hint);
+        input.setAttribute('aria-describedby','cc-hint-yarn');
       }
       $('.cc-checks').append(item);
     }
@@ -227,7 +225,7 @@
       if(image)btn.append(title);
       else {
         const caption=el('span','cc-caption');
-        caption.append(title,el('span','cc-release','未羊 · 首发'));
+        caption.append(title,el('span','cc-release',descriptions[id]));
         btn.append(caption,window.ReiconFilled.create('CheckCircle',18));
       }
       parent.append(btn);
@@ -281,11 +279,8 @@
       for(const btn of root.querySelectorAll('[data-zoom]'))btn.setAttribute('aria-pressed',String(+btn.dataset.zoom===s.zoom));
       for(const [key] of checks)$('input[name="'+key+'"]').checked=!!s[key];
       for(const [key] of interactions)$('input[name="'+key+'"]').checked=s[key]!==false;
-      const yarn=$('input[name=yarn]');
-      yarn.disabled=s.dot!==false;
-      yarn.checked=!yarn.disabled && !!s.yarn;
-      $('#cc-hint-yarn').hidden=!yarn.disabled;
-      const style=s.pointerStyle==='pearl'?'pearl':'cuju';
+      $('#cc-hint-yarn').textContent=s.dot===false?'闲时会拨动玩具球，系统箭头保持不变。':'闲时会直接拨动指针球。左右键分别拍蹄，按住左键推球，连续绕圈会转晕。';
+      const style=pointers.some(([id])=>id===s.pointerStyle)?s.pointerStyle:'black';
       for (const btn of picker.children) {
         const checked=btn.dataset.pointerStyle===style;
         btn.setAttribute('aria-checked',String(checked));

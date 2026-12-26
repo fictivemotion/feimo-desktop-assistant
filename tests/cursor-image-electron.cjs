@@ -22,7 +22,7 @@ async function run() {
   await follower.show(config);
   // This fixture controls its own cursor. Never depend on the live user's
   // foreground editor or keyboard activity, even on an isolated desktop.
-  follower.readTyping=()=>false;follower.readText=()=>false;
+  follower.readTyping=()=>false;follower.readText=()=>false;follower.readAlt=()=>false;
   const win=follower.win;
   assert.ok(win.isVisible()&&!win.isFocused()&&!win.isFocusable());
   assert.ok(win.isAlwaysOnTop());
@@ -210,23 +210,36 @@ async function run() {
   assert.equal(await get('document.body.dataset.coat'),'sheep');
   assert.equal(await get("document.body.dataset.yarn"),'off');
   assert.equal(await get('document.body.dataset.compact'),'no');
-  follower.readButtons=()=>1;await wait(410);assert.equal(follower.avoid.manual,false);await wait(540);
-  assert.equal(await get('getComputedStyle(document.documentElement).opacity'),'0');
+  // The primary button stays available for play, even beyond the old lock delay.
+  follower.readButtons=()=>1;await wait(950);
+  assert.equal(follower.avoid.manual,false);
+  assert.equal(follower.folded,false);
+  assert.equal(await get('getComputedStyle(document.documentElement).opacity'),'1');
   follower.readButtons=()=>0;await wait(120);
-  follower.readButtons=()=>1;await wait(90);follower.readButtons=()=>0;await wait(410);
+  // The clipboard owns the middle button. Only an Alt + primary hold folds.
+  follower.readButtons=()=>4;await wait(720);follower.readButtons=()=>0;await wait(110);
+  assert.equal(follower.avoid.manual,false);
+  const pressManual=()=>{follower.readAlt=()=>true;follower.readButtons=()=>1;};
+  const releaseManual=()=>{follower.readButtons=()=>0;follower.readAlt=()=>false;};
+  pressManual();await wait(410);assert.equal(follower.avoid.manual,false);await wait(540);
+  assert.equal(follower.avoid.manual,true);
   assert.equal(await get('getComputedStyle(document.documentElement).opacity'),'0');
-  follower.readText=()=>true;follower.readButtons=()=>1;await wait(965);assert.equal(follower.avoid.manual,false);
-  follower.readButtons=()=>0;await wait(380);
+  releaseManual();await wait(120);
+  follower.readButtons=()=>1;await wait(770);follower.readButtons=()=>0;await wait(110);
+  assert.equal(follower.avoid.manual,true);
+  assert.equal(await get('getComputedStyle(document.documentElement).opacity'),'0');
+  follower.readText=()=>true;pressManual();await wait(965);assert.equal(follower.avoid.manual,false);
+  releaseManual();await wait(380);
   assert.equal(await get('getComputedStyle(document.documentElement).opacity'),'1');
   assert.equal(follower.win,win);
-  follower.readText=()=>false;follower.readButtons=()=>1;await wait(980);
-  follower.readButtons=()=>0;await wait(100);assert.equal(follower.avoid.manual,true);
+  follower.readText=()=>false;pressManual();await wait(980);
+  releaseManual();await wait(100);assert.equal(follower.avoid.manual,true);
   follower.hide(true);follower.hide(true);
   await follower.show({...config,image:null,skin:'sheep',size:72,avoidText:true});
   follower.readText=()=>false;follower.readTyping=()=>false;
   assert.equal(follower.lastFold,1);
   assert.equal(follower.avoid.manual,true);
-  follower.readButtons=()=>1;await wait(960);follower.readButtons=()=>0;await wait(100);
+  pressManual();await wait(960);releaseManual();await wait(100);
   assert.equal(follower.avoid.manual,false);
   follower.hide();follower.hide();
   assert.ok(win.isDestroyed());assert.equal(follower.timer,null);

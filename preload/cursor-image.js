@@ -44,14 +44,15 @@ function tap(right) {
   } catch { /* Continue visually on a device without an audio output. */ }
 }
 
-ipcRenderer.on('cursor-image:skin', (_event, {image, coat, yarn, sound:enable}) => {
+ipcRenderer.on('cursor-image:skin', (_event, {image, coat, yarn, toy, sound:enable}) => {
   const custom=document.querySelector('img'), body=document.body;
   body.dataset.coat=coat;
   body.dataset.yarn=yarn ? 'on' : 'off';
+  body.dataset.toy=toy ? 'on' : 'off';
   sound=enable;
   if (!sound && audio) { void audio.close().catch(()=>{}); audio=null; }
   bounce?.cancel();custom.hidden=!!coat;
-  update({skin:coat});
+  update({skin:coat,yarn:!!yarn});
   if (image) custom.src=image;
   else custom.removeAttribute('src');
 });

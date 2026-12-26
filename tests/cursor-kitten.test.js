@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {ZodiacMotion}=require('../renderer/cursor-image/motion');
 const {choreography}=require('../renderer/cursor-image/sculpture');
 const {solve}=require('../renderer/cursor-image/gait');
-const {followZodiac,CursorImage}=require('../lib/cursor-image');
+const {followZodiac,contactOffset,CursorImage}=require('../lib/cursor-image');
 const {normalize,CursorCat}=require('../lib/cursor-cat');
 const fs=require('node:fs'), path=require('node:path');
 const zodiac=['sheep'];
@@ -46,7 +46,7 @@ test('The zodiac cursor fits all four corners, handles cross-monitor jumps and s
         for(let i=0;i<25;i++)last=followZodiac({x,y},display,{size},last,16);
         assert.ok(last.x>=-1920&&last.x+size<=0&&last.y>=-250&&last.y+size<=830);
         assert.equal(last.moving,false);
-        assert.ok(y>=last.y+size||y<=last.y);
+        assert.ok(Math.hypot(x-last.x-size/2,y-last.y-size/2)>=size*.39);
       }
     }
   }
@@ -232,7 +232,7 @@ test('a slow walk never starts backwards or drifts to centre after the final con
   }
 });
 
-test('every gait keeps the pointer outside the overlay, including top edges and drag reversals',()=>{
+test('visible arc stays inside the monitor without covering the hotspot at edges and drag reversals',()=>{
   const bounds={x:-1440,y:-25,width:1440,height:900};
   const display={id:2,scaleFactor:1.5,bounds};
   for(const size of [54,72,90,108])for(const dragging of [true,false]){
@@ -241,8 +241,50 @@ test('every gait keeps the pointer outside the overlay, including top edges and 
       const point={x:-720+Math.round(719*Math.cos(i*.023)),y:425+Math.round(449*Math.sin(i*.043))};
       last=followZodiac(point,display,{size},last,10,dragging);
       assert.ok(last.x>=bounds.x && last.x+size<=0 && last.y>=bounds.y && last.y+size<=875);
-      const gap=Math.max(last.x-point.x,point.x-last.x-size,last.y-point.y,point.y-last.y-size);
-      assert.ok(gap>=(dragging?4:8)-1e-6);
+      const r=Math.hypot(last.x+size/2-point.x,last.y+size/2-point.y);
+      assert.ok(r>=size*.39);
+      assert.ok(Math.abs(last.reach-r*512/size)<1e-6);
+    }
+  }
+});
+
+test('a full circle has the same radius in every direction and faces the actual pointer',()=>{
+  const display={id:7,scaleFactor:1.25,bounds:{x:-1440,y:-25,width:1440,height:900}};
+  for(const size of [54,72,90,108]){
+    let p,point;
+    const visited=new Set();
+    for(let i=0;i<361;i++){
+      const a=i*Math.PI/90;
+      point={x:-720+160*Math.cos(a),y:425+160*Math.sin(a)};
+      p=followZodiac(point,display,{size},p,10);
+      const x=p.x+size/2-point.x,y=p.y+size/2-point.y;
+      const r=Math.hypot(x,y);
+      assert.ok(Math.abs(r-(.425*size+4))<1e-6);
+      assert.ok(Math.abs(Math.cos(p.bearing)*r-x)<1e-6 && Math.abs(Math.sin(p.bearing)*r+y)<1e-6);
+      visited.add((Math.round(Math.atan2(y,x)*12/Math.PI)+24)%24);
+    }
+    assert.equal(visited.size,24);
+    const far=p.radius;
+    for(let i=0;i<30;i++)p=followZodiac(point,display,{size},p,16,true);
+    assert.ok(p.radius<far && !p.moving);
+  }
+});
+
+test('pushing uses the projected rim through the rear view and never moves the native pointer',()=>{
+  const bounds={x:-1440,y:0,width:1440,height:900},display={bounds,id:4,scaleFactor:1.5};
+  for(const size of [54,72,90,108]){
+    const point=Object.freeze({x:-800,y:500});
+    let before;
+    for(let i=0;i<=360;i++){
+      const bearing=i*Math.PI/180;
+      const last=followZodiac(point,display,{size},null,16,true);
+      const p=followZodiac(point,display,{size},{...last,bearing},16,true);
+      const shift=contactOffset(p,null,1,100,bounds);
+      const x=p.x+shift.x+size/2-point.x,y=p.y+shift.y+size/2-point.y;
+      if(before)assert.ok(Math.hypot(x-before.x,y-before.y)<2,'discontinuous push at '+i);
+      if(i===270)assert.ok(Math.abs(y-117*size/512-5.5)<.01);
+      if(i===0)assert.ok(Math.abs(x-208*size/512-5.5)<.01);
+      before={x,y};
     }
   }
 });

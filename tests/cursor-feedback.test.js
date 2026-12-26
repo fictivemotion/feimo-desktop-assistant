@@ -62,9 +62,9 @@ test('A pointer theme conflict never disables the cat or repeats itself on resum
   assert.match(state.error,/快捷键/);assert.ok(image.win&&state.running);assert.equal(saved().dot,false);
   c.suspend('lock',true);c.suspend('lock',false);await c.pending;assert.equal(c.state().error,'');
 });
-test('cuju and pearl settings persist independently of the system pointer switch',async t=>{
-  assert.equal(normalize({}).pointerStyle,'cuju');
-  assert.equal(normalize({pointerStyle:'unsupported'}).pointerStyle,'cuju');
+test('black, cuju and pearl settings persist independently of the system pointer switch',async t=>{
+  assert.equal(normalize({}).pointerStyle,'black');
+  assert.equal(normalize({pointerStyle:'unsupported'}).pointerStyle,'black');
   const {set,theme,saved,c}=create(t), chosen=[];
   theme.enable=async function(style){chosen.push(style);this.enabled=true};
   await set({enabled:true,dot:false,pointerStyle:'pearl'});
@@ -72,6 +72,7 @@ test('cuju and pearl settings persist independently of the system pointer switch
   await set({dot:true});
   assert.equal(chosen.at(-1),'pearl');
   await set({pointerStyle:'cuju'});assert.equal(chosen.at(-1),'cuju');
+  await set({pointerStyle:'black'});assert.equal(chosen.at(-1),'black');
   await set({pointerStyle:'pearl'});
   c.suspend('game',true);await c.pending;assert.ok(!theme.enabled);
   c.suspend('game',false);await c.pending;
