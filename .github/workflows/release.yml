@@ -27,6 +27,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check public source before compiling
+        run: npm run check:source
+
       - name: Run functional tests
         run: npm test
 
@@ -42,7 +45,12 @@ jobs:
       - name: Generate SHA-256 checksums
         shell: pwsh
         run: |
-          $files = Get-ChildItem release/community -Filter *.exe
+          $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+          $files = foreach ($kind in 'Setup', 'Portable') {
+            $exe = Get-Item -LiteralPath "release/community/FeiMo助手-$version-$kind-x64.exe" -ErrorAction Stop
+            if (!$exe.Length) { throw "Empty $kind executable" }
+            Rename-Item -LiteralPath $exe.FullName -NewName "FeiMo-$version-$kind-x64.exe" -PassThru -ErrorAction Stop
+          }
           $rows = foreach ($file in $files) {
             $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($file.Name)"

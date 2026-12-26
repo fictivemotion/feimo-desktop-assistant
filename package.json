@@ -7,14 +7,16 @@
   "author": "Opal Desk",
   "license": "MIT",
   "scripts": {
-    "start": "electron .",
+    "start": "node scripts/check-public.cjs --ensure-native && electron .",
     "test": "node --test tests/*.test.js",
-    "dist:win": "electron-builder --win nsis portable --x64",
+    "dist:win": "npm run check:package && electron-builder --win nsis portable --x64",
     "build:bloub": "node scripts/build-bloub.cjs",
     "build:rive": "node scripts/build-feimo-rive.cjs",
     "build:companion-runtime": "node scripts/build-companion-runtime.cjs",
     "build:native": "pwsh -NoProfile -File scripts/build-native.ps1",
-    "predist:win": "npm run build:native && node scripts/check-public.cjs"
+    "check:source": "node scripts/check-public.cjs --source",
+    "check:public": "node scripts/check-public.cjs --package",
+    "check:package": "npm run check:source && npm run build:native && npm run check:public"
   },
   "devDependencies": {
     "@rive-app/canvas": "2.44.2",
@@ -45,6 +47,7 @@
     "productName": "FeiMo助手",
     "asar": true,
     "npmRebuild": false,
+    "afterPack": "./scripts/after-pack.cjs",
     "asarUnpack": [
       "node_modules/@koromix/koffi-win32-x64/**",
       "node_modules/sherpa-onnx-win-x64/**",

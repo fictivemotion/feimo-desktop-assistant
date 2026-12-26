@@ -20,30 +20,36 @@ if (!(Test-Path -LiteralPath $cmake -PathType Leaf)) {
 }
 
 $work = (New-Item -ItemType Directory -Path (Join-Path $WorkRoot ('build-' + [Guid]::NewGuid().ToString('N')))).FullName
-if ($Download) {
-    $Archive = Join-Path $work 'KuroCat-1.8.0.zip'
-    Invoke-WebRequest -Uri $sourceUrl -OutFile $Archive -UseBasicParsing -TimeoutSec 120
-}
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-# Lock the archive between verification and extraction. Only Windows source
-# and shared headers are needed. No upstream plugins or demo bundles.
-$stream = [IO.File]::Open($Archive, 'Open', 'Read', 'Read')
-try {
-    if ((Get-FileHash -InputStream $stream -Algorithm SHA256).Hash -ne $sha256) {
-        throw 'Unexpected KuroCat archive SHA-256. Verify the upstream tag before upgrading.'
-    }
-    $zip = [IO.Compression.ZipFile]::OpenRead($Archive)
-    try {
-        foreach ($entry in $zip.Entries) {
-            if (!$entry.Name -or $entry.FullName -notmatch '^KuroCat-1\.8\.0/(windows|shared)/') { continue }
-            $target = Join-Path $work $entry.FullName
-            [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
-            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target)
-        }
-    } finally { $zip.Dispose() }
-} finally { $stream.Dispose() }
-
 $source = Join-Path $work 'KuroCat-1.8.0'
+# Fetch only the Windows and shared sources. Never compile an unchecked tag.
+if ($Download -and (Get-Command git.exe -ErrorAction SilentlyContinue)) {
+    & $node (Join-Path $PSScriptRoot 'fetch-source.cjs') $source
+    if ($LASTEXITCODE -ne 0) { throw 'Source retrieval failed. See RELEASE.md for the verified ZIP option.' }
+} else {
+    if ($Download) {
+        $Archive = Join-Path $work 'KuroCat-1.8.0.zip'
+        Invoke-WebRequest -Uri $sourceUrl -OutFile $Archive -UseBasicParsing -TimeoutSec 120
+    }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    # Lock the archive between verification and extraction. Only Windows source
+    # and shared headers are needed. No upstream plugins or demo bundles.
+    $stream = [IO.File]::Open($Archive, 'Open', 'Read', 'Read')
+    try {
+        if ((Get-FileHash -InputStream $stream -Algorithm SHA256).Hash -ne $sha256) {
+            throw 'Unexpected KuroCat archive SHA-256. Verify the upstream tag before upgrading.'
+        }
+        $zip = [IO.Compression.ZipFile]::OpenRead($Archive)
+        try {
+            foreach ($entry in $zip.Entries) {
+                if (!$entry.Name -or $entry.FullName -notmatch '^KuroCat-1\.8\.0/(windows|shared)/') { continue }
+                $target = Join-Path $work $entry.FullName
+                [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target)
+            }
+        } finally { $zip.Dispose() }
+    } finally { $stream.Dispose() }
+}
+
 $build = Join-Path $work 'cmake'
 & $node (Join-Path $PSScriptRoot 'integrate.cjs') $source
 if ($LASTEXITCODE -ne 0) { throw 'KuroCat integration failed.' }

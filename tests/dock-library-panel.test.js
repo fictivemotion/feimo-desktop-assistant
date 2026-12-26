@@ -1,7 +1,14 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {prepare,match,range}=require('../renderer/dock-panel/library.js');
+// These tests use the panel's pure methods with a fake hub and no Electron process.
+// Requiring the Electron CLI in Node would trigger a network download on a fresh checkout.
+const electronPath=require.resolve('electron');
+const original=require.cache[electronPath];
+require.cache[electronPath]={id:electronPath,filename:electronPath,loaded:true,exports:{}};
 const {DesktopPanels,position}=require('../lib/desktop-panels.js');
+if(original) require.cache[electronPath]=original;
+else delete require.cache[electronPath];
 
 test('Library search handles full-width text, case, Chinese and pinyin without moving the source order',()=>{
   const items=[

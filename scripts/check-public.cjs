@@ -11,7 +11,13 @@ const privateContent=/\b(?:StudyBridge|CalendarStudySync|NotionCalendarConnector
 function inspect(rel) {
   const file=path.join(root,rel),st=fs.lstatSync(file);
   if(st.isSymbolicLink()||disallowed.test(rel)){errors.add(rel);return;}
-  if(st.isDirectory()){for(const part of fs.readdirSync(file))inspect(rel+'/'+part);return;}
+  if(st.isDirectory()){
+    for(const part of fs.readdirSync(file)) {
+      if(rel==='native/keyboard-cat' && part==='out')continue;
+      inspect(rel+'/'+part);
+    }
+    return;
+  }
   if(/\.(?:exe|dll|zip|asar|db|lnk)$/i.test(rel))errors.add(rel);
   if(st.size>12000000 && !rel.includes('/vendor/')) errors.add(rel);
   const raw=fs.readFileSync(file);
@@ -20,12 +26,28 @@ function inspect(rel) {
     if(credentials.test(s)||privateContent.test(s))errors.add(rel);
   }
 }
-for(const file of ['main.js','package.json','lib','preload','renderer','assets','native/desktop','native/capture','native/cursor-theme']) inspect(file);
+for(const file of ['main.js','package.json','lib','preload','renderer','assets','native/desktop','native/capture','native/cursor-theme','native/keyboard-cat']) inspect(file);
 if(pkg.build.appId!=='com.feimo.community'||pkg.name!=='feimo-community'||!(/^\d+\.\d+\.\d+$/.test(pkg.version)))errors.add('package identity');
-const resources=pkg.build.extraResources;
-for(const {from,to} of resources) {
-  if(!/^(?:\.native-build\/[\w-]+\/Release\/Feimo\w+\.(?:dll|exe)|native\/keyboard-cat\/(?:out\/FeiMoKeyboard.exe|LICENSE)|native\/desktop\/memory|vendor\/atrium-desktop\/LICENSE)$/.test(from)||
-     !/^(desktop|keyboard)\//.test(to)||to.includes('..')||!fs.existsSync(path.join(root,from))) errors.add(from);
+const {verifySources,invalidBinaries}=require('./native-resources.cjs');
+function check(mode) {
+  if(!['--source','--package','--ensure-native'].includes(mode) || process.argv.length > 3)
+    throw Error('Use --source, --package or --ensure-native.');
+  if(errors.size) throw Error('Check public build inputs: '+[...errors].join(', '));
+  verifySources(root,pkg.build.extraResources);
+  if(mode==='--source') {
+    console.log('Public source and 14 resource mappings checked. Native outputs are checked after compilation.');
+    return;
+  }
+  let missing=invalidBinaries(root);
+  if(missing.length && mode==='--ensure-native' && process.platform==='win32'){
+    console.log('Building missing or invalid Windows x64 components before starting FeiMo.');
+    const build=require('node:child_process').spawnSync('pwsh',['-NoProfile','-File',path.join(root,'scripts/build-native.ps1')],{cwd:root,stdio:'inherit'});
+    if(build.error || build.status!==0) throw Error('Native build failed. See RELEASE.md for prerequisites and offline builds.');
+    missing=invalidBinaries(root);
+  }
+  if(missing.length) throw Error('Missing or invalid Windows x64 components:\n  '+missing.join('\n  ')+
+    '\nRun npm run check:package to compile and validate. For source-only checks run npm run check:source.');
+  console.log('Public profile, credentials, 14 mappings and 11 Windows x64 components checked.');
 }
-if(errors.size)throw Error('Check public build inputs: '+[...errors].join(', '));
-console.log('Community profile, credential patterns and '+resources.length+' resource mappings checked.');
+try { check(process.argv[2]||'--package'); }
+catch (error) { console.error(error.message); process.exitCode=1; }
