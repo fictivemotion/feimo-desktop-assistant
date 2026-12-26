@@ -2,7 +2,7 @@
 
 面向 Windows x64 的桌面工作台。把应用启动、窗口切换、输入、识别和轻量提醒放在鼠标随时能到的位置。
 
-[下载最新版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/latest) · [隐私与连接](docs/PRIVACY.md) · [编译与发布](RELEASE.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
+[下载最新版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/latest) · [隐私与连接](docs/PRIVACY.md) · [编译与发布](RELEASE.md) · [开源许可](#开源许可) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
 ## 2.2.17
 
@@ -26,3 +26,7 @@
 | 声景与文件 | 在对应页面自行选择本地资源、文件或网页 |
 
 部分功能需要 Windows 提供的驱动、系统权限、识别语言包或外部服务。桌面图标的显示控制不移动或删除桌面文件。安装版和便携版均为本地应用，不含维护者的密钥、登录态、桌面快照和预设应用路径。
+
+## 开源许可
+
+本项目的自有软件源码按 [MIT 许可证](LICENSE) 开源。分发软件副本或其重要部分时，请保留版权声明和许可文本。[伊埃斯同人素材](assets/pets/eous/LICENSE.txt)单独授权，第三方组件和素材沿用各自的许可，详见[第三方声明](THIRD_PARTY_NOTICES.md)。

@@ -1,5 +1,9 @@
 # 第三方来源与许可
 
+[MIT 许可证](LICENSE)适用于本项目的自有软件源码。[伊埃斯同人素材](assets/pets/eous/LICENSE.txt)适用单独的许可。第三方组件、依赖和素材保留各自的许可。
+
+The MIT License applies to the software source code in this repository. It does not apply to the fan-art files in `assets/pets/eous/`. See that directory's separate LICENSE.txt. Third-party dependencies retain their own licenses.
+
 产品名为 FeiMo助手。下表用于保留原作者信息、定位源代码、区分参考与改编范围。各项目归原作者所有，不代表其为本软件提供支持或背书。
 
 | 组件 | 来源与许可 | 本仓库的处理 |
