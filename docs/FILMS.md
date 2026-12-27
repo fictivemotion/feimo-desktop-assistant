@@ -23,18 +23,29 @@
 
 ## 十二岁兽 · 从器物到指尖
 
-### 十二岁兽展映
+### 一岁一相
 
-[在下载页播放四支建模短片](https://www.shangancard.me/feimo/#films)　·　[造型取材与馆藏出处](#图像与文献)
+[官网在线播放，按生肖跳转](https://www.shangancard.me/feimo/#films)　·　[下载 1080p 合辑](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/suishou.mp4)　·　[馆藏记录](#图像与文献)
 
-| 影片 · 每支 60 秒 | 看点 |
-| --- | --- |
-| [十二岁兽 · 一岁一相](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/suishou.mp4) | 珐琅云龙与青玉羊领衔，十二只岁兽从器物和画卷中走到桌面。 |
-| [辰龙 · 云起辰时](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/yunlong.mp4) | 从掐丝珐琅的云龙纹到回身追珠，看龙身与尾尖如何衔接。 |
-| [青玉羊 · 玉里藏春](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/qingyuyang.mp4) | 从卧羊的收足到并蹄一跳，跟着白玉云纹珠拆解二十四式。 |
-| [举步马 · 一蹄未落](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/jubuma.mp4) | 唐马悬蹄，木驹追球。跟着蹴鞠球看提膝、轻叩和弓颈推步。 |
+全片 84.8 秒，30 fps。片头按生肖顺序亮相。每一段先在模拟窗口演示跟随和招牌互动，再把模型放到馆藏原型旁边，讲一个造型细节和它的寓意。影片使用项目实际骨架动画帧，原有配乐重剪为每分钟 150 拍。
 
-四部影片均为 1080p、30 fps，使用实际建模骨架动画帧编排。三部专题各收录 24 组动作和 24 个视角。《云起辰时》配乐由项目已有的三首原创曲目按乐句重新剪接。
+| 起点 | 形象 | 动作与原型 |
+| --- | --- | --- |
+| 00:03.2 | 珐琅云龙 | 滚轮翻转 · 明晚期掐丝珐琅云龙纹屏 |
+| 00:09.6 | 青玉羊 | 双击起跳 · 清中期玉羊 |
+| 00:16.0 | 举步马 | 松开左键 · 唐代彩绘举步陶马 |
+| 00:22.4 | 银灵鼠 | 轻蹭 · 清康熙素三彩生肖鼠俑 |
+| 00:28.8 | 春耕牛 | 长按蓄力 · 清代玉雕童子牧牛 |
+| 00:35.2 | 绣山虎 | 打招呼 · 南宋牧谿《虎图》 |
+| 00:41.6 | 月瓷兔 | 删除 · 唐代白大理石卧兔 |
+| 00:48.0 | 琉光蛇 | 转身 · 金至元陶生肖蛇俑 |
+| 00:54.4 | 黄杨灵猴 | 复制 · 清中期玉雕双猴戏桃 |
+| 01:00.8 | 剔红鸡 | 单击右键 · 清乾隆掐丝珐琅鸡形香薰 |
+| 01:07.2 | 紫砂犬 | 单击左键 · 东汉绿釉陶狗 |
+| 01:13.6 | 寿山豚 | 滚轮向下 · 东汉玉握猪 |
+| 01:20.0 | 免费开源的四犬 | 栗子顶球、阿黄作揖、黑麦叼骨头、墨点翻跟头 |
+
+十二岁兽为付费扩展，整套可试用 1 分钟。在设置中点「加群获取激活码」，联系管理员付费解锁。
 
 ## 十二个名字，十二种动作
 
@@ -57,7 +68,7 @@
 
 ## 图像与文献
 
-四支建模短片参考的高清图像来自[大都会艺术博物馆（The Metropolitan Museum of Art）](https://www.metmuseum.org/hubs/open-access)和[克利夫兰艺术博物馆（Cleveland Museum of Art）](https://www.clevelandart.org/open-access)。两馆均以 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.zh-hans) 开放下表所选图像。点击作品名称可查阅馆藏记录。
+《一岁一相》参考的高清图像来自[大都会艺术博物馆（The Metropolitan Museum of Art）](https://www.metmuseum.org/hubs/open-access)和[克利夫兰艺术博物馆（Cleveland Museum of Art）](https://www.clevelandart.org/open-access)。两馆均以 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.zh-hans) 开放下表所选图像。点击作品名称可查阅馆藏记录。
 
 | 岁兽 | 年代与作品 | 收藏机构及登记号 | 姿态细节 |
 | --- | --- | --- | --- |

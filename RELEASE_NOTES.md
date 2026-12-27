@@ -11,7 +11,15 @@
 
 [官网动态展台与影片](https://www.shangancard.me/feimo/#films) · [四犬操作教程](https://www.shangancard.me/feimo/#guide/puppies)
 
-四部 1080p 建模版短片可在下方下载。总集《一岁一相》为 `suishou.mp4`，辰龙《云起辰时》为 `yunlong.mp4`，青玉羊《玉里藏春》为 `qingyuyang.mp4`，举步马《一蹄未落》为 `jubuma.mp4`。
+**FeiMo光标-十二岁兽建模版本现已更新！**
+
+银灵鼠 | 春耕牛 | 绣山虎 | 月瓷兔 | 珐琅云龙 | 琉光蛇 | 举步马 | 青玉羊 | 黄杨灵猴 | 剔红鸡 | 紫砂犬 | 寿山豚
+
+[《一岁一相》· 84.8 秒 · 1080p](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/suishou.mp4) 将十二只岁兽收进同一支片。镜头从珐琅云龙、青玉羊和举步马开始，依次展示每只岁兽的跟随动作、招牌互动和馆藏原型。第 80 秒，四只免费开源的小狗接棒出场。
+
+本次只更新影片和安装包签名，应用仍为 2.2.23，已安装的用户无需重装。Setup 和 Portable 的 EXE 外层使用「斐墨助手」自签名证书和时间戳。Windows 可能仍显示未知发布者或 SmartScreen 提示。请核对文件摘要，保留系统信任设置。
+
+签名证书 SHA-256 为 `9B60DAF3020CD348763E83350AD0AC53ECEC355EBA3DB518A4C19D611F2DADF2`。
 
 Windows x64 请按需选择 **Setup** 安装版或 **Portable** 便携版，用 `SHA256SUMS.txt` 核对。官方程序自有源码继续按 MIT 开源。[十二岁兽建模形象及配套美术素材](https://github.com/fictivemotion/feimo-desktop-assistant/blob/v2.2.23/ZODIAC-ARTWORK.md)未经允许不得另行使用。
 

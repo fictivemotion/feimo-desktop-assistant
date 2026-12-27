@@ -2,6 +2,25 @@
 
 需要直接使用时，在 [Releases](https://github.com/fictivemotion/feimo-desktop-assistant/releases/latest) 下载 **Setup** 安装版或 **Portable** 便携版。两者都已包含原生组件，无需安装开发工具。用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath <文件路径>` 与同一版本的 `SHA256SUMS.txt` 比对。v2.2.17 的附件名经 GitHub 处理，按版本号和 Setup、Portable 类型对应摘要即可。
 
+## 下载校验
+
+本次只更新影片和安装包签名，应用仍为 2.2.23，已安装的用户无需重装。Setup 和 Portable 的 EXE 外层使用「斐墨助手」自签名证书和时间戳。Windows 可能仍显示未知发布者或 SmartScreen 提示。请核对文件摘要，保留系统信任设置。
+
+签名证书 SHA-256 为 `9B60DAF3020CD348763E83350AD0AC53ECEC355EBA3DB518A4C19D611F2DADF2`。
+
+在 Windows PowerShell 7 中打开下载文件所在目录，检查与本次发行对应的文件和证书。便携版请换成对应的文件名。
+
+```powershell
+$file = './FeiMo-2.2.23-Setup-x64.exe'
+Get-FileHash -LiteralPath $file -Algorithm SHA256
+$sig = Get-AuthenticodeSignature -LiteralPath $file
+$sig | Select-Object Status,StatusMessage,TimeStamperCertificate
+if ($null -eq $sig.SignerCertificate) { throw '未找到签名证书' }
+$sig.SignerCertificate.GetCertHashString([Security.Cryptography.HashAlgorithmName]::SHA256)
+```
+
+将第一个摘要与 [SHA256SUMS.txt](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/SHA256SUMS.txt) 的同名条目比对，将第二个摘要与上面的证书指纹比对。自签名证书不具备公共信任链。若摘要不符，请停止运行并检查下载来源。自行构建时使用自己的签名身份。
+
 ## 十二岁兽素材与服务
 
 常规编译不需要授权私钥、激活码、数据库或完整模型。仓库仅包含受单独许可约束的预览图和资源校验清单。官方客户端在用户选择后下载加密资源。第三方自行分发时请替换受限素材，使用独立的资源和授权配置。详见[素材说明](ZODIAC-ARTWORK.md)和[服务端部署与测试](services/zodiac-access/README.md)。

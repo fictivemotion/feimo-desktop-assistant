@@ -2,17 +2,17 @@
 
 **FeiMo助手 2.2.23 · Windows x64**　[国内下载页 · 2.2.23](https://www.shangancard.me/feimo/)　·　[下载安装版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/FeiMo-2.2.23-Setup-x64.exe)　·　[下载便携版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/FeiMo-2.2.23-Portable-x64.exe)　·　[校验文件](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/SHA256SUMS.txt)　·　[发行说明](https://github.com/fictivemotion/feimo-desktop-assistant/releases/tag/v2.2.23)
 
-## 十二岁兽 · 一岁一相
+新版安装包和便携版采用自签名。Windows 可能显示未知发布者，[下载后请核对摘要和证书指纹](RELEASE.md#下载校验)。
 
-[![辰龙与青玉羊领衔的十二岁兽建模短片，点击下载](docs/showcase/zodiac-play.webp)](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/suishou.mp4)
+## FeiMo光标-十二岁兽建模版本现已更新！
 
-珐琅云龙回身追珠，青玉羊收蹄跃起，举步马踏步推球。十二只岁兽各有 24 个视角、24 组骨架动作。指针可以选黑球、朱砂蹴鞠球或云纹白玉珠。
+银灵鼠 | 春耕牛 | 绣山虎 | 月瓷兔 | 珐琅云龙 | 琉光蛇 | 举步马 | 青玉羊 | 黄杨灵猴 | 剔红鸡 | 紫砂犬 | 寿山豚
 
-| [辰龙 · 云起辰时](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/yunlong.mp4) | [青玉羊 · 玉里藏春](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/qingyuyang.mp4) |
-| --- | --- |
-| ![珐琅云龙](docs/showcase/yunlong.webp) | ![青玉羊](docs/showcase/jade-sheep.webp) |
+[![《一岁一相》十二岁兽合辑，点击下载](docs/showcase/zodiac-play.webp)](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/suishou.mp4)
 
-[官网横滑看十二只岁兽](https://www.shangancard.me/feimo/)　·　[四部建模短片和文化原型](docs/FILMS.md)　·　[举步马 · 一蹄未落](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/jubuma.mp4)
+珐琅云龙回身追珠，青玉羊收蹄跃起，举步马踏步推球。十二只岁兽各有 24 个视角、24 组骨架动作。指针可以选黑球、朱砂蹴鞠球或白玉云纹珠。
+
+[官网播放《一岁一相》并按生肖跳转](https://www.shangancard.me/feimo/#films)　·　[影片时间表与馆藏出处](docs/FILMS.md)
 
 进入「工作台 → 桌宠 → 个性光标 → 皮肤与互动」，选好一只再点试用。首次下载完成后才开始计时，**每台电脑整套共 60 秒**。到期自动回到原来的免费形象。旧版马、羊已换成新模型，原先选用旧版马或羊的用户升级后从栗子开始。
 
@@ -24,7 +24,7 @@
 
 [在线看《今天，谁跟你走？》](https://www.shangancard.me/feimo/#films)　·　[下载 1080p / 60 fps 短片](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/four-pups.mp4)
 
-全新安装后，**栗子**（柴犬）会跟着小黑球出发。到「工作台 → 桌宠 → 个性光标 → 皮肤与互动」，还可以选**阿黄**（中华田园犬）、**黑麦**（德国牧羊犬）或**墨点**（边境牧羊犬）。四只小狗、自选图片和键盘猫继续免费。
+全新安装后，**栗子**（柴犬）会跟着小黑球出发。到「工作台 → 桌宠 → 个性光标 → 皮肤与互动」，还可以选**阿黄**（中华田园犬）、**黑麦**（德国牧羊犬）或**墨点**（边境牧羊犬）。四犬形象免费开源，自选图片和键盘猫继续免费。
 
 - 轻点左键，小狗用鼻尖顶球。双击右键，它会立起前爪拜一拜。滚动滚轮看它翻身，连续画两圈看它晕乎乎地倒下。
 - 按住左键拖动，小狗追着骨头跑。停下来，它会守住骨头，松手时一口叼住。
