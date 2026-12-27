@@ -1,8 +1,31 @@
-# 十二岁兽 · 从器物到指尖
+# 斐墨助手 · 短片与教程
+
+## 四犬光标
+
+[《今天，谁跟你走？》· 60 秒](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.22/four-pups.mp4)　·　[在线展映](https://www.shangancard.me/feimo/#films)
+
+栗子顶球，阿黄追骨头，墨点翻个身，黑麦绕两圈。原创配乐《踏踏小爪》跟着它们的脚步起落，打字时也一起安静下来。片中 00:16–00:51 录自 2.2.22 的工作台与光标窗口。演示脚本在独立桌面上触发操作，后期合成桌面背景和动作提示。
+
+[在线观看分章教程](https://www.shangancard.me/feimo/#guide/puppies)　·　[下载 1080p 字幕版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.22/lesson-puppies.mp4)
+
+| 时间 | 可以跟着做什么 |
+| --- | --- |
+| 00:00 | 在「工作台 → 桌宠 → 个性光标」换一只喜欢的小狗 |
+| 00:13 | 试用黑球、蹴鞠球和云纹白玉珠 |
+| 00:16 | 点左键顶球，双击右键作揖 |
+| 00:23 | 按住左键拖动，停下来，再松手让小狗叼起骨头 |
+| 00:28 | 上下滚动看翻身，朝同一方向画两圈看它转晕 |
+| 00:37 | 移入输入框、打字、拖选文字，观察小狗收起与恢复 |
+| 00:48 | 把指针移到屏幕边角，看小狗往里让 |
+| 00:52 | 按住 Alt 和鼠标左键，静止 0.6 秒收起，再做一次恢复 |
+
+[《四犬开工》· 48 秒](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.22/feimo.mp4)　·　[8 节重制教程合集](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.22/desktop-lessons.zip)
+
+## 十二岁兽 · 从器物到指尖
 
 ### 十二岁兽展映
 
-[在下载页播放三支短片](https://www.shangancard.me/feimo/#films)　·　[造型取材与馆藏出处](https://github.com/fictivemotion/feimo-desktop-assistant/blob/main/docs/FILMS.md)
+[在下载页播放三支短片](https://www.shangancard.me/feimo/#films)　·　[造型取材与馆藏出处](#图像与文献)
 
 | 影片 · 每支 60 秒 | 看点 |
 | --- | --- |

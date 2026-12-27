@@ -14,6 +14,13 @@
 - 按住左键拖动，小狗追着骨头跑。停下来，它会守住骨头，松手时一口叼住。
 - 移入输入框、打字或从文字区开始拖选时，小狗会收起。到了屏幕边缘，它会往里让，鼠标仍可移到边角。
 
+## 跟小狗学操作
+
+| [四犬光标 · 8 章操作教程](https://www.shangancard.me/feimo/#guide/puppies) | [四犬开工 · 48 秒功能总览](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.22/feimo.mp4) |
+| :--- | :--- |
+| [![四犬互动演示](docs/showcase/cursor.webp)](https://www.shangancard.me/feimo/#guide/puppies) | [![四犬桌面与常用工具](docs/showcase/overview.webp)](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.22/feimo.mp4) |
+| 选一只小狗，试试顶球、追骨头和翻身。跳到第 6 章，看看打字、选字时它怎样让开。[下载字幕版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.22/lesson-puppies.mp4) | 从 Dock 到截图、听写和键盘猫，跟四只小狗逛一遍桌面。[下载 8 节重制教程](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.22/desktop-lessons.zip) |
+
 ## 十二岁兽鼠标系统 · 青玉羊与举步马
 
 ![青玉羊与举步马伸蹄拍球、低头推球和转晕后重新站起](docs/showcase/zodiac-play.webp)
@@ -74,7 +81,7 @@
 | 岁兽鼠标 | FeiMo 小猫键盘 |
 | :--- | :--- |
 | <img src="renderer/cursor-image/zodiac/sheep/hover.png" width="112" alt="玉羊侧耳仰首"> | ![键盘猫随着输入交替敲键，弹出对应的按键气泡](docs/showcase/keyboard.webp) |
-| 指针移入输入框或开始打字，岁兽鼠标自动收起。停止输入且移开后恢复，拖选时跟随指针移动。按住 **Alt + 左键** 静止 **0.6 秒** 锁定收起，再次长按解除，单击不会解锁。 | 小猫跟随打字节奏敲键，可更换外观、键盘与按键气泡。配置识别与问答后，双击 Alt 开始对话，再按 Alt 发送。 |
+| 指针移入输入框或开始打字，岁兽鼠标自动收起。停止输入且移开后恢复。从文字区开始拖选时，松开鼠标后再恢复。按住 **Alt + 左键** 静止 **0.6 秒** 锁定收起，再次长按解除，单击不会解锁。 | 小猫跟随打字节奏敲键，可更换外观、键盘与按键气泡。配置识别与问答后，双击 Alt 开始对话，再按 Alt 发送。 |
 
 在「工作台 → 桌宠」分别管理个性光标和键盘猫。内置四只小狗、青玉羊和举步马。在「皮肤与互动」可在 75% 到 250% 之间调整尺寸、切换黑球、蹴鞠球与云纹白玉珠，也可以导入自选图片。
 
