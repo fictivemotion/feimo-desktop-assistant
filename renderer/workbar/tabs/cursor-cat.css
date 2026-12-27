@@ -13,6 +13,10 @@
 .cc-avatar:is([data-current=sheep],[data-current=horse]) img { width:100%; height:100%; }
 .cc-avatar[data-current=sheep] { background:color-mix(in srgb,#326662 20%,var(--panel)); }
 .cc-avatar[data-current=horse] { background:color-mix(in srgb,#ae6c3c 14%,var(--panel)); }
+.cc-avatar:is([data-current=shiba],[data-current=tianyuan],[data-current=shepherd],[data-current=collie]) {
+  background:color-mix(in srgb,#e6a251 14%,var(--panel));
+}
+.cc-avatar:is([data-current=shiba],[data-current=tianyuan],[data-current=shepherd],[data-current=collie]) img { width:94%; height:94%; }
 #content .cc-title h3 { font-size:16px; line-height:1.4; margin:0; }
 .cc-state { color:var(--text-2); font-size:12px; line-height:1.6; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .cc-master,.cc-switch { display:block; }
@@ -27,12 +31,20 @@
 #cursor-options { margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
 .cc-palette { display:flex; align-items:stretch; flex-wrap:wrap; gap:8px; }
 .cc-choices { display:contents; }
+.cc-family { flex-basis:100%; min-width:0; line-height:1.45; font-weight:600; }
+.cc-family:not(:first-child) { margin-top:5px; }
+.cc-palette:not(:has(.cc-photo)) .cc-own { display:none; }
 .cc-breeds { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; flex:1 0 100%; min-width:0; }
+.cc-puppies { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.cc-puppies [data-skin=shiba] { --coat:#e58335; --wash:13%; }
+.cc-puppies [data-skin=tianyuan] { --coat:#e1ad38; --wash:14%; }
+.cc-puppies [data-skin=shepherd] { --coat:#98664c; --wash:12%; }
+.cc-puppies [data-skin=collie] { --coat:#6988ac; --wash:13%; }
 .cc-breeds [data-skin=sheep] { --coat:#326662; --wash:19%; }
 .cc-breeds [data-skin=horse] { --coat:#ae6c3c; --wash:12%; }
-.cc-caption { display:grid; gap:4px; justify-items:start; }
+.cc-caption { display:grid; min-width:0; gap:3px; justify-items:start; }
 .cc-caption .cc-name { font-size:16px; line-height:1.4; }
-.cc-release { font-size:12px; font-weight:500; line-height:1.5; }
+.cc-release { font-size:12px; font-weight:500; line-height:1.5; color:var(--text-2); }
 .cc-coming { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:12px; line-height:1.6; color:var(--text-2); }
 .cc-coming > span { flex:none; font-weight:600; }
 .cc-coming ul { display:flex; flex-wrap:wrap; gap:4px 12px; margin:0; padding:0; list-style:none; }
@@ -48,10 +60,18 @@
   font-weight:600;
 }
 .cc-breeds .cc-choice img {
-  width:80px;
-  height:80px;
+  width:68px;
+  height:68px;
   transform-origin:50% 80%;
   transition:transform .2s cubic-bezier(.2,.8,.2,1);
+}
+.cc-puppies .cc-choice img { width:clamp(54px,7.5cqi,74px); height:clamp(54px,7.5cqi,74px); }
+:root[data-theme=dark] .cc-puppies .cc-choice img {
+  background:color-mix(in srgb,var(--coat) 18%,#f6ebdf);
+  border-radius:50%;
+}
+:root[data-theme=dark] .cc-avatar:is([data-current=shiba],[data-current=tianyuan],[data-current=shepherd],[data-current=collie]) {
+  background:#e5d8c8;
 }
 .cc-breeds .cc-choice:is(:hover,:focus-visible) img { transform:translateY(-3px) rotate(-4deg) scale(1.06); }
 .cc-breeds .cc-choice:active img { transform:scale(.96); }
@@ -111,7 +131,7 @@
 
 /* On small panels the import action moves under the portraits. */
 @container (min-width:390px) {
-  .cc-palette:not(:has(.cc-photo)) .cc-breeds { flex:1 1 0; }
+  .cc-palette:not(:has(.cc-photo)) .cc-zodiac { flex:1 1 0; }
   .cc-palette:not(:has(.cc-photo)) .cc-import { flex-direction:column; width:min(17cqi,85px); padding:4px; gap:7px; font-size:12px; }
   .cc-palette:not(:has(.cc-photo)) .cc-import svg { width:23px; height:23px; }
 }
@@ -119,6 +139,15 @@
   .cc-breeds .cc-choice { gap:12px; padding:8px 20px 8px 8px; font-size:13px; }
   .cc-breeds .cc-choice img { width:clamp(46px,15cqi,78px); height:clamp(46px,15cqi,78px); }
   .cc-breeds .reicon { width:16px; height:16px; right:5px; top:5px; }
+}
+@container (width < 810px) {
+  .cc-puppies .cc-choice { flex-direction:column; gap:2px; padding:6px; }
+  .cc-puppies .cc-caption { justify-items:center; gap:0; }
+  .cc-puppies .cc-choice img { width:60px; height:60px; }
+  .cc-puppies .cc-name { font-size:14px; }
+}
+@container (width < 450px) {
+  .cc-puppies { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @container (max-width:580px) {
   .cc-interactions { grid-template-columns:minmax(0,1fr); }
@@ -133,6 +162,11 @@
 @container (width < 390px) {
   .cc-breeds .cc-choice img { width:clamp(46px,17cqi,62px); height:clamp(46px,17cqi,62px); }
   .cc-palette:not(:has(.cc-photo)) .cc-import { width:100%; min-height:35px; }
+}
+@container (345px <= width < 450px) {
+  .cc-puppies .cc-choice { flex-direction:row; gap:6px; padding:7px 16px 7px 6px; }
+  .cc-puppies .cc-caption { justify-items:start; }
+  .cc-puppies .cc-choice img { width:48px; height:48px; }
 }
 @container (min-width:840px) {
   .cc-ranges { grid-template-columns:repeat(4,minmax(0,1fr)); }

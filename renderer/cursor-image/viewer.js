@@ -54,9 +54,14 @@
     // fallback for a damaged/missing action asset. Ignore late completions.
     const decode=async (key,url)=>{
       const image=new Image();
-      image.src=url||'zodiac/'+name+'/'+key+'.png';
       try{
-        await image.decode();
+        // A resized transparent window can leave decode() pending even
+        // after these small fallback PNGs have loaded. Atlases use bitmaps.
+        await new Promise((resolve,reject)=>{
+          image.onload=resolve;
+          image.onerror=reject;
+          image.src=url||'zodiac/'+name+'/'+key+'.png';
+        });
         if(bank!==images)return;
         bank[key]=image;
         if(key==='hover'||view.dataset.action===key)request();
@@ -160,6 +165,14 @@
   }
 
   document.addEventListener('zodiac-input',({detail:data})=>{
+    if(window.FeimoPuppy.handle(data)){
+      if('skin' in data){
+        cancel();images?.dispose?.();images=actor=skin=null;
+      }
+      // Keep the shared overlay visibility in sync while another rig is active.
+      if('hidden' in data){hidden=data.hidden;folding=data.folding;}
+      return;
+    }
     const now=performance.now();
     if('skin' in data) {
       if(data.skin!==skin) {

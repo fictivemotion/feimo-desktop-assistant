@@ -1,12 +1,24 @@
 # FeiMo助手
 
+## 四犬光标 · 今天，谁跟你走？
+
+**FeiMo助手 2.2.22 · Windows x64**　[国内下载页 · 2.2.22](https://www.shangancard.me/feimo/)　·　[下载安装版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.22/FeiMo-2.2.22-Setup-x64.exe)　·　[下载便携版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.22/FeiMo-2.2.22-Portable-x64.exe)　·　[校验文件](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.22/SHA256SUMS.txt)　·　[发行说明](https://github.com/fictivemotion/feimo-desktop-assistant/releases/tag/v2.2.22)
+
+[![栗子、阿黄、黑麦和墨点，点击下载 60 秒四犬光标宣传片](docs/showcase/four-pups.webp)](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.22/four-pups.mp4)
+
+[在线看《今天，谁跟你走？》](https://www.shangancard.me/feimo/#films)　·　[下载 1080p / 60 fps 短片](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.22/four-pups.mp4)
+
+全新安装后，**栗子**（柴犬）会跟着小黑球出发。到「工作台 → 桌宠 → 个性光标 → 皮肤与互动」，还可以选**阿黄**（中华田园犬）、**黑麦**（德国牧羊犬）或**墨点**（边境牧羊犬）。升级会保留原有选择和开关状态。
+
+- 轻点左键，小狗用鼻尖顶球。双击右键，它会立起前爪拜一拜。滚动滚轮看它翻身，连续画两圈看它晕乎乎地倒下。
+- 按住左键拖动，小狗追着骨头跑。停下来，它会守住骨头，松手时一口叼住。
+- 移入输入框、打字或从文字区开始拖选时，小狗会收起。到了屏幕边缘，它会往里让，鼠标仍可移到边角。
+
 ## 十二岁兽鼠标系统 · 青玉羊与举步马
 
 ![青玉羊与举步马伸蹄拍球、低头推球和转晕后重新站起](docs/showcase/zodiac-play.webp)
 
-**FeiMo助手 2.2.21 · Windows x64**　[国内下载页 · 2.2.21](https://www.shangancard.me/feimo/)　·　[下载安装版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.21/FeiMo-2.2.21-Setup-x64.exe)　·　[下载便携版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.21/FeiMo-2.2.21-Portable-x64.exe)　·　[校验文件](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.21/SHA256SUMS.txt)　·　[发行说明](https://github.com/fictivemotion/feimo-desktop-assistant/releases/tag/v2.2.21)
-
-打开「工作台 → 桌宠 → 十二岁兽鼠标系统」。**点左键拍左蹄，点右键拍右蹄。** 长按左键，它们会低头推着球走。快速同向画两圈，它会摇摇晃晃地卧倒。点一下就能叫醒它。
+在「个性光标」中选择青玉羊或举步马。**点左键拍左蹄，点右键拍右蹄。** 长按左键，它们会低头推着球走。快速同向画两圈，它会摇摇晃晃地卧倒。点一下就能叫醒它。
 
 青玉羊和举步马各有 24 个视角，动作原帧为 384 × 384 像素，行走、奔跑、拖动各有 64 帧整身步态。青玉羊有玉色亮边与深青外沿，举步马用暖木纹和深浅两道边勾出轮廓，转身不叠影。默认指针是**黑球**，也可选**朱砂蹴鞠球**与**云纹白玉珠**。三套指针均适配文字、链接、忙碌和窗口缩放等 16 种场景。
 
@@ -17,14 +29,14 @@
 **待发布**　银灵鼠、春耕牛、黎侯虎、白瓷月兔、珐琅云龙、琉璃灵蛇、献桃猴、剔红鸡、紫砂犬、寿山福豚。
 
 <p align="center">
-  <a href="#岁兽鼠标与键盘猫">岁兽鼠标与键盘猫</a>　·　
+  <a href="#个性光标与键盘猫">个性光标与键盘猫</a>　·　
   <a href="#默认快捷键">快捷键</a>　·　
   <a href="docs/PRIVACY.md">隐私</a>　·　
   <a href="RELEASE.md">构建指南</a>　·　
   <a href="#开源许可">许可</a>
 </p>
 
-**面向 Windows x64 的开源桌面助手。** 从 Dock 启动应用、切换窗口，在截图选区直接提取文字，或把语音转成当前输入框里的文字。岁兽鼠标和键盘猫可以独立开关。
+**面向 Windows x64 的开源桌面助手。** 从 Dock 启动应用、切换窗口，在截图选区直接提取文字，或把语音转成当前输入框里的文字。个性光标和键盘猫可以独立开关。
 
 ## 桌面与窗口
 
@@ -57,14 +69,14 @@
 
 工作台还提供文件库、剪贴板历史、专注计时与白噪音。需要查看编程用量时，可在「设置 → 连接」开启所需来源，在 Agent 页查看 Token 趋势与模型分布。
 
-## 岁兽鼠标与键盘猫
+## 个性光标与键盘猫
 
 | 岁兽鼠标 | FeiMo 小猫键盘 |
 | :--- | :--- |
 | <img src="renderer/cursor-image/zodiac/sheep/hover.png" width="112" alt="玉羊侧耳仰首"> | ![键盘猫随着输入交替敲键，弹出对应的按键气泡](docs/showcase/keyboard.webp) |
 | 指针移入输入框或开始打字，岁兽鼠标自动收起。停止输入且移开后恢复，拖选时跟随指针移动。按住 **Alt + 左键** 静止 **0.6 秒** 锁定收起，再次长按解除，单击不会解锁。 | 小猫跟随打字节奏敲键，可更换外观、键盘与按键气泡。配置识别与问答后，双击 Alt 开始对话，再按 Alt 发送。 |
 
-在「工作台 → 桌宠」分别启用十二岁兽鼠标系统和键盘猫。鼠标系统默认关闭。内置青玉羊和举步马，在「皮肤与互动」可在 75% 到 250% 之间调整尺寸、切换黑球、蹴鞠球与云纹白玉珠，也可以导入自选图片。
+在「工作台 → 桌宠」分别管理个性光标和键盘猫。内置四只小狗、青玉羊和举步马。在「皮肤与互动」可在 75% 到 250% 之间调整尺寸、切换黑球、蹴鞠球与云纹白玉珠，也可以导入自选图片。
 
 <details><summary>查看蹴鞠球与云纹白玉珠的 16 种指针状态</summary>
 
@@ -72,7 +84,7 @@
 
 </details>
 
-**游戏模式**　双击键盘猫手动切换，猫头顶会显示切换结果。检测到全屏游戏时也可自动进入，暂停 Dock、顶部胶囊、岁兽鼠标和助手的全局快捷键。退出游戏、再次双击小猫或从托盘退出游戏模式。
+**游戏模式**　双击键盘猫手动切换，猫头顶会显示切换结果。检测到全屏游戏时也可自动进入，暂停 Dock、顶部胶囊、个性光标和助手的全局快捷键。退出游戏、再次双击小猫或从托盘退出游戏模式。
 
 ## 默认快捷键
 
@@ -83,7 +95,7 @@
 | `Alt + Shift + O` | 清洗剪贴板中的文字并复制结果 |
 | `Alt + Shift + T` | 识别剪贴板图片，继续 AI 清洗并复制结果 |
 | `Ctrl + Alt + Space` | 开始或结束语音听写 |
-| `Ctrl + Alt + Shift + K` | 使用岁兽指针时紧急恢复系统指针 |
+| `Ctrl + Alt + Shift + K` | 使用自定义指针时紧急恢复系统指针 |
 
 ## 首次配置
 

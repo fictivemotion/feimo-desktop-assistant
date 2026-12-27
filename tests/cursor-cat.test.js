@@ -2,6 +2,8 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {CursorCat,normalize}=require('../lib/cursor-cat');
+const {JsonStore}=require('../lib/store');
+const pups=['shiba','tianyuan','shepherd','collie'];
 
 function fixture(t){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'feimo-cursor-test-'));
@@ -37,7 +39,51 @@ test('Saved legacy skins migrate once to sheep without disabling the cursor or c
   }
 });
 
-test('Only sheep, horse and validated custom image IDs are selectable',async t=>{
+test('Only a fresh profile starts with 栗子 and the black pointer, including after restart',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'feimo-cursor-start-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const file=path.join(dir,'settings.json');
+  const calls=[];
+  const image={show(cfg){this.win=true;calls.push(cfg.skin)},hide(){this.win=false}};
+  const theme={async enable(style){calls.push(style)},async disable(){}};
+  const create=freshCursorProfile=>new CursorCat({dir,freshCursorProfile,settings:new JsonStore(file),image,theme});
+  const first=create(true);
+  first.start(false);await first.pending;
+  assert.deepEqual(calls,['shiba','black']);
+  assert.equal(first.state().enabled,true);
+  await first.stop();
+  const next=create(false);
+  next.start(false);await next.pending;
+  assert.deepEqual(calls,['shiba','black','shiba','black']);
+  await next.command({action:'set',patch:{skin:'collie',pointerStyle:'pearl',enabled:false,dot:false,zoom:200}});
+  await next.stop();
+  const persisted=fs.readFileSync(file,'utf8');
+  for(const fresh of [false,true]){
+    const disabled=create(fresh);
+    disabled.start(false);await disabled.pending;
+    const {skin,enabled,dot,pointerStyle,zoom}=disabled.state();
+    assert.deepEqual({skin,enabled,dot,pointerStyle,zoom},{skin:'collie',enabled:false,dot:false,pointerStyle:'pearl',zoom:200});
+    assert.equal(fs.readFileSync(file,'utf8'),persisted);
+    await disabled.stop();
+  }
+  assert.deepEqual(calls,['shiba','black','shiba','black']);
+});
+
+test('Existing profiles without a cursor entry keep the system pointer on upgrade',async()=>{
+  for(const saved of [undefined,null,{}, {enabled:false,skin:'horse',pointerStyle:'cuju'}]){
+    const settings={get:()=>saved,set(){assert.fail('Unwanted preference write')}};
+    const image={show(){assert.fail('Unexpected activation')},hide(){}};
+    const theme={enable(){assert.fail('Unwanted theme')},async disable(){}};
+    const cursor=new CursorCat({dir:'.',freshCursorProfile:false,settings,image,theme});
+    cursor.start(false);await cursor.pending;
+    assert.equal(cursor.state().enabled,false);
+    assert.equal(cursor.state().skin,saved?.skin||'sheep');
+    assert.equal(cursor.state().pointerStyle,saved?.pointerStyle||'black');
+    await cursor.stop();
+  }
+});
+
+test('Only four puppies, sheep, horse and validated custom image IDs are selectable',async t=>{
   const {patch,cat,events,values}=fixture(t);
   const {builtIn,CursorImage}=require('../lib/cursor-image');
   await patch({enabled:true,zoom:125,dot:false});
@@ -48,6 +94,7 @@ test('Only sheep, horse and validated custom image IDs are selectable',async t=>
   }
   assert.equal(builtIn('sheep'),true);
   assert.equal(builtIn('horse'),true);
+  for(const id of pups)assert.equal(builtIn(id),true);
   assert.equal(values.cursorCat.zoom,125);
   assert.equal(cat.state().skin,'sheep');
   assert.deepEqual(events,['sheep']);
@@ -71,12 +118,12 @@ test('Cursor: launch skin, sizes and interaction preferences round trip',async t
   assert.equal(image.win,false);
 });
 
-test('Both zodiac skins support six persisted sizes and retain the 72 DIP default',async t=>{
+test('All six companions support six persisted sizes and retain the 72 DIP default',async t=>{
   const {cat,patch,values,image,opts}=fixture(t);
   for(const zoom of [undefined,0,175,300,'200'])assert.equal(normalize({zoom}).zoom,100);
   assert.equal(cat.state().zoom,100);
   await patch({enabled:true});
-  for(const skin of ['sheep','horse']){
+  for(const skin of [...pups,'sheep','horse']){
     for(const [zoom,size] of [[75,54],[100,72],[125,90],[150,108],[200,144],[250,180]]){
       await patch({skin,zoom});
       assert.deepEqual([cat.state().zoom,values.cursorCat.zoom,image.props.size],[zoom,zoom,size]);

@@ -84,6 +84,7 @@ function bootstrap() {
   app.on('web-contents-created',(_event,contents)=>contents.on('dom-ready',()=>sendGlass(contents)));
 
   // ---------- 设置与密钥 ----------
+  const freshCursorProfile = !require('node:fs').existsSync(paths.settingsFile());
   const settings = new JsonStore(paths.settingsFile(), {
     pet: { style: PETS[0].id, size: 72, alwaysOnTop: true, position: null },
     llm: { baseUrl: '', model: '', systemPrompt: '' },
@@ -2001,7 +2002,7 @@ function bootstrap() {
     }
     if(supportsGameMode){
       const {CursorCat}=require('./lib/cursor-cat');
-      cursorCat=new CursorCat({electron:require('electron'),settings,dir:paths.dataDir(),
+      cursorCat=new CursorCat({freshCursorProfile,electron:require('electron'),settings,dir:paths.dataDir(),
         pick:async options=>(await dialog.showOpenDialog(options)).filePaths[0],
         changed:value=>{if(alive(workbarWin))workbarWin.webContents.send('cursorCat:changed',value);}});
 

@@ -1,7 +1,9 @@
 'use strict';
 (() => {
-  const breeds = {sheep:'青玉羊',horse:'举步马'};
-  const descriptions = {sheep:'十二岁兽 · 未羊',horse:'十二岁兽 · 午马'};
+  const puppies = {shiba:'栗子',tianyuan:'阿黄',shepherd:'黑麦',collie:'墨点'};
+  const zodiac = {sheep:'青玉羊',horse:'举步马'};
+  const breeds = {...puppies,...zodiac};
+  const descriptions = {shiba:'柴犬',tianyuan:'中华田园犬',shepherd:'德国牧羊犬',collie:'边境牧羊犬',sheep:'未羊',horse:'午马'};
   // Upcoming characters are informational only, with no selection IDs or artwork.
   const upcoming = ['银鼠','铜牛','绣虎','月兔','云龙','琉蛇','灵猴','朱鸡','陶犬','粉豚'];
   const sliders = [
@@ -16,11 +18,13 @@
       '<path fill="#823b26" d="M11 8Q8 4 9 1A12 12 0 0 1 20 3Q15 3 11 8M11 8Q20 7 24 13A12 12 0 0 1 17 23Q20 16 11 8M11 8Q5 16 9 24A12 12 0 0 1 0 13Q3 9 11 8"/>'+
       '<path fill="none" stroke="#f8dc97" stroke-width="1.35" d="M9 1Q8 4 11 8Q20 16 17 23M20 3Q15 3 11 8Q5 16 9 24M0 13Q3 9 11 8Q20 7 24 13"/>'+
       '<circle cx="11" cy="8" r="2" fill="#ffdf99"/></svg>'],
-    ['pearl','白玉珠','<img class="cc-ball" src="../cursor-image/white-jade.png" alt="" draggable="false">','云纹'],
+    ['pearl','白玉云纹珠','<img class="cc-ball" src="../cursor-image/white-jade.png" alt="" draggable="false">','云纹'],
   ];
+  const textHint='进入输入框、移到文字上或打字时自动收起，移开并停止输入后恢复。';
+  const lockHint='按住 Alt + 左键并保持静止 0.6 秒可锁定收起，再次长按放出。';
   const interactions = [
     ['dot','球形指针','开启后替换系统箭头，自动适配文字、链接、忙碌等 16 种场景。按 Ctrl+Alt+Shift+K 恢复系统指针。'],
-    ['avoidText','文字避让','进入输入框、移到文字上或打字时自动收起，移开并停止输入后恢复。按住 Alt + 左键并保持静止 0.6 秒可锁定收起，再次长按放出。'],
+    ['avoidText','文字避让',textHint+lockHint],
     ['jump','删除键轻跳','按 Delete 或 Backspace 时轻跳，不影响正常编辑。'],
   ];
   function el(tag, cls, label) {
@@ -30,11 +34,12 @@
     return node;
   }
 
-  // Reuse the live cursor’s hover pose for both the picker and the avatar.
+  // The picker and header share the same full resolution portrait.
   function portrait(skin, image) {
     const img = el('img');
     const breed = Object.hasOwn(breeds,skin) ? skin : 'sheep';
-    img.src = image?.thumbnail || '../cursor-image/zodiac/'+breed+'/hover.png';
+    img.src = image?.thumbnail || (Object.hasOwn(puppies,breed)?
+      '../cursor-image/puppies/'+breed+'.png':'../cursor-image/zodiac/'+breed+'/hover.png');
     img.alt = '';
     img.draggable = false;
     return img;
@@ -42,15 +47,18 @@
 
   window.createCursorCatCard = () => {
     const root = el('section','card cursor-cat');
-    root.setAttribute('aria-label','十二岁兽鼠标系统');
+    root.setAttribute('aria-label','个性光标');
     root.innerHTML = [
-      '<div class="cc-header"><div class="cc-avatar"></div><div class="cc-title"><h3>十二岁兽鼠标系统</h3>',
+      '<div class="cc-header"><div class="cc-avatar"></div><div class="cc-title"><h3>个性光标</h3>',
       '<div class="cc-state" role="status">读取中…</div></div>',
       '<button type="button" class="cc-expand" aria-controls="cursor-options" aria-expanded="true">收起</button>',
-      '<label class="toggle cc-master"><input type="checkbox" role="switch" aria-label="启用十二岁兽鼠标系统" disabled><span class="track"></span><span class="knob"></span></label></div>',
+      '<label class="toggle cc-master"><input type="checkbox" role="switch" aria-label="启用个性光标" disabled><span class="track"></span><span class="knob"></span></label></div>',
       '<div class="cc-error" role="alert" hidden></div>',
       '<div id="cursor-options">',
-      '<div class="cc-palette"><div class="cc-choices" role="radiogroup" aria-label="皮肤"><div class="cc-breeds"></div></div></div>',
+      '<div class="cc-palette"><div class="cc-choices" role="radiogroup" aria-label="光标形象">',
+      '<div class="cc-family" id="cc-puppies-label">小狗伙伴</div><div class="cc-breeds cc-puppies" role="group" aria-labelledby="cc-puppies-label"></div>',
+      '<div class="cc-family" id="cc-zodiac-label">十二岁兽</div><div class="cc-breeds cc-zodiac" role="group" aria-labelledby="cc-zodiac-label"></div>',
+      '<div class="cc-family cc-own" id="cc-own-label">自定义图片</div></div></div>',
       '<div class="cc-native"><div class="cc-size">形象大小<div class="cc-zooms" role="group" aria-label="形象大小"></div></div>',
       '<div class="cc-activities"><div class="cc-checks"></div><span class="cc-hint" id="cc-hint-yarn"></span></div></div>',
       '<div class="cc-custom" hidden><div class="cc-ranges"></div>',
@@ -108,7 +116,7 @@
       drawer.inert=true;
       try {
         const value=await window.api.cursorCat(command);
-        if (!value) throw Error('十二岁兽鼠标系统暂时不可用，请稍后重试。');
+        if (!value) throw Error('个性光标暂时不可用，请稍后重试。');
         if (request===revision) render(value);
       } catch(e) {
         if (current) render(current);
@@ -173,8 +181,9 @@
       btn.innerHTML=art;
       const caption=el('span','cc-pointer-name',name);
       if(material) {
-        caption.prepend(el('span','cc-material',material));
-        btn.title=material+name;
+        const [before,after]=name.split(material);
+        caption.replaceChildren(before,el('span','cc-material',material),after);
+        btn.title=name;
         btn.setAttribute('aria-label',btn.title);
       }
       btn.append(caption,window.ReiconFilled.create('CheckCircle',15));
@@ -230,7 +239,8 @@
       }
       parent.append(btn);
     }
-    for (const [id,name] of Object.entries(breeds)) addChoice($('.cc-breeds'),id,name);
+    for (const [id,name] of Object.entries(puppies)) addChoice($('.cc-puppies'),id,name);
+    for (const [id,name] of Object.entries(zodiac)) addChoice($('.cc-zodiac'),id,name);
     const pick=button('导入图片','cc-import',()=>send({action:'import'}));
     pick.prepend(window.ReiconFilled.create('Add',16));
     pick.title='支持 12 MB 以内的 PNG、WebP、JPG，建议使用透明背景';
@@ -279,7 +289,15 @@
       for(const btn of root.querySelectorAll('[data-zoom]'))btn.setAttribute('aria-pressed',String(+btn.dataset.zoom===s.zoom));
       for(const [key] of checks)$('input[name="'+key+'"]').checked=!!s[key];
       for(const [key] of interactions)$('input[name="'+key+'"]').checked=s[key]!==false;
-      $('#cc-hint-yarn').textContent=s.dot===false?'闲时会拨动玩具球，系统箭头保持不变。':'闲时会直接拨动指针球。左右键分别拍蹄，按住左键推球，连续绕圈会转晕。';
+      const puppy=Object.hasOwn(puppies,s.skin);
+      const play=s.dot===false?'闲时拨动玩具球，保留系统箭头。':'闲时直接拨动指针球。';
+      $('#cc-hint-yarn').textContent=(s.yarn?play:'')+(puppy?
+        '左击顶球，右击歪头，连按右键作揖。中键扑球，滚轮翻滚。左键拖动追骨头，松手叼住。':
+        '左右键分别拍蹄，按住左键推球，连续绕圈会转晕。');
+      $('#cc-hint-avoidText').textContent=(puppy?
+        '进入输入框、打字或拖选文字时自动收起，移开并停止输入后恢复。靠近屏幕边缘时，小狗会调整位置。':textHint)+lockHint;
+      $('#cc-label-jump').textContent=puppy?'删除后轻跳':'删除键轻跳';
+      $('#cc-hint-jump').textContent=puppy?'在斐墨助手中删除剪贴板记录、笔记或配色后，小狗会轻跳。':'按 Delete 或 Backspace 时轻跳，不影响正常编辑。';
       const style=pointers.some(([id])=>id===s.pointerStyle)?s.pointerStyle:'black';
       for (const btn of picker.children) {
         const checked=btn.dataset.pointerStyle===style;

@@ -6,11 +6,11 @@ const {PassThrough}=require('node:stream');
 const {CursorCat,normalize}=require('../lib/cursor-cat');
 const {CursorImage}=require('../lib/cursor-image');
 
-test('Sheep and black are independent defaults, without changing saved choices or switches',async()=>{
+test('Legacy fallbacks stay independent without changing existing skin, pointer or switches',async()=>{
   assert.deepEqual([normalize().skin,normalize().pointerStyle,normalize().dot,normalize().enabled],['sheep','black',true,false]);
   assert.equal(normalize({skin:'sheep'}).pointerStyle,'black');
   assert.equal(normalize({pointerStyle:'pearl'}).skin,'sheep');
-  for(const skin of ['sheep','horse'])for(const pointerStyle of ['cuju','pearl','black']){
+  for(const skin of ['shiba','tianyuan','shepherd','collie','sheep','horse'])for(const pointerStyle of ['cuju','pearl','black']){
     const prefs={enabled:true,skin,pointerStyle,yarn:false,dot:false,avoidText:false,zoom:125};
     const settings={get:()=>prefs,set(){assert.fail('No migration for a selectable skin')}};
     const image={show(options){this.last=options},hide(){}};
@@ -22,7 +22,7 @@ test('Sheep and black are independent defaults, without changing saved choices o
   }
 });
 
-test('First launch leaves the desktop alone and idle play never adds a second ball',async t=>{
+test('An existing empty preference leaves the desktop alone and idle play never adds a second ball',async t=>{
   const calls=[];
   const theme={async enable(style){calls.push(style)},async disable(){calls.push('off')}};
   const image=new CursorImage({});
