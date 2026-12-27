@@ -85,10 +85,17 @@ async function run() {
       document.querySelectorAll('${selector}[tabindex="0"]').length]`),[value,value,value,1]);
   };
   const checkLayout=async()=>{
-    const overflow=await evaluate(`Array.from(document.querySelectorAll('.cursor-cat,.cc-header,.cc-palette,.cc-breeds,.cc-choice,.cc-coming,.cc-coming ul,.cc-zooms,.cc-ranges,.cc-native,.cc-confirm,.cc-interactions,.cc-interaction,.cc-checks,.cc-pointer,.cc-pointers,.cc-pointer-option'))
+    const overflow=await evaluate(`Array.from(document.querySelectorAll('.cursor-cat,.cc-header,.cc-palette,.cc-breeds,.cc-choice,.cc-coming,.cc-coming ul,.cc-size,.cc-zooms,.cc-zoom,.cc-ranges,.cc-native,.cc-confirm,.cc-interactions,.cc-interaction,.cc-checks,.cc-pointer,.cc-pointers,.cc-pointer-option'))
       .filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className)`);
     assert.deepEqual(overflow,[]);
     assert.ok(await evaluate('document.querySelector(".cursor-cat").clientWidth>100'));
+    assert.ok(await evaluate(`[...document.querySelectorAll('.cc-breeds .cc-choice')].every(b=>{
+      const r=b.getBoundingClientRect(),title=b.querySelector('.cc-name'),picture=b.querySelector('img');
+      const label=title.getBoundingClientRect(),img=picture.getBoundingClientRect();
+      return b.checkVisibility() && title.scrollWidth<=title.clientWidth+1 &&
+        label.left>=r.left && label.right<=r.right && img.left>=r.left && img.right<=r.right &&
+        (img.right<=label.left+1 || img.bottom<=label.top+1);
+    })`),'Each animal needs an unobstructed caption');
   };
   for(const width of [1040,740,420,320]) {
     win.setSize(width,820);await wait(180);
@@ -96,6 +103,7 @@ async function run() {
     assert.equal(await query('#cursor-options','checkVisibility()'),true);
     assert.equal(await query('.cc-master input','checked'),false);
     assert.equal(await query('[data-skin=sheep]','checkVisibility()'),true);
+    assert.equal(await query('[data-skin=horse]','checkVisibility()'),true);
     await click('.cc-expand');
     assert.equal(await query('#cursor-options','checkVisibility()'),false);
     await click('.cc-master input');
@@ -105,13 +113,19 @@ async function run() {
     assert.equal(await query('input[name=avoidText]','checked'),true);
     assert.equal(await query('#cc-label-avoidText','textContent'),'文字避让');
     assert.match(await query('#cc-hint-avoidText','textContent'),/进入输入框.*打字时自动收起.*停止输入后恢复.*按住 Alt \+ 左键并保持静止 0\.6 秒可锁定收起.*再次长按放出/);
-    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-choice'),b=>b.dataset.skin)"),['sheep']);
-    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-breeds .cc-name'),b=>b.textContent)"),['青玉羊']);
+    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-choice'),b=>b.dataset.skin)"),['sheep','horse']);
+    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-breeds .cc-name'),b=>b.textContent)"),['青玉羊','举步马']);
+    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-breeds .cc-release'),b=>b.textContent)"),['十二岁兽 · 未羊','十二岁兽 · 午马']);
     assert.equal(await query('#cc-coming-label','textContent'),'十二岁兽 · 待发布');
     assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-coming li'),item=>item.textContent)"),
-      ['银鼠','铜牛','绣虎','月兔','云龙','琉蛇','木驹','灵猴','朱鸡','陶犬','粉豚']);
+      ['银鼠','铜牛','绣虎','月兔','云龙','琉蛇','灵猴','朱鸡','陶犬','粉豚']);
     assert.equal(await evaluate("document.querySelectorAll('.cc-coming :is(button,img,input,[role=radio],[tabindex],[data-skin])').length"),0);
     assert.equal(await query('.cc-state','textContent'),'跟随中 · 青玉羊');
+    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-zoom'),b=>b.textContent)"),
+      ['75%','100%','125%','150%','200%','250%']);
+    assert.equal(await query('.cc-zoom[aria-pressed=true]','dataset.zoom'),'100');
+    assert.ok(await evaluate(`[...document.querySelectorAll('.cc-zoom')].every(b=>
+      b.checkVisibility() && b.clientHeight>=28 && b.clientWidth>=38)`));
     assert.equal(await query('#cc-label-jump','textContent'),'删除键轻跳');
     assert.equal(await query('#cc-label-dot','textContent'),'球形指针');
     assert.match(await query('#cc-hint-dot','textContent'),/文字.*链接.*忙碌.*16 种场景/);
@@ -136,6 +150,9 @@ async function run() {
     await evaluate("Promise.all([...document.querySelectorAll('.cc-breeds img')].map(img=>img.decode()))");
     await evaluate('document.querySelector(".cursor-cat").scrollIntoView({block:"start"})');
     await shot('sheep-black-'+width);
+    await click("[data-zoom='200']");
+    assert.equal(await evaluate('catState.zoom'),200);
+    assert.equal(await query('.cc-zoom[aria-pressed=true]','dataset.zoom'),'200');
     await click('[data-pointer-style=pearl]');
     await click('input[name=yarn]');
     assert.deepEqual(await evaluate('[catState.pointerStyle,catState.dot,catState.yarn]'),['pearl',true,false]);
@@ -152,15 +169,22 @@ async function run() {
     assert.ok(await evaluate(`[...document.querySelectorAll('.cc-breeds img')].every(img=>
       img.naturalWidth===512 && img.naturalHeight===512 && img.clientWidth>=46 &&
       img.src.endsWith('/cursor-image/zodiac/'+img.parentNode.dataset.skin+'/hover.png'))`));
+    await selectByKey('ArrowRight','horse');
+    assert.equal(await query('.cc-state','textContent'),'跟随中 · 举步马');
+    assert.equal(await query('.cc-avatar img','src'),await query('[data-skin=horse] img','src'));
     await selectByKey('ArrowRight','sheep');
-    await selectByKey('End','sheep');
-    assert.equal(await query('.cc-avatar img','src'),await query('[data-skin=sheep] img','src'));
+    await selectByKey('End','horse');
+    assert.equal(await evaluate('catState.pointerStyle'),'pearl');
+    assert.equal(await query('.cc-zoom[aria-pressed=true]','dataset.zoom'),'200');
     for (const key of ['compact','sound']) {
       await click('input[name='+key+']');
       assert.equal(await evaluate('catState.'+key),true);
       await click('input[name='+key+']');
     }
     await click("[data-zoom='125']");
+    assert.equal(await evaluate('catState.zoom'),125);
+    await click("[data-zoom='250']");
+    assert.equal(await query('.cc-zoom[aria-pressed=true]','dataset.zoom'),'250');
     await click('input[name=dot]');
     assert.equal(await query('input[name=yarn]','disabled'),false);
     assert.equal(await query('input[name=yarn]','checked'),true);
@@ -169,7 +193,7 @@ async function run() {
     await click('[data-pointer-style=cuju]');
     assert.deepEqual(await evaluate('[catState.pointerStyle,catState.dot,catState.yarn]'),['cuju',false,false]);
     await click('input[name=dot]');
-    assert.deepEqual(await evaluate('[catState.enabled,catState.skin,catState.zoom,catState.yarn]'),[true,'sheep',125,false]);
+    assert.deepEqual(await evaluate('[catState.enabled,catState.skin,catState.zoom,catState.yarn]'),[true,'horse',250,false]);
     assert.equal(await query('.cc-confirm','checkVisibility()'),false);
     await checkLayout();
     await evaluate('document.querySelector(".cursor-cat").scrollIntoView({block:"center"})');
@@ -191,7 +215,7 @@ async function run() {
     await query('.cc-avatar img','decode()');
     assert.equal(await query('.cc-avatar img','naturalWidth'),40);
     assert.equal(await query('.cc-avatar img','src'),await evaluate('catState.images[0].thumbnail'));
-    await selectByKey('ArrowLeft','sheep');
+    await selectByKey('ArrowLeft','horse');
     await selectByKey('ArrowRight','pic');
     await selectByKey('Home','sheep');
     await selectByKey('End','pic');
@@ -225,6 +249,8 @@ async function run() {
     assert.equal(await evaluate('catState.images.length'),0);
     assert.equal(await query('.cc-choice[aria-checked=true]','dataset.skin'),'sheep');
     assert.equal(await query('.cc-native','checkVisibility()'),true);
+    assert.equal(await query('.cc-zoom[aria-pressed=true]','dataset.zoom'),'250');
+    await click("[data-zoom='100']");
     assert.equal(await query('input[name=avoidText]','checked'),true);
     await click('input[name=dot]');
     assert.equal(await query('input[name=yarn]','checked'),false);
@@ -237,15 +263,23 @@ async function run() {
     assert.deepEqual(await evaluate('petActions'),[]);
   }
   await evaluate('document.documentElement.dataset.theme="dark"');
-  for (const width of [1040,420]) {
+  for (const width of [1040,740,420,320]) {
     win.setSize(width,820);await wait(180);
+    const skin=width===740||width===420?'sheep':'horse';
+    await click('[data-skin='+skin+']');
+    const zoom=skin==='horse'?250:200;
+    await click("[data-zoom='"+zoom+"']");
+    assert.equal(await query('.cc-zoom[aria-pressed=true]','dataset.zoom'),String(zoom));
     await click(width===1040?'[data-pointer-style=pearl]':'[data-pointer-style=cuju]');
     await checkLayout();
+    assert.equal(await query('.cc-choice[aria-checked=true]','dataset.skin'),skin);
+    assert.equal(await query('.cc-master input','checked'),false);
+    assert.equal(await query('.cc-avatar img','src'),await query('[data-skin='+skin+'] img','src'));
     assert.equal(await query('.cc-pointer-option[aria-checked=true]','dataset.pointerStyle'),width===1040?'pearl':'cuju');
-    await evaluate('document.querySelector(".cc-pointers").scrollIntoView({block:"center"})');
-    await shot(width===1040?'dark':'dark-narrow');
+    await evaluate('document.querySelector(".cursor-cat").scrollIntoView({block:"start"})');
+    await shot('dark-'+width);
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS cursor settings 1040/740/420/320, light/dark, sheep, keyboard navigation, import, avoidText, dot, black/cuju/pearl, play preference, jump, theme errors, sliders, pause, removal, pet independence');
+  console.log('PASS cursor settings 1040/740/420/320, light/dark, sheep/horse, keyboard navigation, import, avoidText, dot, black/cuju/pearl, play preference, jump, theme errors, sliders, pause, removal, pet independence');
 }
 run().then(()=>app.exit(0),error=>{console.error(error);app.exit(1);});

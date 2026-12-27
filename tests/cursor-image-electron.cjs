@@ -115,7 +115,7 @@ async function run() {
             const img=new Image();
             img.src='views/'+skin+'-'+key+'-'+String(view).padStart(2,'0')+'.webp';
             await img.decode();
-            if(img.naturalWidth!==1152||img.naturalHeight!==1152)throw Error('Invalid view '+img.src);
+            if(img.naturalWidth!==3072||img.naturalHeight!==3072)throw Error('Invalid view '+img.src);
             bank.fill(img,view,view+8);
           }
           actor.play(key,0,true);
@@ -177,10 +177,14 @@ async function run() {
     await wait(280);
   }
   follower.readMenu=()=>false;
-  await assert.rejects(follower.show({...config,image:null,skin:'horse'}),/皮肤/);
+  await follower.show({...config,image:null,skin:'horse',size:96,yarn:true});
+  await assertZodiac('horse');
+  await wait(150);
+  assert.ok(await pixels()>700,'horse overlay must render in the same window');
+  await assert.rejects(follower.show({...config,image:null,skin:'dragon'}),/皮肤/);
   await wait(135);
-  assert.equal(await get('document.body.dataset.coat'),'sheep');
-  assert.ok(await pixels()>700,'an unavailable skin cannot replace the active sheep');
+  assert.equal(await get('document.body.dataset.coat'),'horse');
+  assert.ok(await pixels()>700,'an unavailable skin cannot replace the active horse');
   pointer.x+=184;pointer.y+=95;await wait(190);
   assert.equal(await get("document.body.dataset.compact"),'no');
   await follower.show({...config,image:null,skin:'sheep',size:72,yarn:false});

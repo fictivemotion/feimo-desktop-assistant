@@ -10,8 +10,8 @@ test('Sheep and black are independent defaults, without changing saved choices o
   assert.deepEqual([normalize().skin,normalize().pointerStyle,normalize().dot,normalize().enabled],['sheep','black',true,false]);
   assert.equal(normalize({skin:'sheep'}).pointerStyle,'black');
   assert.equal(normalize({pointerStyle:'pearl'}).skin,'sheep');
-  for(const pointerStyle of ['cuju','pearl','black']){
-    const prefs={enabled:true,skin:'sheep',pointerStyle,yarn:false,dot:false,avoidText:false,zoom:125};
+  for(const skin of ['sheep','horse'])for(const pointerStyle of ['cuju','pearl','black']){
+    const prefs={enabled:true,skin,pointerStyle,yarn:false,dot:false,avoidText:false,zoom:125};
     const settings={get:()=>prefs,set(){assert.fail('No migration for a selectable skin')}};
     const image={show(options){this.last=options},hide(){}};
     const cat=new CursorCat({dir:'.',settings,image});
@@ -44,8 +44,8 @@ test('First launch leaves the desktop alone and idle play never adds a second ba
   assert.deepEqual([image.config.yarn,image.config.toy],[true,true]);
   await set({yarn:false});
   assert.deepEqual([image.config.yarn,image.config.toy],[false,false]);
-  await set({dot:true,skin:'sheep',pointerStyle:'pearl'});
-  assert.deepEqual([image.config.coat,image.config.yarn,image.config.toy],['sheep',false,false]);
+  await set({dot:true,skin:'horse',pointerStyle:'pearl'});
+  assert.deepEqual([image.config.coat,image.config.yarn,image.config.toy],['horse',false,false]);
   assert.equal(calls.at(-1),'pearl');
 });
 

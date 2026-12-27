@@ -1,9 +1,9 @@
 'use strict';
 (() => {
-  const breeds = {sheep:'青玉羊'};
-  const descriptions = {sheep:'十二岁兽 · 未羊'};
+  const breeds = {sheep:'青玉羊',horse:'举步马'};
+  const descriptions = {sheep:'十二岁兽 · 未羊',horse:'十二岁兽 · 午马'};
   // Upcoming characters are informational only, with no selection IDs or artwork.
-  const upcoming = ['银鼠','铜牛','绣虎','月兔','云龙','琉蛇','木驹','灵猴','朱鸡','陶犬','粉豚'];
+  const upcoming = ['银鼠','铜牛','绣虎','月兔','云龙','琉蛇','灵猴','朱鸡','陶犬','粉豚'];
   const sliders = [
     ['size','图片大小',24,128,' px'], ['offset','指针间距',8,96,' px'],
     ['follow','跟随速度',1,100,'%'], ['opacity','不透明度',30,100,'%'],
@@ -142,7 +142,7 @@
     window.addEventListener('focus',refreshState);
     function set(key,value) { return send({action:'set',patch:{[key]:value}}); }
     master.onchange=()=>set('enabled',master.checked);
-    for (const zoom of [75,100,125,150]) {
+    for (const zoom of [75,100,125,150,200,250]) {
       const btn=button(zoom+'%','cc-zoom',()=>set('zoom',zoom));
       btn.dataset.zoom=zoom;
       $('.cc-zooms').append(btn);

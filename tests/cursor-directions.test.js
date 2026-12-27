@@ -7,8 +7,8 @@ const sharp=require('sharp');
 const {ZodiacMotion}=require('../renderer/cursor-image/motion');
 
 const folder=path.join(__dirname,'../renderer/cursor-image/views');
-const tile=144, count=64, directions=24;
-const pitch=tile+2, mask=new Uint8Array(pitch*pitch), queue=new Uint16Array(tile*tile);
+const tile=384, count=64, directions=24;
+const pitch=tile+2, mask=new Uint8Array(pitch*pitch), queue=new Uint32Array(tile*tile);
 const offsets=[-pitch-1,-pitch,-pitch+1,-1,1,pitch-1,pitch,pitch+1];
 const p90=values=>[...values].sort((a,b)=>a-b)[Math.floor(values.length*.9)];
 const pad=i=>String(i).padStart(2,'0');
@@ -92,7 +92,7 @@ async function checkAtlas(prefix,view){
   for(const [i,{change,shift}] of steps.entries()){
     const pair=name+' '+i+'→'+((i+1)%count);
     assert.ok(change>.0001,pair+' repeated a pose');
-    assert.ok(change<=limit && shift<3.5,pair+' discontinuity '+change.toFixed(4)+', shift '+shift.toFixed(2));
+    assert.ok(change<=limit && shift<3.5*tile/144,pair+' discontinuity '+change.toFixed(4)+', shift '+shift.toFixed(2));
   }
   // Retain three samples per heading, releasing the decoded sheet and other cells.
   return {samples:[frames[3],frames[24],frames[45]],wrap:steps.at(-1).change};
@@ -142,13 +142,34 @@ for(const skin of ZodiacMotion.skins)for(const gait of ['move','dash','drag']){
 }
 
 test('both hoof taps, pushing and the fall use intact full-body poses at all 24 angles',async()=>{
-  for(let view=0;view<24;view++){
-    const play=await readAtlas('sheep',view,5,path.join(folder,'../play'));
-    const fall=await readAtlas('sheep',view,4,path.join(folder,'../fall'));
+  for(const skin of ZodiacMotion.skins)for(let view=0;view<24;view++){
+    const play=await readAtlas(skin,view,5,path.join(folder,'../play'));
+    const fall=await readAtlas(skin,view,4,path.join(folder,'../fall'));
     assert.ok(difference(play[0],fall[0]).change<.02,'neutral anchor differs at '+view);
     for(const pair of [[0,8],[0,16],[8,16],[0,24]]){
       assert.ok(difference(play[pair[0]],play[pair[1]]).change>.01,'identical play poses '+pair+' at '+view);
     }
     assert.ok(difference(fall[0],fall[15]).change>.15,'missing fall at '+view);
   }
+});
+
+test('compact turning sheets include every 192 px gait frame at every angle',async()=>{
+  const compact=path.join(folder,'../compact'),side=192;
+  const expected=[];
+  for(const skin of ZodiacMotion.skins)for(const gait of ['move','dash','drag']){
+    for(let v=0;v<directions;v++){
+      const name=skin+'-'+gait+'-'+pad(v)+'.webp';
+      expected.push(name);
+      const atlas=sharp(path.join(compact,name));
+      const info=await atlas.metadata();
+      assert.deepEqual([info.format,info.width,info.height,info.hasAlpha],['webp',8*side,8*side,true],name);
+      const mask=await atlas.extractChannel('alpha').raw().toBuffer();
+      const area=new Uint32Array(count);
+      for(let y=0;y<8*side;y++)for(let x=0;x<8*side;x++){
+        if(mask[y*8*side+x]>=32)area[Math.floor(y/side)*8+Math.floor(x/side)]++;
+      }
+      for(const [index,ink] of area.entries())assert.ok(ink>side*side*.06,name+' nearly empty cell '+index);
+    }
+  }
+  assert.deepEqual(fs.readdirSync(compact).sort(),expected.sort());
 });

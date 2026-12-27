@@ -81,8 +81,8 @@
   class ZodiacMotion {
     static events = events;
     // Only skins with an installed 24-view atlas belong in the asset loader.
-    static skins = Object.freeze(['sheep']);
-    static kinds = Object.freeze(['sheep','horse']);
+    static skins = Object.freeze(['sheep','horse']);
+    static kinds = ZodiacMotion.skins;
 
     constructor(skin, now=0) {
       if (!ZodiacMotion.kinds.includes(skin)) throw RangeError('Unknown zodiac skin');

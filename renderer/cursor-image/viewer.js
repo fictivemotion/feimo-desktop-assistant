@@ -21,12 +21,12 @@
     animation=0;
     if(!actor||hidden||!images.hover)return;
     const now=performance.now();
-    const pixels=Math.round(Math.min(432,Math.max(120,innerWidth*devicePixelRatio*2)));
+    const state=actor.sample(now,reduced.matches);
+    if(images.focus?.(state)===false){request();return;}
+    const pixels=Math.round(Math.min(512,Math.max(160,innerWidth*devicePixelRatio*2)));
     if(view.width!==pixels||view.height!==pixels)view.width=view.height=pixels;
     ctx.setTransform(pixels/512,0,0,pixels/512,0,0);
     ctx.clearRect(0,0,512,512);
-    const state=actor.sample(now,reduced.matches);
-    images.focus?.(state);
     view.dataset.view=String(state.view??0);
     state.yarn=document.body.dataset.toy==='on';
     state.reach=reach;
@@ -34,6 +34,19 @@
     if(view.dataset.action!==state.event)view.dataset.action=state.event;
     if(state.next===0)request();
     else if(Number.isFinite(state.next))delay=setTimeout(request,state.next);
+  }
+
+  // HTMLImageElement.decode() can still leave a 9 MP WebP decode on the
+  // first draw. Decode the local bytes into a ready-to-draw bitmap off-thread.
+  function readSheet(url){
+    return new Promise((resolve,reject)=>{
+      const xhr=new XMLHttpRequest();
+      xhr.open('GET',url);
+      xhr.responseType='blob';
+      xhr.onload=()=>xhr.status<400&&xhr.response?.size?resolve(xhr.response):reject(Error('empty sheet'));
+      xhr.onerror=()=>reject(Error('unreadable sheet'));
+      xhr.send();
+    });
   }
 
   async function load(name,bank) {
@@ -53,32 +66,49 @@
     };
     await decode('hover');
     if(bank!==images)return;
-    // Decode only the visible arc. A complete movement sheet is about
-    // five MiB decoded; never keep all 96 sheets resident in the renderer.
+    // A full 384 px gait sheet takes 36 MiB decoded. Use the prefiltered
+    // 192 px set for small, rapidly changing views and bound decoded bytes.
     const recent=new Map(),loading=new Map(),failed=new Set();
-    let wanted;
+    let wanted,since=0,bytes=0,waiting;
+    const moving=['move','drag','dash'];
     for(const key of ['move','dash','drag','keys','play','fall'])bank[key+'Atlas']=new Array(24);
-    async function fetchView(key,slot){
+    function release(id){
+      const entry=recent.get(id);
+      if(!entry)return;
+      entry.deck[entry.slot].close();
+      entry.deck[entry.slot]=null;
+      bytes-=entry.size;
+      recent.delete(id);
+    }
+    bank.dispose=()=>{for(const id of recent.keys())release(id);};
+    async function fetchView(key,slot,compact=false){
+      const gait=moving.includes(key);
       const id=key+'-'+String(slot).padStart(2,'0');
       const deck=bank[key+'Atlas'];
-      if(deck[slot]){
+      const side=gait?(compact?1536:3072):key==='play'?1920:1536;
+      if(deck[slot]?.width>=side){
         const record=recent.get(id);
         recent.delete(id);recent.set(id,record);return;
       }
       if(loading.has(id))return loading.get(id);
-      if(failed.has(id)||loading.size>=8)return;
+      if(failed.has(id)||loading.size>=4)return;
       const task=(async()=>{
-        const asset=new Image();
-        asset.src=(key==='play'||key==='fall')?key+'/'+name+'-'+id.slice(-2)+'.webp':'views/'+name+'-'+id+'.webp';
+        const url=(key==='play'||key==='fall')?key+'/'+name+'-'+id.slice(-2)+'.webp':(compact?'compact/':'views/')+name+'-'+id+'.webp';
         try{
-          await asset.decode();
+          const blob=await readSheet(url);
           if(bank!==images)return;
-          if(asset.width!==((key==='keys'||key==='fall')?576:key==='play'?720:1152)||asset.height!==asset.width)throw Error('bad sheet');
+          const asset=await createImageBitmap(blob);
+          if(bank!==images){asset.close();return;}
+          if(asset.width!==side||asset.height!==side){asset.close();throw Error('bad sheet');}
+          const size=side*side*4;
+          release(id);
           deck[slot]=asset;
-          recent.set(id,{deck,slot});
-          while(recent.size>10){
+          recent.set(id,{deck,slot,size});bytes+=size;
+          while(bytes>144*1024*1024 || recent.size>10){
             const first=recent.keys().next().value;
-            const old=recent.get(first);old.deck[old.slot]=null;recent.delete(first);
+            const old=recent.get(first);
+            if(first===wanted){recent.delete(first);recent.set(first,old);continue;}
+            release(first);
           }
           if(id===wanted)request();
         }catch{
@@ -94,15 +124,34 @@
     bank.focus=state=>{
       const key=window.ZodiacArt.sheet(state);
       const slot=state.view??0;
-      wanted=key+'-'+String(slot).padStart(2,'0');
-      void fetchView(key,slot);
-      for(const d of [-1,1])void fetchView(key,(slot+d+24)%24);
-      if(key!=='keys')void fetchView('keys',slot);
-      if(key!=='play')void fetchView('play',slot);
+      const id=key+'-'+String(slot).padStart(2,'0');
+      const now=performance.now();
+      if(id!==wanted){wanted=id;since=now;}
+      // Keep both neighboring headings warm while turning. Upgrade only the
+      // current heading in place, without discarding a visible gait frame.
+      const gait=moving.includes(key),settled=now-since>=45;
+      void fetchView(key,slot,gait&&(!settled||innerWidth*devicePixelRatio<=120));
+      for(const d of [-1,1])void fetchView(key,(slot+d+24)%24,gait);
+      if(key==='keys'){
+        void fetchView('play',slot);
+        void fetchView('move',slot,true);
+      }else if(!gait){
+        void fetchView('keys',slot);
+        if(key==='play'&&state.play?.push)void fetchView('drag',slot,true);
+      }
+      else if(key==='move'&&settled)void fetchView('dash',slot,true);
+      // A newly selected action may still be decoding. Retain its preceding
+      // frame briefly instead of flashing the unrelated side-view artwork.
+      const deck=bank[key+'Atlas'];
+      if(!failed.has(id)&&!(key==='play'?deck[slot]:deck.some(Boolean))){
+        waiting??=now;
+        if(now-waiting<85)return false;
+      }else waiting=undefined;
+      return true;
     };
     await Promise.all([
       ...window.ZodiacMotion.events.slice(1).map(key=>decode(key)),
-      ...['keys','move','drag','dash'].map(k=>fetchView(k,0))
+      fetchView('keys',0)
     ]);
     if(bank!==images)return;
     if(!bank.hover)bank.hover=bank.move||bank.drop;
@@ -115,6 +164,7 @@
     if('skin' in data) {
       if(data.skin!==skin) {
         cancel();
+        images?.dispose?.();
         skin=data.skin;
         view.hidden=!skin;
         images=Object.create(null);

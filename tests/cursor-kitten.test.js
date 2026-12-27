@@ -7,9 +7,9 @@ const {solve}=require('../renderer/cursor-image/gait');
 const {followZodiac,contactOffset,CursorImage}=require('../lib/cursor-image');
 const {normalize,CursorCat}=require('../lib/cursor-cat');
 const fs=require('node:fs'), path=require('node:path');
-const zodiac=['sheep'];
+const zodiac=['horse','sheep'];
 
-test('Only the launch sheep ships and the picker agrees with the renderer',async t=>{
+test('The shipped sheep and horse agree with the picker and renderer',async t=>{
   assert.equal(normalize().skin,'sheep');
   const skins=ZodiacMotion.skins;
   assert.deepEqual([...skins].sort(),zodiac);
@@ -40,7 +40,7 @@ test('Only the launch sheep ships and the picker agrees with the renderer',async
 test('The zodiac cursor fits all four corners, handles cross-monitor jumps and stabilizes at the hotspot',()=>{
   for(const scaleFactor of [1,1.25,1.5,2]){
     const display={id:2,scaleFactor,bounds:{x:-1920,y:-250,width:1920,height:1080}};
-    for(const size of [54,72,90,108]){
+    for(const size of [54,72,90,108,144,180]){
       let last;
       for(const x of [-1919,-1,-480])for(const y of [-250,829,136]){
         for(let i=0;i<25;i++)last=followZodiac({x,y},display,{size},last,16);
@@ -55,7 +55,7 @@ test('The zodiac cursor fits all four corners, handles cross-monitor jumps and s
 test('DPI and monitor changes snap to the new bounds and discard the previous heading',()=>{
   const left={id:1,scaleFactor:1,bounds:{x:-1600,y:-250,width:1600,height:1000}};
   const right={id:2,scaleFactor:2,bounds:{x:0,y:0,width:1920,height:1080}};
-  for(const size of [54,72,90,108]){
+  for(const size of [54,72,90,108,144,180]){
     const p=followZodiac({x:-40,y:244},left,{size},null,16);
     const moving=followZodiac({x:-24,y:231},left,{size},p,16);
     assert.ok(moving.ux>0 && moving.uy<0);
@@ -66,8 +66,8 @@ test('DPI and monitor changes snap to the new bounds and discard the previous he
   }
 });
 
-test('a click lifts the sheep off the ground before landing',()=>{
-  for(const skin of ZodiacMotion.skins){
+test('the sheep rehearsal key lifts off before landing',()=>{
+  for(const skin of ['sheep']){
     const m=new ZodiacMotion(skin);
     const pose=t=>choreography(skin,m.sample(t));
     m.play('click',0);
@@ -235,7 +235,7 @@ test('a slow walk never starts backwards or drifts to centre after the final con
 test('visible arc stays inside the monitor without covering the hotspot at edges and drag reversals',()=>{
   const bounds={x:-1440,y:-25,width:1440,height:900};
   const display={id:2,scaleFactor:1.5,bounds};
-  for(const size of [54,72,90,108])for(const dragging of [true,false]){
+  for(const size of [54,72,90,108,144,180])for(const dragging of [true,false]){
     let last;
     for(let i=0;i<720;i++){
       const point={x:-720+Math.round(719*Math.cos(i*.023)),y:425+Math.round(449*Math.sin(i*.043))};
@@ -250,7 +250,7 @@ test('visible arc stays inside the monitor without covering the hotspot at edges
 
 test('a full circle has the same radius in every direction and faces the actual pointer',()=>{
   const display={id:7,scaleFactor:1.25,bounds:{x:-1440,y:-25,width:1440,height:900}};
-  for(const size of [54,72,90,108]){
+  for(const size of [54,72,90,108,144,180]){
     let p,point;
     const visited=new Set();
     for(let i=0;i<361;i++){
@@ -272,18 +272,18 @@ test('a full circle has the same radius in every direction and faces the actual 
 
 test('pushing uses the projected rim through the rear view and never moves the native pointer',()=>{
   const bounds={x:-1440,y:0,width:1440,height:900},display={bounds,id:4,scaleFactor:1.5};
-  for(const size of [54,72,90,108]){
+  for(const skin of zodiac)for(const size of [54,72,90,108,144,180]){
     const point=Object.freeze({x:-800,y:500});
     let before;
     for(let i=0;i<=360;i++){
       const bearing=i*Math.PI/180;
       const last=followZodiac(point,display,{size},null,16,true);
       const p=followZodiac(point,display,{size},{...last,bearing},16,true);
-      const shift=contactOffset(p,null,1,100,bounds);
+      const shift=contactOffset(p,null,1,100,bounds,skin);
       const x=p.x+shift.x+size/2-point.x,y=p.y+shift.y+size/2-point.y;
-      if(before)assert.ok(Math.hypot(x-before.x,y-before.y)<2,'discontinuous push at '+i);
-      if(i===270)assert.ok(Math.abs(y-117*size/512-5.5)<.01);
-      if(i===0)assert.ok(Math.abs(x-208*size/512-5.5)<.01);
+      if(before)assert.ok(Math.hypot(x-before.x,y-before.y)<Math.max(2,2*size/108),'discontinuous push at '+i);
+      if(i===270)assert.ok(Math.abs(y-(skin==='horse'?102:117)*size/512-5.5)<.01);
+      if(i===0)assert.ok(Math.abs(x-(skin==='horse'?206:208)*size/512-5.5)<.01);
       before={x,y};
     }
   }

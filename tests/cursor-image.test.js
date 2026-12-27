@@ -44,7 +44,7 @@ test('each zodiac cursor has 18 transparent event poses and no obsolete renderer
   assert.deepEqual(fs.readdirSync(root).filter(name=>/\.svg$|^kitten\.js$/i.test(name)),[]);
   const poses=['hover','move','dash','turn','click','double','right','hold','drag','drop',
     'wheelUp','wheelDown','delete','undo','copy','paste','rest','wake'];
-  for(const skin of ['sheep']){
+  for(const skin of ['sheep','horse']){
     const dir=path.join(root,'zodiac',skin);
     const files=fs.readdirSync(dir).filter(name=>name.endsWith('.png')).sort();
     assert.deepEqual(files,poses.map(pose=>pose+'.png').sort(),skin);

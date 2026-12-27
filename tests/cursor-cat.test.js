@@ -18,7 +18,7 @@ function fixture(t){
 }
 
 test('Saved legacy skins migrate once to sheep without disabling the cursor or changing preferences',async()=>{
-  for(const skin of ['black','tabby','blue','tangerine','ginger','horse']){
+  for(const skin of ['black','tabby','blue','tangerine','ginger']){
     const images=[{id:'01234567-0123-4123-8123-012345678901',name:'暂时无法读取的图片'}];
     let writes=0,stored={enabled:true,skin,avoidText:true,jump:false,dot:false,compact:false,zoom:150,images};
     const settings={get:()=>stored,set:(key,s)=>{assert.equal(key,'cursorCat');stored=s;writes++}};
@@ -37,20 +37,21 @@ test('Saved legacy skins migrate once to sheep without disabling the cursor or c
   }
 });
 
-test('Only sheep and validated custom image IDs are selectable',async t=>{
+test('Only sheep, horse and validated custom image IDs are selectable',async t=>{
   const {patch,cat,events,values}=fixture(t);
   const {builtIn,CursorImage}=require('../lib/cursor-image');
   await patch({enabled:true,zoom:125,dot:false});
-  for(const skin of ['rat','ox','tiger','rabbit','dragon','snake','horse','monkey','rooster','dog','pig']){
+  for(const skin of ['rat','ox','tiger','rabbit','dragon','snake','monkey','rooster','dog','pig']){
     assert.equal(builtIn(skin),false);
     assert.equal(normalize({skin},[{id:skin}]).skin,'sheep');
     await assert.rejects(patch({skin,zoom:150}),/请选择可用的皮肤/);
   }
   assert.equal(builtIn('sheep'),true);
+  assert.equal(builtIn('horse'),true);
   assert.equal(values.cursorCat.zoom,125);
   assert.equal(cat.state().skin,'sheep');
   assert.deepEqual(events,['sheep']);
-  await assert.rejects(new CursorImage({}).show({skin:'horse'}),/皮肤/);
+  await assert.rejects(new CursorImage({}).show({skin:'dragon'}),/皮肤/);
 });
 
 test('Cursor: launch skin, sizes and interaction preferences round trip',async t=>{
@@ -58,16 +59,32 @@ test('Cursor: launch skin, sizes and interaction preferences round trip',async t
   assert.equal(cat.state().enabled,false);
   assert.equal(cat.state().skin,'sheep');
   assert.equal(cat.state().pointerStyle,'black');
-  const opt={skin:'sheep',zoom:125,sound:true,compact:false,yarn:true};
+  const opt={skin:'horse',zoom:125,sound:true,compact:false,yarn:true};
 
   await patch({enabled:true});
   await patch(opt);
-  assert.deepEqual(events,['sheep','sheep']);
+  assert.deepEqual(events,['sheep','horse']);
   const state=await cat.command({action:'state'});
   for(const key in opt)assert.equal(state[key],opt[key]);
   assert.equal(image.props.size,90);
   await patch({enabled:false});
   assert.equal(image.win,false);
+});
+
+test('Both zodiac skins support six persisted sizes and retain the 72 DIP default',async t=>{
+  const {cat,patch,values,image,opts}=fixture(t);
+  for(const zoom of [undefined,0,175,300,'200'])assert.equal(normalize({zoom}).zoom,100);
+  assert.equal(cat.state().zoom,100);
+  await patch({enabled:true});
+  for(const skin of ['sheep','horse']){
+    for(const [zoom,size] of [[75,54],[100,72],[125,90],[150,108],[200,144],[250,180]]){
+      await patch({skin,zoom});
+      assert.deepEqual([cat.state().zoom,values.cursorCat.zoom,image.props.size],[zoom,zoom,size]);
+      assert.equal(image.props.skin,skin);
+    }
+    const saved=new CursorCat(opts).state();
+    assert.deepEqual([saved.skin,saved.zoom],[skin,250]);
+  }
 });
 
 test('Cursor: game, screen capture, and lock are independent pause reasons',async t=>{
@@ -95,9 +112,12 @@ test('Cursor: image import, hot resize, reload and removal leave originals intac
   assert.ok(!JSON.stringify(values).includes(file));assert.ok(!JSON.stringify(values).includes('unsafe'));
   const restored=new CursorCat(opts).state();
   assert.equal(restored.images.length,1);assert.equal(restored.skin,s.skin);
-  await assert.rejects(patch({skin:'horse'}),/请选择可用的皮肤/);
+  await assert.rejects(patch({skin:'dragon'}),/请选择可用的皮肤/);
   assert.equal(cat.state().skin,s.skin);
-  await patch({skin:'sheep'});
+  await patch({skin:'horse'});
+  assert.equal(image.props.skin,'horse');
+  assert.equal(image.props.image,undefined);
+  assert.equal(new CursorCat(opts).state().skin,'horse');
   await patch({skin:s.skin});
   assert.equal(image.props.skin,s.skin);
   assert.ok(image.props.image.startsWith('data:image/png;base64,'));

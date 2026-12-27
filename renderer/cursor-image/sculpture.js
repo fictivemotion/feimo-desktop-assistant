@@ -215,6 +215,7 @@
     const side=Math.min(512,Math.max(96,Math.round(stage*Math.hypot(matrix.a,matrix.b))));
     if(c.canvas.width!==side) c.canvas.width=c.canvas.height=side;
     c.setTransform(side/stage,0,0,side/stage,0,0);
+    c.imageSmoothingQuality='high';
     c.clearRect(0,0,stage,stage);
     return c;
   }
@@ -259,7 +260,7 @@
     if(atlas){
       const cols=play?5:moving?8:4,tile=atlas.width/cols;
       // One opaque pose at a time. Preserve the exact footfall across turns.
-      let index=play?playKey(s):moving?Math.round(s.phase*64/(2*PI))%64:
+      let index=play?playKey(s):moving?(Math.round(s.phase*64/(2*PI))+(skin==='horse' && key==='drag'?36:0))%64:
         Math.max(0,keyOrder.indexOf(s.braced?'braced':s.frame));
       if(dizzy){
         const t=p.dizzyTime,down=ease((t-115)/475)*(1-ease((t-1620)/565));
@@ -381,8 +382,8 @@
       }
     }
     ctx.save();
-    rim('#284c47',1.92,.80);
-    rim('#f5ffed',1.02,.98);
+    rim(skin==='horse'?'#502610':'#284c47',1.92,.80);
+    rim(skin==='horse'?'#fff0cf':'#f5ffed',1.02,.98);
     ctx.globalAlpha=1;
     ctx.drawImage(art.canvas,0,0,stage,stage);
     accents(ctx,state);

@@ -38,8 +38,10 @@ test('Avoidance survives denied selections, suspension and resume',async t=>{
   await set({avoidText:false});
   assert.ok(image.win&&!image.avoidText);
   c.suspend('game',true);await c.pending;
-  await assert.rejects(set({skin:'horse'}),/请选择可用的皮肤/);assert.equal(image.win,null);
+  await assert.rejects(set({skin:'dragon'}),/请选择可用的皮肤/);assert.equal(image.win,null);
+  await set({skin:'horse'});assert.equal(image.win,null);
   c.suspend('game',false);await c.pending;
+  assert.equal(saved().skin,'horse');
   assert.equal(image.avoidText,false);
   await set({avoidText:true});
   assert.ok(saved().avoidText&&image.avoidText);
