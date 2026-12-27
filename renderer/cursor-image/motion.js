@@ -79,6 +79,8 @@
   }
 
   class ZodiacMotion {
+    // The sculpted rigs share only gesture recognition with this renderer.
+    static winding = winding;
     static events = events;
     // Only skins with an installed 24-view atlas belong in the asset loader.
     static skins = Object.freeze(['sheep','horse']);

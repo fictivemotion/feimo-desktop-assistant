@@ -1,11 +1,8 @@
 'use strict';
 (() => {
   const puppies = {shiba:'栗子',tianyuan:'阿黄',shepherd:'黑麦',collie:'墨点'};
-  const zodiac = {sheep:'青玉羊',horse:'举步马'};
-  const breeds = {...puppies,...zodiac};
-  const descriptions = {shiba:'柴犬',tianyuan:'中华田园犬',shepherd:'德国牧羊犬',collie:'边境牧羊犬',sheep:'未羊',horse:'午马'};
-  // Upcoming characters are informational only, with no selection IDs or artwork.
-  const upcoming = ['银鼠','铜牛','绣虎','月兔','云龙','琉蛇','灵猴','朱鸡','陶犬','粉豚'];
+  const breeds = {...puppies};
+  const descriptions = {shiba:'柴犬',tianyuan:'中华田园犬',shepherd:'德国牧羊犬',collie:'边境牧羊犬'};
   const sliders = [
     ['size','图片大小',24,128,' px'], ['offset','指针间距',8,96,' px'],
     ['follow','跟随速度',1,100,'%'], ['opacity','不透明度',30,100,'%'],
@@ -20,8 +17,8 @@
       '<circle cx="11" cy="8" r="2" fill="#ffdf99"/></svg>'],
     ['pearl','白玉云纹珠','<img class="cc-ball" src="../cursor-image/white-jade.png" alt="" draggable="false">','云纹'],
   ];
-  const textHint='进入输入框、移到文字上或打字时自动收起，移开并停止输入后恢复。';
-  const lockHint='按住 Alt + 左键并保持静止 0.6 秒可锁定收起，再次长按放出。';
+  const textHint='进入输入框、打字或拖选文字时自动收起，移开并停止输入后恢复。';
+  const lockHint='按住 Alt + 左键并保持静止 0.6 秒可锁定收起。放出时，只需原地长按左键 0.6 秒。';
   const interactions = [
     ['dot','球形指针','开启后替换系统箭头，自动适配文字、链接、忙碌等 16 种场景。按 Ctrl+Alt+Shift+K 恢复系统指针。'],
     ['avoidText','文字避让',textHint+lockHint],
@@ -36,10 +33,12 @@
 
   // The picker and header share the same full resolution portrait.
   function portrait(skin, image) {
+    if(window.ZodiacOptions?.known(skin)){
+      const img=el('img');img.src=window.ZodiacOptions.portrait(skin);img.alt='';img.draggable=false;return img;
+    }
     const img = el('img');
-    const breed = Object.hasOwn(breeds,skin) ? skin : 'sheep';
-    img.src = image?.thumbnail || (Object.hasOwn(puppies,breed)?
-      '../cursor-image/puppies/'+breed+'.png':'../cursor-image/zodiac/'+breed+'/hover.png');
+    const breed = Object.hasOwn(puppies,skin) ? skin : 'shiba';
+    img.src = image?.thumbnail || '../cursor-image/puppies/'+breed+'.png';
     img.alt = '';
     img.draggable = false;
     return img;
@@ -57,7 +56,7 @@
       '<div id="cursor-options">',
       '<div class="cc-palette"><div class="cc-choices" role="radiogroup" aria-label="光标形象">',
       '<div class="cc-family" id="cc-puppies-label">小狗伙伴</div><div class="cc-breeds cc-puppies" role="group" aria-labelledby="cc-puppies-label"></div>',
-      '<div class="cc-family" id="cc-zodiac-label">十二岁兽</div><div class="cc-breeds cc-zodiac" role="group" aria-labelledby="cc-zodiac-label"></div>',
+      '',
       '<div class="cc-family cc-own" id="cc-own-label">自定义图片</div></div></div>',
       '<div class="cc-native"><div class="cc-size">形象大小<div class="cc-zooms" role="group" aria-label="形象大小"></div></div>',
       '<div class="cc-activities"><div class="cc-checks"></div><span class="cc-hint" id="cc-hint-yarn"></span></div></div>',
@@ -65,11 +64,9 @@
       '<div class="cc-info"><span>图片会跟随指针移动，点击时轻弹。</span><button type="button" class="cc-remove">移除皮肤</button></div>',
       '<div class="cc-confirm" hidden><span>移除这张皮肤？原图会保留。</span><button class="btn cc-cancel" type="button">取消</button><button class="btn cc-yes" type="button">确认移除</button></div></div>',
       '<div class="cc-interactions" role="group" aria-label="所有皮肤通用"></div>',
-      '<div class="cc-coming"><span id="cc-coming-label">十二岁兽 · 待发布</span><ul aria-labelledby="cc-coming-label"></ul></div>',
       '</div>'
     ].join('');
     const $ = selector => root.querySelector(selector);
-    for (const name of upcoming) $('.cc-coming ul').append(el('li','',name));
     const master = $('.cc-master input'), drawer = $('#cursor-options');
     let current, revision=0, pending=false, imageKey, removeId=null;
     const button=(label, cls, click)=>{
@@ -240,7 +237,6 @@
       parent.append(btn);
     }
     for (const [id,name] of Object.entries(puppies)) addChoice($('.cc-puppies'),id,name);
-    for (const [id,name] of Object.entries(zodiac)) addChoice($('.cc-zodiac'),id,name);
     const pick=button('导入图片','cc-import',()=>send({action:'import'}));
     pick.prepend(window.ReiconFilled.create('Add',16));
     pick.title='支持 12 MB 以内的 PNG、WebP、JPG，建议使用透明背景';
@@ -264,7 +260,9 @@
       for (const btn of grid.querySelectorAll('.cc-choice.cc-photo')) btn.remove();
       for (const image of images) addChoice(grid,image.id,image.name,image);
     }
+    const updateZodiac=window.ZodiacOptions?.mount(root,false);
     function render(s) {
+      updateZodiac?.(s);
       current=s;
       master.checked=s.enabled;
       master.disabled=pending;
@@ -274,7 +272,7 @@
       for (const btn of root.querySelectorAll('[data-skin]')) {
         const checked=btn.dataset.skin===s.skin;
         btn.setAttribute('aria-checked',String(checked));
-        btn.tabIndex=checked?0:-1;
+        btn.tabIndex=checked||(window.ZodiacOptions?.known(s.skin)&&btn.dataset.skin==='shiba')?0:-1;
       }
       const avatar=$('.cc-avatar');
       if (avatar.dataset.current!==s.skin) {
@@ -282,7 +280,7 @@
         avatar.dataset.current=s.skin;
       }
       const state=!s.enabled?'已关闭':s.paused?'已暂停':s.running?'跟随中':s.error?'启动失败':'正在启动';
-      $('.cc-state').textContent=state+' · '+(selected?.name||breeds[s.skin]||'图片');
+      $('.cc-state').textContent=state+' · '+(selected?.name||window.ZodiacOptions?.names[s.skin]||breeds[s.skin]||'图片');
       $('.cc-state').title=$('.cc-state').textContent;
       $('.cc-native').hidden=!!selected;
       $('.cc-custom').hidden=!selected;
@@ -293,7 +291,7 @@
       const play=s.dot===false?'闲时拨动玩具球，保留系统箭头。':'闲时直接拨动指针球。';
       $('#cc-hint-yarn').textContent=(s.yarn?play:'')+(puppy?
         '左击顶球，右击歪头，连按右键作揖。中键扑球，滚轮翻滚。左键拖动追骨头，松手叼住。':
-        '左右键分别拍蹄，按住左键推球，连续绕圈会转晕。');
+        '左右键分别互动，滚轮翻身，长按拖动，连续绕圈会转晕。');
       $('#cc-hint-avoidText').textContent=(puppy?
         '进入输入框、打字或拖选文字时自动收起，移开并停止输入后恢复。靠近屏幕边缘时，小狗会调整位置。':textHint)+lockHint;
       $('#cc-label-jump').textContent=puppy?'删除后轻跳':'删除键轻跳';
@@ -302,7 +300,7 @@
       for (const btn of picker.children) {
         const checked=btn.dataset.pointerStyle===style;
         btn.setAttribute('aria-checked',String(checked));
-        btn.tabIndex=checked?0:-1;
+        btn.tabIndex=checked||(window.ZodiacOptions?.known(s.skin)&&btn.dataset.skin==='shiba')?0:-1;
       }
       for(const [key] of sliders){
         const input=$('input[name="'+key+'"]');

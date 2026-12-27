@@ -229,9 +229,15 @@ async function run() {
   assert.equal(follower.avoid.manual,true);
   assert.equal(await get('getComputedStyle(document.documentElement).opacity'),'0');
   releaseManual();await wait(120);
-  follower.readButtons=()=>1;await wait(770);follower.readButtons=()=>0;await wait(110);
+  follower.readButtons=()=>1;await wait(200);follower.readButtons=()=>0;await wait(110);
   assert.equal(follower.avoid.manual,true);
   assert.equal(await get('getComputedStyle(document.documentElement).opacity'),'0');
+  follower.readButtons=()=>1;await wait(1050);
+  assert.equal(follower.avoid.manual,false);
+  assert.equal(follower.lastButtons&1,0);
+  assert.equal(await get('getComputedStyle(document.documentElement).opacity'),'1');
+  releaseManual();await wait(150);
+  pressManual();await wait(955);releaseManual();await wait(120);
   follower.readText=()=>true;pressManual();await wait(965);assert.equal(follower.avoid.manual,false);
   releaseManual();await wait(380);
   assert.equal(await get('getComputedStyle(document.documentElement).opacity'),'1');

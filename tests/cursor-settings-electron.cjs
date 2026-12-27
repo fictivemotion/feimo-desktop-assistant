@@ -17,7 +17,7 @@ const base=path.join(process.env.FEIMO_PANEL_ASAR || path.join(__dirname,'..'),'
 function mock() {
   const pet = window.petState = {enabled:true,managed:true,version:'1.8.0',running:true,ready:true};
   const state = window.catState = {enabled:false,running:false,paused:false,error:'',available:true,
-    skin:'sheep',zoom:100,sound:false,compact:false,yarn:true,dot:true,pointerStyle:'black',size:64,offset:16,follow:60,opacity:100,images:[]};
+    skin:'shiba',zodiac:{state:'unused',sizes:{dragon:111}},zoom:100,sound:false,compact:false,yarn:true,dot:true,pointerStyle:'black',size:64,offset:16,follow:60,opacity:100,images:[]};
   window.petActions=[];
   window.api=new Proxy({
     desktopPetsState:async()=>pet,
@@ -27,6 +27,13 @@ function mock() {
     agentsSnapshot:async()=>({sessions:[],limits:{},updatedAt:new Date().toISOString()}),
     limitsStatus:async()=>({}),islandState:async()=>({bridge:{requests:[]}}),
     cursorCat:async command=>{
+      if(command.action==='zodiac'){
+        if(command.verb==='qr')return document.createElement('canvas').toDataURL();
+        if(['use','trial','activate'].includes(command.verb)){
+          state.zodiac.state=command.verb==='trial'?'trial':'active';
+          state.zodiac.remaining=60;state.skin=command.skin;window.changed(structuredClone(state));
+        }
+      }
       if(command.action==='set') Object.assign(state,command.patch);
       if(command.action==='import') {
         const canvas=document.createElement('canvas');
@@ -36,7 +43,7 @@ function mock() {
         state.images=[{id:'pic',name:'一张很长很长的图片名称.png',thumbnail:canvas.toDataURL()}];
         state.skin='pic';
       }
-      if(command.action==='remove'&&command.id==='pic') {state.skin='sheep';state.images=[];}
+      if(command.action==='remove'&&command.id==='pic') {state.skin='shiba';state.images=[];state.zodiac.state='unused';}
       state.running=state.enabled;
       return structuredClone(state);
     },
@@ -50,7 +57,7 @@ async function run() {
   const evaluate=js=>wc.executeJavaScript(js);
   const source=fs.readFileSync(path.join(base,'workbar.html'),'utf8');
   const tags=source.replace(/<script src="([^"]+)"><\/script>/g, (tag,src) =>
-    ['lib/ui.js','tabs/cursor-cat.js','tabs/keyboard-cat.js','tabs/desktop-pets.js','tabs/agents.js','tabs/usage.js','../shared/reicon-filled.js','navigation.js','workbar.js'].includes(src) ? tag : ''
+    ['lib/ui.js','tabs/zodiac-access.js','tabs/cursor-cat.js','tabs/keyboard-cat.js','tabs/desktop-pets.js','tabs/agents.js','tabs/usage.js','../shared/reicon-filled.js','navigation.js','workbar.js'].includes(src) ? tag : ''
   ).replace('<head>', '<head><base href="'+pathToFileURL(base+path.sep).href+'">')
     .replace('<body>','<body><script src="'+pathToFileURL(path.join(temp,'mock.js')).href+'"></script>')
     .replace('</body>','<script src="'+pathToFileURL(path.join(temp,'init.js')).href+'"></script></body>');
@@ -85,7 +92,7 @@ async function run() {
       document.querySelectorAll('${selector}[tabindex="0"]').length]`),[value,value,value,1]);
   };
   const checkLayout=async()=>{
-    const overflow=await evaluate(`Array.from(document.querySelectorAll('.cursor-cat,.cc-header,.cc-palette,.cc-breeds,.cc-choice,.cc-coming,.cc-coming ul,.cc-size,.cc-zooms,.cc-zoom,.cc-ranges,.cc-native,.cc-confirm,.cc-interactions,.cc-interaction,.cc-checks,.cc-pointer,.cc-pointers,.cc-pointer-option'))
+    const overflow=await evaluate(`Array.from(document.querySelectorAll('.cursor-cat,.cc-header,.cc-palette,.cc-breeds,.cc-choice,.zm-grid,.z-models,.zm-head,.zm-key,.cc-size,.cc-zooms,.cc-zoom,.cc-ranges,.cc-native,.cc-confirm,.cc-interactions,.cc-interaction,.cc-checks,.cc-pointer,.cc-pointers,.cc-pointer-option'))
       .filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className)`);
     assert.deepEqual(overflow,[]);
     assert.ok(await evaluate('document.querySelector(".cursor-cat").clientWidth>100'));
@@ -104,8 +111,8 @@ async function run() {
     await checkLayout();
     assert.equal(await query('#cursor-options','checkVisibility()'),true);
     assert.equal(await query('.cc-master input','checked'),false);
-    assert.equal(await query('[data-skin=sheep]','checkVisibility()'),true);
-    assert.equal(await query('[data-skin=horse]','checkVisibility()'),true);
+    assert.equal(await query('[data-model=zodiac-sheep]','checkVisibility()'),true);
+    assert.equal(await query('[data-model=zodiac-horse]','checkVisibility()'),true);
     await click('.cc-expand');
     assert.equal(await query('#cursor-options','checkVisibility()'),false);
     await click('.cc-master input');
@@ -114,21 +121,45 @@ async function run() {
     assert.equal(await query('.cc-interactions input','name'),'dot');
     assert.equal(await query('input[name=avoidText]','checked'),true);
     assert.equal(await query('#cc-label-avoidText','textContent'),'文字避让');
-    assert.match(await query('#cc-hint-avoidText','textContent'),/进入输入框.*打字时自动收起.*停止输入后恢复.*按住 Alt \+ 左键并保持静止 0\.6 秒可锁定收起.*再次长按放出/);
-    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-choice'),b=>b.dataset.skin)"),['shiba','tianyuan','shepherd','collie','sheep','horse']);
-    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-breeds .cc-name'),b=>b.textContent)"),['栗子','阿黄','黑麦','墨点','青玉羊','举步马']);
-    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-breeds .cc-release'),b=>b.textContent)"),['柴犬','中华田园犬','德国牧羊犬','边境牧羊犬','未羊','午马']);
-    assert.equal(await query('#cc-coming-label','textContent'),'十二岁兽 · 待发布');
-    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-coming li'),item=>item.textContent)"),
-      ['银鼠','铜牛','绣虎','月兔','云龙','琉蛇','灵猴','朱鸡','陶犬','粉豚']);
-    assert.equal(await evaluate("document.querySelectorAll('.cc-coming :is(button,img,input,[role=radio],[tabindex],[data-skin])').length"),0);
-    assert.equal(await query('.cc-state','textContent'),'跟随中 · 青玉羊');
+    assert.match(await query('#cc-hint-avoidText','textContent'),/进入输入框.*打字.*拖选文字.*停止输入后恢复.*按住 Alt \+ 左键并保持静止 0\.6 秒可锁定收起.*只需原地长按左键 0\.6 秒/);
+    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-choice'),b=>b.dataset.skin)"),['shiba','tianyuan','shepherd','collie']);
+    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-breeds .cc-name'),b=>b.textContent)"),['栗子','阿黄','黑麦','墨点']);
+    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-breeds .cc-release'),b=>b.textContent)"),['柴犬','中华田园犬','德国牧羊犬','边境牧羊犬']);
+    assert.equal(await evaluate('document.querySelectorAll(".zm-grid button").length'),12);
+    assert.equal(await query('.cc-state','textContent'),'跟随中 · 栗子');
+    assert.equal(await query('.zm-state','textContent'),'可试用 1 分钟');
+    await evaluate('document.querySelector(".z-models").scrollIntoView({block:"center"})');
+    await shot('models-'+width);
+    await evaluate("catState.zodiac.state='expired';window.changed(structuredClone(catState))");
+    assert.equal(await query('.zm-state','textContent'),'试用已结束');
+    assert.equal(await query('.zm-use','hidden'),true);
+    assert.match(await query('.zm-name','textContent'),/激活后可用/);
+    assert.equal(await query('.zm-size','textContent'),'');
+    await evaluate("catState.zodiac.state='unknown';window.changed(structuredClone(catState))");
+    assert.equal(await query('.zm-state','textContent'),'联网验证试用资格');
+    await evaluate("catState.zodiac.state='unused';catState.zodiac.phase='checking';window.changed(structuredClone(catState))");
+    assert.equal(await query('.zm-key button','disabled'),true);
+    await evaluate("catState.zodiac.phase='';window.changed(structuredClone(catState))");
+    assert.equal(await query('.zm-key button','disabled'),false);
+    await click('.zm-group');
+    assert.equal(await query('.zm-dialog','open'),true);
+    await click('.zm-close');
+    await click('[data-model=zodiac-sheep]');
+    assert.equal(await evaluate('catState.skin'),'shiba');
+    await click('.zm-use');
+    assert.equal(await evaluate('catState.skin'),'zodiac-sheep');
+    assert.match(await query('.zm-state','textContent'),/60 秒/);
+    await evaluate("document.querySelector('.zm-key input').value='FM-TEST-00000'");
+    await click('.zm-key button');
+    assert.equal(await query('.zm-state','textContent'),'整套已激活');
+    assert.equal(await query('.zm-key','hidden'),true);
+    await click('[data-skin=shiba]');
     assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.cc-zoom'),b=>b.textContent)"),
       ['75%','100%','125%','150%','200%','250%']);
     assert.equal(await query('.cc-zoom[aria-pressed=true]','dataset.zoom'),'100');
     assert.ok(await evaluate(`[...document.querySelectorAll('.cc-zoom')].every(b=>
       b.checkVisibility() && b.clientHeight>=28 && b.clientWidth>=38)`));
-    assert.equal(await query('#cc-label-jump','textContent'),'删除键轻跳');
+    assert.equal(await query('#cc-label-jump','textContent'),'删除后轻跳');
     assert.equal(await query('#cc-label-dot','textContent'),'球形指针');
     assert.match(await query('#cc-hint-dot','textContent'),/文字.*链接.*忙碌.*16 种场景/);
     assert.match(await query('.cc-checks','textContent'),/系统菜单内缩小/);
@@ -163,7 +194,7 @@ async function run() {
     assert.match(await query('#cc-hint-yarn','textContent'),/左击顶球.*右击歪头.*作揖.*中键扑球.*滚轮翻滚.*骨头/);
     await evaluate('document.querySelector(".cursor-cat").scrollIntoView({block:"start"})');
     await shot('shiba-black-'+width);
-    for(const next of ['tianyuan','shepherd','collie','sheep']){
+    for(const next of ['tianyuan','shepherd','collie','shiba']){
       await selectByKey('ArrowRight',next);
       assert.equal(await query('.cc-avatar img','src'),await query('[data-skin='+next+'] img','src'));
       assert.deepEqual(await evaluate('[catState.enabled,catState.pointerStyle,catState.zoom]'),[true,'black',100]);
@@ -183,15 +214,12 @@ async function run() {
     await selectByKey('Home','black','pointerStyle');
     await selectByKey('ArrowRight','cuju','pointerStyle');
     await selectByKey('ArrowRight','pearl','pointerStyle');
-    assert.equal(await query('[data-skin=sheep]','getAttribute("aria-checked")'),'true');
-    assert.ok(await evaluate(`[...document.querySelectorAll('.cc-zodiac img')].every(img=>
-      img.naturalWidth===512 && img.naturalHeight===512 && img.clientWidth>=46 &&
-      img.src.endsWith('/cursor-image/zodiac/'+img.parentNode.dataset.skin+'/hover.png'))`));
-    await selectByKey('ArrowRight','horse');
+    assert.ok(await evaluate("[...document.querySelectorAll('.zm-grid img')].every(img=>img.naturalWidth===240&&img.naturalHeight===240)"));
+    await click('[data-model=zodiac-horse]');
     assert.equal(await query('.cc-state','textContent'),'跟随中 · 举步马');
-    assert.equal(await query('.cc-avatar img','src'),await query('[data-skin=horse] img','src'));
-    await selectByKey('ArrowRight','shiba');
-    await selectByKey('End','horse');
+    assert.equal(await query('.cc-avatar img','src'),await query('[data-model=zodiac-horse] img','src'));
+    await click('[data-skin=shiba]');
+    await selectByKey('End','collie');
     assert.equal(await evaluate('catState.pointerStyle'),'pearl');
     assert.equal(await query('.cc-zoom[aria-pressed=true]','dataset.zoom'),'200');
     for (const key of ['compact','sound']) {
@@ -211,13 +239,13 @@ async function run() {
     await click('[data-pointer-style=cuju]');
     assert.deepEqual(await evaluate('[catState.pointerStyle,catState.dot,catState.yarn]'),['cuju',false,false]);
     await click('input[name=dot]');
-    assert.deepEqual(await evaluate('[catState.enabled,catState.skin,catState.zoom,catState.yarn]'),[true,'horse',250,false]);
+    assert.deepEqual(await evaluate('[catState.enabled,catState.skin,catState.zoom,catState.yarn]'),[true,'collie',250,false]);
     assert.equal(await query('.cc-confirm','checkVisibility()'),false);
     await checkLayout();
     await evaluate('document.querySelector(".cursor-cat").scrollIntoView({block:"center"})');
     await shot('native-'+width);
     assert.match(await query('#cc-hint-dot','textContent'),/Ctrl\+Alt\+Shift\+K/);
-    assert.match(await query('#cc-hint-jump','textContent'),/Delete.*Backspace/);
+    assert.match(await query('#cc-hint-jump','textContent'),/剪贴板.*笔记.*配色/);
     for(const key of sharedControls) {
       assert.equal(await query('input[name='+key+']','checked'),true);
       assert.equal(await query('input[name='+key+']','checkVisibility()'),true);
@@ -233,7 +261,7 @@ async function run() {
     await query('.cc-avatar img','decode()');
     assert.equal(await query('.cc-avatar img','naturalWidth'),40);
     assert.equal(await query('.cc-avatar img','src'),await evaluate('catState.images[0].thumbnail'));
-    await selectByKey('ArrowLeft','horse');
+    await selectByKey('ArrowLeft','collie');
     await selectByKey('ArrowRight','pic');
     await selectByKey('Home','shiba');
     await selectByKey('End','pic');
@@ -265,7 +293,7 @@ async function run() {
     await click('.cc-remove');
     await click('.cc-yes');
     assert.equal(await evaluate('catState.images.length'),0);
-    assert.equal(await query('.cc-choice[aria-checked=true]','dataset.skin'),'sheep');
+    assert.equal(await query('.cc-choice[aria-checked=true]','dataset.skin'),'shiba');
     assert.equal(await query('.cc-native','checkVisibility()'),true);
     assert.equal(await query('.cc-zoom[aria-pressed=true]','dataset.zoom'),'250');
     await click("[data-zoom='100']");

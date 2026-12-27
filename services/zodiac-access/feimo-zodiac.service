@@ -1,0 +1,41 @@
+[Unit]
+Description=FeiMo Zodiac access and encrypted assets
+After=local-fs.target
+ConditionPathExists=/var/lib/feimo-zodiac/licenses.sqlite3
+
+[Service]
+Type=simple
+User=feimo-zodiac
+Group=feimo-zodiac
+WorkingDirectory=/opt/feimo-zodiac
+StateDirectory=feimo-zodiac
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I -B /opt/feimo-zodiac/access.py serve --port 18736 --assets /srv/feimo-zodiac/assets
+Restart=on-failure
+RestartSec=4
+UMask=0077
+LimitCORE=0
+LimitNOFILE=512
+TasksMax=80
+MemoryMax=384M
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+ReadOnlyPaths=/srv/feimo-zodiac/assets
+
+[Install]
+WantedBy=multi-user.target

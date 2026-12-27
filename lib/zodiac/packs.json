@@ -1,0 +1,78 @@
+{
+  "keys": [
+    "idle",
+    "walk",
+    "run",
+    "dragWalk",
+    "turn",
+    "left",
+    "right",
+    "both",
+    "stretch",
+    "drop",
+    "roll",
+    "wheelDown",
+    "sit",
+    "lie",
+    "sleep",
+    "wake",
+    "purr",
+    "dizzy",
+    "meow",
+    "loading",
+    "delete",
+    "undo",
+    "copy",
+    "paste"
+  ],
+  "profiles": {
+    "dragon": {
+      "bytes": 115568466,
+      "sha256": "a14cf116e7d203f18ad10f31750e837d43a43c916351b501deac663de927f8c9"
+    },
+    "sheep": {
+      "bytes": 76279538,
+      "sha256": "01fe435ccbcfb55587cee99f2598034be2ec6b7fcd7eff91c9a39f90c7f7b7ca"
+    },
+    "mouse": {
+      "bytes": 135185218,
+      "sha256": "c876a0affeb942f03d2e2d4831318c16f47614894f142c3eddeafe354ec86185"
+    },
+    "rabbit": {
+      "bytes": 72893806,
+      "sha256": "acae28e4f8011ecf0548ca6721f413a3b21f9bab4bd28766f1256341a5e32fb7"
+    },
+    "horse": {
+      "bytes": 142488122,
+      "sha256": "ebe17fd41494245a5c9bfec50ed42b4ec43737077471f220b0946223e3b42a0c"
+    },
+    "dog": {
+      "bytes": 154255108,
+      "sha256": "65dbc74708ad1508067cc7cfae0e9681e9813d0720e6c26a74c929ca6641f1db"
+    },
+    "ox": {
+      "bytes": 137462292,
+      "sha256": "0ff6f09ca7cb83071854d8c5b64db4266fa4dc144664f46cf6934b820bc30338"
+    },
+    "tiger": {
+      "bytes": 166546846,
+      "sha256": "e44f0af1758e6b80f01d01a99e944bdd117931e0dbc2ada7f549de238be731b6"
+    },
+    "snake": {
+      "bytes": 195281320,
+      "sha256": "b7f3c9bb08cc47ce4251b7f3e8fc96b59c5879ed646f6274883bd3626d96f6e9"
+    },
+    "monkey": {
+      "bytes": 156774864,
+      "sha256": "b508ae36ec35be59de919d17a9a19bb5e7886107cb7440a91df82f2ebd48cf9f"
+    },
+    "rooster": {
+      "bytes": 153394410,
+      "sha256": "3a58367a1902100f795ce2611aa39e019a5c1b94981150165930750acd87aef6"
+    },
+    "pig": {
+      "bytes": 102587224,
+      "sha256": "f8a1bee4b376584a72b38368967ddadcf3bedfd9367d29de0fbb3a26306d510a"
+    }
+  }
+}

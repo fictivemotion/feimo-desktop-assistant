@@ -220,7 +220,7 @@ test('a drag interrupts an unfinished fold, and a prior Alt + primary hold still
   chord(2500);assert.equal(chord(3100),false);assert.equal(step(3150),false);
 });
 
-test('holding the primary button plays indefinitely and never changes the manual lock',()=>{
+test('primary hold plays while visible and restores a manual fold on a fresh press',()=>{
   const {a,chord,step}=events();
   for(const t of [0,599,600,1200,30000]){
     a.sample(t,{x:50,y:80},true,false,false);
@@ -231,9 +231,45 @@ test('holding the primary button plays indefinitely and never changes the manual
   assert.equal(step(30100),false);
   chord(30200);assert.equal(chord(30800),true);step(30900);
   assert.equal(step(31000,true),true);
-  assert.equal(step(35000,true),true);
-  assert.equal(step(35100),true);
-  assert.equal(a.manual,true);
+  assert.equal(step(31599,true),true);
+  assert.equal(step(31600,true),false);
+  assert.equal(a.manual,false);
+  assert.equal(step(35000,true),false,'one toggle until release');
+  assert.equal(step(35100),false);
+});
+
+test('a restore tolerates jitter and Alt changes, but rejects clicks and prior drags',()=>{
+  const {a,chord,step}=events();
+  chord(0);chord(620);
+  assert.equal(step(2300,true),true,'releasing only Alt does not begin a second hold');
+  step(2450);
+  step(2500,true);assert.equal(step(3099),true);
+  step(3200,true);step(3300,true,false,53,84);
+  assert.equal(step(4120,true),true,'crossing and returning does not resume a drag');
+  step(4150);
+  step(4200,true);chord(4310);step(4450,true);
+  assert.equal(step(4800,true,false,54),false,'Alt transitions do not reset a restore');
+  chord(5500,false,80);assert.equal(a.dragging,false);
+  assert.equal(step(6100,false,false,80),false);
+  assert.equal(a.manual,false);
+  chord(7000);assert.equal(chord(7600),true);step(7630);
+  step(7700,true);assert.equal(step(8305),false,'button-up can be the first sample over 600 ms');
+});
+
+test('plain restore clears only the manual lock and respects typing and text selection',()=>{
+  for(const typing of [false,true]) {
+    const a=new TextAvoidance();
+    const sample=(ms,left,text,active,alt=false,x=50)=>a.sample(ms,{x,y:80},left,text,active,alt,true);
+    sample(0,true,false,false,true);sample(600,true,false,false,true);sample(650,false);
+    sample(800,true,true,typing);sample(1450,true,true,typing);
+    assert.ok(!a.manual && a.hidden && !a.bypass);
+    sample(1520,true,false,typing,false,80);
+    assert.ok(a.hidden && !a.dragging);
+    sample(1610,false,false,false,false,80);
+    assert.equal(a.hidden,true);
+    sample(1880,false,false,false,false,80);
+    assert.equal(a.hidden,false);
+  }
 });
 
 test('a brief chord, a five-pixel pan or releasing Alt cannot start a manual fold',()=>{

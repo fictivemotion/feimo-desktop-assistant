@@ -1,7 +1,7 @@
 {
   "name": "feimo-community",
   "productName": "FeiMo助手",
-  "version": "2.2.22",
+  "version": "2.2.23",
   "description": "Windows 桌面助手 · Dock、顶部胶囊、十二岁兽鼠标系统、键盘猫、截图识别与语音输入",
   "main": "main.js",
   "author": "Opal Desk",
@@ -123,6 +123,8 @@
       "package.json",
       "LICENSE",
       "THIRD_PARTY_NOTICES.md",
+      "ZODIAC-ARTWORK.md",
+      "!renderer/cursor-image/{compact,fall,play,strides,views,zodiac}/**",
       "!assets/pets/kenney/**",
       "!lib/pets.local.js",
       "!assets/pets/feimo-rive/source/**",

@@ -103,7 +103,7 @@ test('stationary input fallback ignores mouse movement, clicks and wheel; accept
   assert.equal(sample(1750,0,true),true);
   assert.equal(typingProbe(null)(10,point,0,true),false);
 });
-test('typing while manually folded ages out before the next Alt + primary hold',()=>{
+test('typing while manually folded ages out before the next plain primary hold',()=>{
   const {CursorImage}=require('../lib/cursor-image');
   const {TextAvoidance}=require('../lib/cursor-image-avoid');
   const cat=new CursorImage({screen:{getCursorScreenPoint:()=>point}});
@@ -119,8 +119,8 @@ test('typing while manually folded ages out before the next Alt + primary hold',
   assert.equal(read.pending(),false);
   const t=performance.now()+4000;
   for(const ms of [0,600,700]){
-    const manual=ms<700;
-    avoid.sample(t+ms,point,manual,false,read(t+ms,point,manual?1:0,false),manual);
+    const left=ms<700;
+    avoid.sample(t+ms,point,left,false,read(t+ms,point,left?1:0,false),false);
   }
   assert.equal(avoid.manual,false);assert.equal(avoid.hidden,false);
 });

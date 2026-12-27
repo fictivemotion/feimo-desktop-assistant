@@ -61,7 +61,7 @@ const { correct:correctVoice, parseRules:parseVoiceRules } = require('./lib/voic
 
 // FeiMo助手独立的公开版档案，禁止从历史安装、环境变量或打包目录导入个人设置。
 app.setPath('userData', path.join(app.getPath('appData'), 'FeimoCommunity'));
-protocol.registerSchemesAsPrivileged([{ scheme: soundscapeScheme, privileges: { standard:true, secure:true, supportFetchAPI:true, corsEnabled:true, stream:true } }]);
+protocol.registerSchemesAsPrivileged([require('./lib/zodiac').register(), { scheme: soundscapeScheme, privileges: { standard:true, secure:true, supportFetchAPI:true, corsEnabled:true, stream:true } }]);
 
 // ---------- 单实例 ----------
 const gotLock = app.requestSingleInstanceLock();

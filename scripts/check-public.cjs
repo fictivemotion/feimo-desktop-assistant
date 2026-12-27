@@ -23,7 +23,12 @@ function inspect(rel) {
   const raw=fs.readFileSync(file);
   if(!raw.includes(0)){
     const s=raw.toString('utf8');
-    if(credentials.test(s)||privateContent.test(s))errors.add(rel);
+    // Only the two public licensing paths may use the shared download host.
+    // Keep the credential scan on the complete, unmodified source.
+    let checked=s;
+    if(rel==='lib/zodiac/entitlement.js')checked=s.replaceAll("'https://www.shangancard.me/feimo-api/zodiac/v1/'","''");
+    if(rel==='lib/zodiac/index.js')checked=s.replaceAll("'https://www.shangancard.me/feimo-api/zodiac/group.png'","''");
+    if(credentials.test(s)||privateContent.test(checked))errors.add(rel);
   }
 }
 for(const file of ['main.js','package.json','lib','preload','renderer','assets','native/desktop','native/capture','native/cursor-theme','native/keyboard-cat']) inspect(file);

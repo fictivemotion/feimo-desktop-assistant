@@ -2,6 +2,10 @@
 
 需要直接使用时，在 [Releases](https://github.com/fictivemotion/feimo-desktop-assistant/releases/latest) 下载 **Setup** 安装版或 **Portable** 便携版。两者都已包含原生组件，无需安装开发工具。用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath <文件路径>` 与同一版本的 `SHA256SUMS.txt` 比对。v2.2.17 的附件名经 GitHub 处理，按版本号和 Setup、Portable 类型对应摘要即可。
 
+## 十二岁兽素材与服务
+
+常规编译不需要授权私钥、激活码、数据库或完整模型。仓库仅包含受单独许可约束的预览图和资源校验清单。官方客户端在用户选择后下载加密资源。第三方自行分发时请替换受限素材，使用独立的资源和授权配置。详见[素材说明](ZODIAC-ARTWORK.md)和[服务端部署与测试](services/zodiac-access/README.md)。
+
 ## 从干净源码开始
 
 需要最新检查命令时，下载 [main 分支源码](https://github.com/fictivemotion/feimo-desktop-assistant/archive/refs/heads/main.zip) 或克隆仓库。历史发行页的 Source code 固定在当时的标签。
