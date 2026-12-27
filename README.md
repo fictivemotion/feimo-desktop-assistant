@@ -1,8 +1,14 @@
 # FeiMo助手
 
-**FeiMo助手 2.2.23 · Windows x64**　[国内下载页 · 2.2.23](https://www.shangancard.me/feimo/)　·　[下载安装版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/FeiMo-2.2.23-Setup-x64.exe)　·　[下载便携版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/FeiMo-2.2.23-Portable-x64.exe)　·　[校验文件](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/SHA256SUMS.txt)　·　[发行说明](https://github.com/fictivemotion/feimo-desktop-assistant/releases/tag/v2.2.23)
+**FeiMo助手 2.2.24 · Windows x64**　[国内下载页 · 2.2.24](https://www.shangancard.me/feimo/)　·　[下载安装版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.24/FeiMo-2.2.24-Setup-x64.exe)　·　[下载便携版](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.24/FeiMo-2.2.24-Portable-x64.exe)　·　[校验文件](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.24/SHA256SUMS.txt)　·　[发行说明](https://github.com/fictivemotion/feimo-desktop-assistant/releases/tag/v2.2.24)
 
 新版安装包和便携版采用自签名。Windows 可能显示未知发布者，[下载后请核对摘要和证书指纹](RELEASE.md#下载校验)。
+
+## 风滚草 · 第四款免费鼠标指针
+
+<img src="renderer/cursor-image/tumbleweed/portrait.png" alt="西部风滚草指针" width="100">
+
+在「工作台 → 桌宠 → 个性光标 → 皮肤与互动 → 球形指针」里选择 **风滚草**。枯枝在阵风中翻滚，掠过链接时轻轻摆动，忙碌时卷起风旋。选择文字、精确定位和调整尺寸时保留清晰的功能符号。Windows 的 16 种指针状态均有适配。已有跟随形象和默认黑球设置保持不变。
 
 ## FeiMo光标-十二岁兽建模版本现已更新！
 
@@ -10,7 +16,7 @@
 
 [![《一岁一相》十二岁兽合辑，点击下载](docs/showcase/zodiac-play.webp)](https://github.com/fictivemotion/feimo-desktop-assistant/releases/download/v2.2.23/suishou.mp4)
 
-珐琅云龙回身追珠，青玉羊收蹄跃起，举步马踏步推球。十二只岁兽各有 24 个视角、24 组骨架动作。指针可以选黑球、朱砂蹴鞠球或白玉云纹珠。
+珐琅云龙回身追珠，青玉羊收蹄跃起，举步马踏步推球。十二只岁兽各有 24 个视角、24 组骨架动作。指针可以选黑球、蹴鞠球、白玉云纹珠或风滚草。
 
 [官网播放《一岁一相》并按生肖跳转](https://www.shangancard.me/feimo/#films)　·　[影片时间表与馆藏出处](docs/FILMS.md)
 

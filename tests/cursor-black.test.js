@@ -10,7 +10,7 @@ test('Legacy fallbacks stay independent without changing existing skin, pointer 
   assert.deepEqual([normalize().skin,normalize().pointerStyle,normalize().dot,normalize().enabled],['sheep','black',true,false]);
   assert.equal(normalize({skin:'sheep'}).pointerStyle,'black');
   assert.equal(normalize({pointerStyle:'pearl'}).skin,'sheep');
-  for(const skin of ['shiba','tianyuan','shepherd','collie','sheep','horse'])for(const pointerStyle of ['cuju','pearl','black']){
+  for(const skin of ['shiba','tianyuan','shepherd','collie','sheep','horse'])for(const pointerStyle of ['cuju','pearl','black','tumbleweed']){
     const prefs={enabled:true,skin,pointerStyle,yarn:false,dot:false,avoidText:false,zoom:125};
     const settings={get:()=>prefs,set(){assert.fail('No migration for a selectable skin')}};
     const image={show(options){this.last=options},hide(){}};
@@ -64,7 +64,7 @@ test('When a theme is unavailable, the pet can use a toy without losing the sele
   assert.equal(pet.state().error,'指针不可用');
 });
 
-test('Three pointer themes restore the previous guard before switching, without touching Windows',async t=>{
+test('Four pointer themes restore the previous guard before switching, without touching Windows',async t=>{
   // Simulate the native pipe. A real FeimoPointer.exe must never run in a unit test.
   const events=[],workers=[],restored=[];
   const key=require.resolve('../lib/cursor-theme');
@@ -100,12 +100,14 @@ test('Three pointer themes restore the previous guard before switching, without 
   assert.deepEqual(events,['start --black']);
   await theme.enable('cuju');
   await theme.enable('pearl');
+  await theme.enable('tumbleweed');
+  await theme.enable('tumbleweed');
   await theme.enable('black');
   assert.deepEqual(events,['start --black','restored --black','start cuju','restored cuju',
-    'start --pearl','restored --pearl','start --black']);
+    'start --pearl','restored --pearl','start --tumbleweed','restored --tumbleweed','start --black']);
   workers.at(-1).exitCode=15;
   await assert.rejects(theme.enable('pearl'),/重新应用当前指针方案/);
-  assert.equal(workers.length,4);
+  assert.equal(workers.length,5);
   assert.equal(events.at(-1),'restored --black');
   assert.deepEqual(restored,[]);
   await theme.disable();

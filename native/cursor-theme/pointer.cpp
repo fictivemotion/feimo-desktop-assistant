@@ -17,11 +17,18 @@ using Bytes=vector<uint8_t>;
 using Pixels=vector<uint32_t>;
 constexpr int frames=24;
 constexpr double tau=6.283185307179586;
-enum class Theme { Cuju, Pearl, Legacy };
+enum class Theme { Cuju, Pearl, Legacy, Tumbleweed, DryStill };
+bool prairieTheme(Theme t){return t==Theme::Tumbleweed||t==Theme::DryStill;}
 enum Role : WORD { Dot=32512, Text, Busy, Cross, Up, NW=32642, NE, EW, NS, Move,
                     No=32648, Link, Starting, Help, Pin=32671, Person };
 constexpr Role roles[]{Dot,Text,Busy,Starting,Link,Cross,No,Move,EW,NS,NW,NE,Up,Help,Pin,Person};
-bool animated(Role id) { return id==Busy || id==Starting; }
+bool animated(Role id,Theme t) {
+    if(t==Theme::DryStill)return false;
+    return id==Busy || id==Starting || (t==Theme::Tumbleweed&&(id==Dot||id==Move||id==Link));
+}
+int frameCount(Role id,Theme t){
+    return t==Theme::Tumbleweed && (id==Dot||id==Link) ? 2*frames : frames;
+}
 bool optional(Role id){ return id==Help || id==Pin || id==Person; }
 
 // Distances are measured in a logical 32 x 32 grid relative to the exact
@@ -286,9 +293,33 @@ uint32_t spherePixel(uint32_t base,Ball ball,double dx,double dy,double scale,Th
     return overlay(base,{red/covered,green/covered,blue/covered},double(covered)/(samples*samples));
 }
 
+#include "tumbleweed.h"
+Pixels prairiePointer(Role id,int n,int frame){
+    Pixels pixels(n*n);
+    // Keep text carets, crosshairs and directional tips optically sharp.
+    // Paint the 'no' slash in front of the stems, all other glyphs behind.
+    if(id==No)prairie::paint(pixels,id,n,frame);
+    if(id!=Dot){
+        Shape s=shape(id,frame);
+        const double scale=n/32.;
+        for(int y=0;y<n;y++)for(int x=0;x<n;x++){
+            double dx=(x-n/2)/scale,dy=(y-n/2)/scale;
+            const double d=s.distance(dx,dy);
+            if(d>2.2)continue;
+            auto& p=pixels[(n-1-y)*n+x];
+            const Color dark=id==No?Color{157,58,25}:Color{74,43,19};
+            p=overlay(p,{255,247,223},clamp(.5+(1.12-d)*scale,0.,1.));
+            p=overlay(p,dark.mix({182,111,45},clamp(.21-.37*d,0.,1.)),clamp(.5-d*scale,0.,1.));
+        }
+    }
+    if(id!=No)prairie::paint(pixels,id,n,frame);
+    return pixels;
+}
+
 // The black pointer uses the original monochrome silhouette verbatim so that
 // upgrading and orphan detection still agree about every cursor and hotspot.
 Pixels draw(Role id,int n,int frame,Theme theme){
+    if(prairieTheme(theme))return prairiePointer(id,n,frame);
     Shape s=shape(id,frame);
     Pixels px(n*n);
     const double scale=n/32.;
@@ -332,7 +363,8 @@ Bytes resource(Role id,int n,int frame,Theme theme){
 }
 Bytes ani(Role id,int n,Theme theme){
     Bytes parts;tag(parts,"fram");
-    for(int f=0;f<frames;f++){
+    const int count=frameCount(id,theme);
+    for(int f=0;f<count;f++){
         Bytes r=resource(id,n,f,theme);
         tag(parts,"icon");dword(parts,uint32_t(18+r.size()));
         word(parts,0);word(parts,2);word(parts,1);word(parts,WORD(n*257));word(parts,0);
@@ -340,11 +372,11 @@ Bytes ani(Role id,int n,Theme theme){
         parts.insert(parts.end(),r.begin()+4,r.end());
     }
     Bytes b;tag(b,"RIFF");dword(b,uint32_t(56+parts.size()));tag(b,"ACON");tag(b,"anih");dword(b,36);
-    for(int i:{36,frames,frames,0,0,0,0,2,1})dword(b,i);
+    for(int i:{36,count,count,0,0,0,0,2,1})dword(b,i);
     tag(b,"LIST");dword(b,uint32_t(parts.size()));append(b,parts);return b;
 }
 HCURSOR make(Role id,int n,Theme theme=Theme::Cuju){
-    Bytes b=animated(id)?ani(id,n,theme):resource(id,n,0,theme);
+    Bytes b=animated(id,theme)?ani(id,n,theme):resource(id,n,0,theme);
     return (HCURSOR)CreateIconFromResourceEx(b.data(),DWORD(b.size()),FALSE,0x30000,n,n,LR_DEFAULTCOLOR);
 }
 // Hash the rendered cursor + hotspot, not a mutable system cursor handle.
@@ -380,7 +412,7 @@ Picture image(HCURSOR h,int frame,int n){
 int test(bool preview,Theme theme){
     const bool jade=theme==Theme::Pearl;
     const bool black=theme==Theme::Legacy;
-    printf("Theme: %s\n",black?"black":jade?"pearl":"cuju");
+    printf("Theme: %s\n",prairieTheme(theme)?"tumbleweed":black?"black":jade?"pearl":"cuju");
     for(int n:{32,48,64,96}){
         int w=n*4,h=n*4,index=0;
         Pixels result(w*h);
@@ -413,9 +445,9 @@ int test(bool preview,Theme theme){
                 printf("Duplicate role %d at %dpx\n",role,n);return 9;
             }
             seen.push_back(first);
-            if(animated(role)){
+            if(animated(role,theme)){
                 Picture last=first;
-                for(int k=1;k<frames;k++){
+                for(int k=1;k<frameCount(role,theme);k++){
                     auto pic=image(cur,k,n);
                     if(!pic||pic==last||pic==first){printf("ANI FAILED %d %d frame %d\n",role,n,k);return 3;}
                     last=move(pic);
@@ -438,7 +470,7 @@ int test(bool preview,Theme theme){
             BITMAPINFOHEADER data{40,w,-h,1,32,BI_RGB};
             fwrite(&file,sizeof(file),1,f);fwrite(&data,40,1,f);fwrite(result.data(),4,result.size(),f);fclose(f);
         }
-        printf("%dpx 16 roles, exact hotspots and two 24-frame animations passed\n",n);
+        printf("%dpx 16 roles, exact hotspots and all animation frames passed\n",n);
     }
     return 0;
 }
@@ -513,7 +545,7 @@ template<class Backend> struct Session {
             }
             e.replacement=make(id,side,theme);
             if(!e.replacement)return false;
-            if(animated(id)){
+            if(animated(id,theme)){
                 Picture first=image(e.replacement,0,side),second=image(e.replacement,2,side);
                 if(!first||!second||first==second)return false;
             }
@@ -564,7 +596,7 @@ template<class Backend> bool matchesScheme(Backend& os,int side,Theme theme){
         if(!generated||!live){if(generated)DestroyCursor(generated);return false;}
         Picture expected=image(generated,0,side);
         bool same=expected && image(live,0,side)==expected;
-        if(same&&animated(role)){
+        if(same&&animated(role,theme)){
             Picture next=image(generated,1,side);
             same=next && image(live,1,side)==next;
         }
@@ -575,7 +607,8 @@ template<class Backend> bool matchesScheme(Backend& os,int side,Theme theme){
 }
 template<class Backend> bool orphaned(Backend& os,int side){
     return matchesScheme(os,side,Theme::Cuju)||matchesScheme(os,side,Theme::Pearl)
-        ||matchesScheme(os,side,Theme::Legacy);
+        ||matchesScheme(os,side,Theme::Legacy)||matchesScheme(os,side,Theme::Tumbleweed)
+        ||matchesScheme(os,side,Theme::DryStill);
 }
 // No offline test routes through SetSystemCursor, even when exercising
 // partial failure or an external theme change during a session.
@@ -612,13 +645,13 @@ bool rollbackTest(Theme theme){
     }
     for(auto id:roles)if(!(image(os.get(id),0,32)==original))return false;
     os.fail=Role{};
-    for(Theme installed:{Theme::Legacy,Theme::Cuju,Theme::Pearl}){
+    for(Theme installed:{Theme::Legacy,Theme::Cuju,Theme::Pearl,Theme::Tumbleweed,Theme::DryStill}){
         for(Role id:roles)os.change(id,make(id,32,installed));
         if(!orphaned(os,32))return false;
         os.change(Dot,make(Dot,32,installed==Theme::Cuju?Theme::Pearl:Theme::Cuju));
         if(orphaned(os,32))return false;
     }
-    puts("Sandbox: exit, user replacement, partial rollback, legacy/cuju/pearl detection and mixed-theme rejection passed");
+    puts("Sandbox: exit, user replacement, partial rollback, legacy/cuju/pearl/tumbleweed detection and mixed-theme rejection passed");
     return true;
 }
 bool isParent(DWORD pid){
@@ -712,8 +745,11 @@ int wmain(int argc,wchar_t** argv){
     // Keep the original no-suffix cuju protocol for existing callers.
     const bool jade=argc>=3&&!wcscmp(argv[argc-1],L"--pearl");
     const bool black=argc>=3&&!wcscmp(argv[argc-1],L"--black");
-    const Theme theme=black?Theme::Legacy:jade?Theme::Pearl:Theme::Cuju;
-    if(jade||black)--argc;
+    const bool weed=argc>=3&&!wcscmp(argv[argc-1],L"--tumbleweed");
+    BOOL motion=TRUE;
+    if(weed&&!wcscmp(argv[1],L"--owner"))SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION,0,&motion,0);
+    const Theme theme=weed?(motion?Theme::Tumbleweed:Theme::DryStill):black?Theme::Legacy:jade?Theme::Pearl:Theme::Cuju;
+    if(jade||black||weed)--argc;
     const bool offline=argc==2&&!wcscmp(argv[1],L"--test-offline");
     if(argc==2&&(offline||!wcscmp(argv[1],L"--preview")||!wcscmp(argv[1],L"--test"))){
         int rc=test(!wcscmp(argv[1],L"--preview"),theme);

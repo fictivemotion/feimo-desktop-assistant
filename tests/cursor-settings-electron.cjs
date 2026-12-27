@@ -132,6 +132,10 @@ async function run() {
     await shot('models-'+width);
     await evaluate("catState.zodiac.state='expired';window.changed(structuredClone(catState))");
     assert.equal(await query('.zm-state','textContent'),'试用已结束');
+    await click('[data-pointer-style=tumbleweed]');
+    assert.deepEqual(await evaluate('[catState.skin,catState.pointerStyle,catState.zodiac.state]'),['shiba','tumbleweed','expired']);
+    assert.equal(await query('.cc-state','textContent'),'跟随中 · 栗子');
+    await selectByKey('ArrowRight','black','pointerStyle');
     assert.equal(await query('.zm-use','hidden'),true);
     assert.match(await query('.zm-name','textContent'),/激活后可用/);
     assert.equal(await query('.zm-size','textContent'),'');
@@ -166,11 +170,18 @@ async function run() {
     assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.cc-pointers [role=radio]'),b=>
       [b.dataset.pointerStyle,b.querySelector('span').textContent,b.getAttribute('aria-checked'),
         b.querySelector('.cc-ball').getBoundingClientRect().width>=20])`),
-      [['black','黑球','true',true],['cuju','蹴鞠球','false',true],['pearl','白玉云纹珠','false',true]]);
+      [['black','黑球','true',true],['cuju','蹴鞠球','false',true],['pearl','白玉云纹珠','false',true],['tumbleweed','风滚草','false',true]]);
     const pearl='[data-pointer-style=pearl]';
     await query(pearl+' img.cc-ball','decode()');
     assert.match(await query(pearl+' img','src'),/\/cursor-image\/white-jade\.png$/);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.cc-pointers img')].map(i=>[i.naturalWidth,i.naturalHeight])`),[[256,256]]);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('[data-pointer-style=pearl] img')].map(i=>[i.naturalWidth,i.naturalHeight])`),[[256,256]]);
+    const grass='[data-pointer-style=tumbleweed]';
+    await query(grass+' img.cc-ball','decode()');
+    assert.match(await query(grass+' img','src'),/\/cursor-image\/tumbleweed\/portrait\.png$/);
+    assert.ok(await query(grass+' img','naturalWidth>=64'));
+    assert.equal(await query(grass+' .cc-pointer-name','innerText'),'风滚草');
+    assert.equal(await query('.cc-pointers','getBoundingClientRect().width<400'),
+      await evaluate("document.querySelector('[data-pointer-style=pearl]').offsetTop>document.querySelector('[data-pointer-style=black]').offsetTop"));
     assert.equal(await query(pearl,'getAttribute("aria-label")'),'白玉云纹珠');
     const narrow=await query('.cc-pointers','getBoundingClientRect().width<320');
     assert.equal(await query(pearl+' .cc-pointer-name','innerText'),narrow?'白玉珠':'白玉云纹珠');
@@ -214,9 +225,15 @@ async function run() {
     await selectByKey('Home','black','pointerStyle');
     await selectByKey('ArrowRight','cuju','pointerStyle');
     await selectByKey('ArrowRight','pearl','pointerStyle');
+    await selectByKey('ArrowRight','tumbleweed','pointerStyle');
+    await evaluate('document.querySelector(".cc-pointers").scrollIntoView({block:"center"})');
+    await shot('tumbleweed-'+width);
+    assert.deepEqual(await evaluate('[catState.skin,catState.dot,catState.zoom]'),['shiba',true,200]);
     assert.ok(await evaluate("[...document.querySelectorAll('.zm-grid img')].every(img=>img.naturalWidth===240&&img.naturalHeight===240)"));
     await click('[data-model=zodiac-horse]');
     assert.equal(await query('.cc-state','textContent'),'跟随中 · 举步马');
+    assert.equal(await query('.cc-pointer-option[aria-checked=true]','dataset.pointerStyle'),'tumbleweed');
+    await selectByKey('ArrowLeft','pearl','pointerStyle');
     assert.equal(await query('.cc-avatar img','src'),await query('[data-model=zodiac-horse] img','src'));
     await click('[data-skin=shiba]');
     await selectByKey('End','collie');
@@ -254,7 +271,8 @@ async function run() {
     }
     await click('.cc-import');
     assert.equal(await query('.cc-pointers','checkVisibility()'),true);
-    await selectByKey('End','pearl','pointerStyle');
+    await selectByKey('End','tumbleweed','pointerStyle');
+    assert.equal(await evaluate('catState.skin'),'pic');
     assert.equal(await evaluate('catState.dot'),false);
     assert.equal(await query('.cc-custom','checkVisibility()'),true);
     assert.equal(await query('.cc-native','checkVisibility()'),false);
@@ -324,8 +342,14 @@ async function run() {
     assert.equal(await query('.cc-pointer-option[aria-checked=true]','dataset.pointerStyle'),width===1040?'pearl':'cuju');
     await evaluate('document.querySelector(".cursor-cat").scrollIntoView({block:"start"})');
     await shot('dark-'+width);
+    await click('[data-pointer-style=tumbleweed]');
+    assert.equal(await query('.cc-choice[aria-checked=true]','dataset.skin'),skin);
+    assert.equal(await query('.cc-pointer-option[aria-checked=true]','dataset.pointerStyle'),'tumbleweed');
+    await evaluate('document.querySelector(".cc-pointers").scrollIntoView({block:"center"})');
+    await checkLayout();
+    await shot('dark-tumbleweed-'+width);
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS cursor settings 1040/740/420/320, light/dark, puppies/sheep/horse, keyboard navigation, import, avoidText, dot, black/cuju/pearl, play preference, jump, theme errors, sliders, pause, removal, pet independence');
+  console.log('PASS cursor settings 1040/740/420/320, light/dark, puppies/sheep/horse, keyboard navigation, import, avoidText, dot, black/cuju/pearl/tumbleweed, play preference, jump, theme errors, sliders, pause, removal, pet independence');
 }
 run().then(()=>app.exit(0),error=>{console.error(error);app.exit(1);});

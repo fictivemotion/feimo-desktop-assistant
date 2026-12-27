@@ -16,6 +16,7 @@
       '<path fill="none" stroke="#f8dc97" stroke-width="1.35" d="M9 1Q8 4 11 8Q20 16 17 23M20 3Q15 3 11 8Q5 16 9 24M0 13Q3 9 11 8Q20 7 24 13"/>'+
       '<circle cx="11" cy="8" r="2" fill="#ffdf99"/></svg>'],
     ['pearl','白玉云纹珠','<img class="cc-ball" src="../cursor-image/white-jade.png" alt="" draggable="false">','云纹'],
+    ['tumbleweed','风滚草','<img class="cc-ball" src="../cursor-image/tumbleweed/portrait.png" alt="" draggable="false">'],
   ];
   const textHint='进入输入框、打字或拖选文字时自动收起，移开并停止输入后恢复。';
   const lockHint='按住 Alt + 左键并保持静止 0.6 秒可锁定收起。放出时，只需原地长按左键 0.6 秒。';

@@ -69,6 +69,42 @@ test('Only a fresh profile starts with 栗子 and the black pointer, including a
   assert.deepEqual(calls,['shiba','black','shiba','black']);
 });
 
+test('The tumbleweed pointer persists independently of the companion and the pointer switch',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'feimo-cursor-style-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const file=path.join(dir,'settings.json'),styles=[];
+  new JsonStore(file).set('cursorCat',{enabled:true,skin:'collie',dot:true,pointerStyle:'pearl',zoom:125});
+  const image={show(c){this.win=true;this.skin=c.skin},hide(){this.win=false}};
+  const theme={async enable(style){styles.push(style)},async disable(){}};
+  const open=async()=>{
+    const cat=new CursorCat({dir,settings:new JsonStore(file),image,theme});
+    cat.start(false);await cat.pending;
+    return cat;
+  };
+  const first=await open();
+  await first.command({action:'set',patch:{pointerStyle:'tumbleweed'}});
+  assert.deepEqual(styles,['pearl','tumbleweed']);
+  assert.equal(image.skin,'collie');
+  await assert.rejects(first.command({action:'set',patch:{skin:'tumbleweed'}}),/请选择可用的皮肤/);
+  await first.stop();
+  const second=await open();
+  assert.equal(styles.at(-1),'tumbleweed');
+  assert.equal(second.state().zoom,125);
+  await second.command({action:'set',patch:{dot:false,skin:'shiba'}});
+  await second.stop();
+  const third=await open();
+  assert.equal(third.state().dot,false);
+  assert.equal(third.state().pointerStyle,'tumbleweed');
+  assert.equal(image.skin,'shiba');
+  assert.equal(styles.length,3);
+  await third.command({action:'set',patch:{dot:true}});
+  assert.deepEqual(styles,['pearl','tumbleweed','tumbleweed','tumbleweed']);
+  await third.stop();
+  for(const pointerStyle of ['black','cuju','pearl','tumbleweed'])
+    assert.equal(normalize({pointerStyle}).pointerStyle,pointerStyle);
+  assert.equal(normalize({pointerStyle:'unknown'}).pointerStyle,'black');
+});
+
 test('Existing profiles without a cursor entry keep the system pointer on upgrade',async()=>{
   for(const saved of [undefined,null,{}, {enabled:false,skin:'horse',pointerStyle:'cuju'}]){
     const settings={get:()=>saved,set(){assert.fail('Unwanted preference write')}};
